@@ -23,6 +23,7 @@ class GrievanceWorkflowController extends Controller
             $request->user(),
             $request->validated(),
             $request->file('documents', []),
+            $request->file('acknowledgement_document'),
         );
 
         return back()->with('success', 'Workflow decision recorded.');

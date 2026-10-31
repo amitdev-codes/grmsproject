@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\Grievance\DataTransferObjects\GrievanceIntakeData;
 use Modules\Grievance\Exports\GrievancesExport;
 use Modules\Grievance\Http\Requests\BulkDeleteGrievanceRequest;
 use Modules\Grievance\Http\Requests\StoreGrievanceRequest;
@@ -175,6 +176,7 @@ class GrievanceController extends Controller
     public function create(Request $request): Response
     {
         return Inertia::render('Grievance::Grievances/GrievanceForm', [
+            'grievance' => null,
             'channels' => GrievanceChannel::active()->get(['id', 'code', 'name']),
             'categories' => GrievanceCategory::active()->get(['id', 'code', 'name_en']),
             'districts' => District::orderBy('name')->get(['id', 'code', 'name']),
@@ -188,18 +190,40 @@ class GrievanceController extends Controller
     {
         $data = $request->validated();
 
-        $grievance = $this->service->register(
-            categoryId: $data['grievance_category_id'],
-            districtId: $data['district_id'] ?? null,
-            description: $data['description'],
-            phone: $data['complainant_phone'] ?? null,
-            channelCode: 'helpdesk',
-            isAnonymous: $data['is_anonymous'] ?? false,
-            email: $data['complainant_email'] ?? null,
-            name: $data['complainant_name'] ?? null,
+        $isAnonymous = (bool) ($data['is_anonymous'] ?? false);
+        $contactName = $isAnonymous ? null : trim(implode(' ', array_filter([
+            $data['complainant_title'] ?? null,
+            $data['complainant_first_name'] ?? null,
+            $data['complainant_surname'] ?? null,
+        ])));
+        $contactName = $contactName !== '' ? $contactName : ($isAnonymous ? null : ($data['complainant_name'] ?? null));
+
+        if ($isAnonymous) {
+            $data = array_merge($data, [
+                'complainant_title' => null,
+                'complainant_first_name' => null,
+                'complainant_surname' => null,
+                'complainant_address' => null,
+                'complainant_postcode' => null,
+                'complainant_mobile_phone' => null,
+                'preferred_contact_method' => null,
+                'complainant_phone' => null,
+                'complainant_email' => null,
+            ]);
+        }
+
+        $grievance = $this->service->submit(GrievanceIntakeData::fromStaffChannel(
+            channelCode: GrievanceChannel::query()->findOrFail($data['channel_id'])->code,
+            v: [
+                ...$data,
+                'category_id' => $data['grievance_category_id'],
+                'contact_name' => $contactName,
+                'contact_phone' => $data['complainant_phone'] ?? null,
+                'contact_email' => $data['complainant_email'] ?? null,
+            ],
             registeredBy: $request->user()->id,
             attachments: $request->file('attachments', []),
-        );
+        ));
 
         if (! empty($data['inbound_sms_id'])) {
             InboundSms::whereKey($data['inbound_sms_id'])->update([
@@ -215,7 +239,8 @@ class GrievanceController extends Controller
         abort_if($request->user()->hasAnyRole(['Admin', 'Super Admin']), 403);
 
         if (! Schema::hasTable('grievance_workflow_actions')
-            || ! Schema::hasTable('grievance_workflow_documents')) {
+            || ! Schema::hasTable('grievance_workflow_documents')
+            || ! Schema::hasTable('grievance_case_managements')) {
             return redirect()->route('grievances.index')
                 ->with('error', 'Grievance workflow database migrations are pending. Run php artisan migrate before opening this grievance.');
         }
@@ -230,6 +255,7 @@ class GrievanceController extends Controller
             'media',
             'statusHistories',
             'currentWorkflowStep',
+            'caseManagement',
             'workflowActions.fromStep',
             'workflowActions.toStep',
             'workflowActions.actor',
@@ -280,6 +306,7 @@ class GrievanceController extends Controller
                 'created_at' => $action->created_at,
                 'documents' => $action->documents->map(fn ($document): array => [
                     'id' => $document->id,
+                    'document_type' => $document->document_type,
                     'original_name' => $document->original_name,
                     'mime_type' => $document->mime_type,
                     'download_url' => route('grievances.workflow-documents.download', $document),

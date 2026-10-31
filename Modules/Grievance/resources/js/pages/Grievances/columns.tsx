@@ -56,6 +56,10 @@ export interface StatusHistory {
     created_at: string;
 }
 
+export interface GrievanceCaseManagement {
+    [key: string]: string | number | boolean | string[] | null;
+}
+
 export interface Grievance {
     id: number;
     reference_no: string;
@@ -68,6 +72,22 @@ export interface Grievance {
     complainant_name: string | null;
     complainant_phone: string | null;
     complainant_email: string | null;
+    complainant_title?: string | null;
+    complainant_first_name?: string | null;
+    complainant_surname?: string | null;
+    complainant_address?: string | null;
+    complainant_postcode?: string | null;
+    complainant_mobile_phone?: string | null;
+    preferred_contact_method?: string | null;
+    informal_resolution_attempted?: boolean | null;
+    informal_resolution_details?: string | null;
+    is_previously_lodged?: boolean | null;
+    previous_grievance_details?: string | null;
+    lodged_with_other_agency?: boolean | null;
+    other_agency_name?: string | null;
+    incident_date?: string | null;
+    people_involved?: string | null;
+    requested_resolution?: string | null;
     location_description?: string | null;
     latitude?: number | string | null;
     longitude?: number | string | null;
@@ -89,6 +109,7 @@ export interface Grievance {
         pending_with: string;
         pending_users: { id: number; name: string }[];
     } | null;
+    case_management?: GrievanceCaseManagement | null;
     sla_due_at?: string | null;
     attachments: Attachment[];
     status_histories?: StatusHistory[];
@@ -112,7 +133,9 @@ const priorityVariant = (
     }
 };
 
-export function useGrievanceColumns(showWorkflowRouting = false): ColumnDef<Grievance>[] {
+export function useGrievanceColumns(
+    showWorkflowRouting = false,
+): ColumnDef<Grievance>[] {
     const { t } = useTranslation();
 
     const columns: ColumnDef<Grievance>[] = [
@@ -213,14 +236,18 @@ export function useGrievanceColumns(showWorkflowRouting = false): ColumnDef<Grie
 
                           return step ? (
                               <div className="flex flex-col">
-                                  <span className="font-medium">{step.name}</span>
+                                  <span className="font-medium">
+                                      {step.name}
+                                  </span>
                                   <span className="text-xs text-muted-foreground">
                                       {step.pending_users.length
                                           ? step.pending_users
                                                 .map((user) => user.name)
                                                 .join(', ')
                                           : step.pending_with}
-                                      {step.role_name ? ` · ${step.role_name}` : ''}
+                                      {step.role_name
+                                          ? ` · ${step.role_name}`
+                                          : ''}
                                   </span>
                               </div>
                           ) : (

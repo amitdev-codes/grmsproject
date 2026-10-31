@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
@@ -32,6 +33,12 @@ class Grievance extends Model implements Auditable, HasMedia
         'division_id', 'section_id', 'assigned_officer_id',
         'current_workflow_step_id',
         'complainant_id', 'complainant_name', 'complainant_phone', 'complainant_email',
+        'complainant_title', 'complainant_first_name', 'complainant_surname',
+        'complainant_address', 'complainant_postcode', 'complainant_mobile_phone',
+        'preferred_contact_method', 'informal_resolution_attempted',
+        'informal_resolution_details', 'previous_grievance_details',
+        'lodged_with_other_agency', 'other_agency_name', 'incident_date',
+        'people_involved', 'requested_resolution',
         'is_anonymous', 'description', 'location_description', 'metadata',
         'raw_payload', 'ussd_session_id', 'status', 'priority',
         'registered_by', 'acknowledged_at', 'sla_due_at', 'satisfaction_rating',
@@ -48,6 +55,10 @@ class Grievance extends Model implements Auditable, HasMedia
         return [
             'is_anonymous' => 'boolean',
             'is_previously_lodged' => 'boolean',
+            'informal_resolution_attempted' => 'boolean',
+            'lodged_with_other_agency' => 'boolean',
+            'is_previously_lodged' => 'boolean',
+            'incident_date' => 'date:Y-m-d',
             'metadata' => 'array',
             'raw_payload' => 'array',
             'acknowledged_at' => 'datetime',
@@ -143,5 +154,11 @@ class Grievance extends Model implements Auditable, HasMedia
     public function resolutions(): HasMany
     {
         return $this->hasMany(Resolution::class);
+    }
+
+    /** @return HasOne<GrievanceCaseManagement, $this> */
+    public function caseManagement(): HasOne
+    {
+        return $this->hasOne(GrievanceCaseManagement::class);
     }
 }

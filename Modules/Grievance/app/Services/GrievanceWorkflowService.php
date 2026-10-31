@@ -27,12 +27,17 @@ class GrievanceWorkflowService
      * @param  array<string, mixed>  $data
      * @param  UploadedFile[]  $documents
      */
-    public function act(Grievance $grievance, User $actor, array $data, array $documents = []): GrievanceWorkflowAction
-    {
+    public function act(
+        Grievance $grievance,
+        User $actor,
+        array $data,
+        array $documents = [],
+        ?UploadedFile $acknowledgementDocument = null,
+    ): GrievanceWorkflowAction {
         $storedPaths = [];
 
         try {
-            return DB::transaction(function () use ($grievance, $actor, $data, $documents, &$storedPaths): GrievanceWorkflowAction {
+            return DB::transaction(function () use ($grievance, $actor, $data, $documents, $acknowledgementDocument, &$storedPaths): GrievanceWorkflowAction {
                 $lockedGrievance = Grievance::query()
                     ->lockForUpdate()
                     ->with('currentWorkflowStep')
@@ -154,7 +159,16 @@ class GrievanceWorkflowService
                     'data' => $data['workflow_data'] ?? null,
                 ]);
 
-                foreach ($documents as $document) {
+                $documentsToStore = array_map(
+                    fn (UploadedFile $document): array => ['file' => $document, 'type' => 'supporting'],
+                    $documents,
+                );
+                if ($acknowledgementDocument) {
+                    $documentsToStore[] = ['file' => $acknowledgementDocument, 'type' => 'signed_appendix_three'];
+                }
+
+                foreach ($documentsToStore as $item) {
+                    $document = $item['file'];
                     $path = $document->storeAs(
                         "grievance-workflow-documents/{$lockedGrievance->id}",
                         Str::uuid().'.'.$document->getClientOriginalExtension(),
@@ -167,6 +181,7 @@ class GrievanceWorkflowService
 
                     $storedPaths[] = $path;
                     $action->documents()->create([
+                        'document_type' => $item['type'],
                         'uploaded_by' => $actor->id,
                         'disk' => 'local',
                         'path' => $path,
@@ -178,6 +193,7 @@ class GrievanceWorkflowService
 
                 $actionData['status'] = $status;
                 $lockedGrievance->update($actionData);
+                $this->recordCaseManagement($lockedGrievance, $step, $actor, $data, $decision, $actionData);
 
                 if ($status !== $fromStatus) {
                     $this->grievances->recordStatus(
@@ -335,7 +351,9 @@ class GrievanceWorkflowService
                 $workflowData = $data['workflow_data'] ?? [];
                 $actionData['satisfaction_rating'] = $workflowData['satisfaction_rating'] ?? null;
                 $actionData['closed_reason'] = $data['reason'] ?? null;
-                $rejectedClosure = ! (bool) ($workflowData['acceptance'] ?? true);
+                $rejectedClosure = ! (bool) ($workflowData['acceptance'] ?? true)
+                    || (array_key_exists('complainant_satisfied', $workflowData)
+                        && ! (bool) $workflowData['complainant_satisfied']);
                 break;
             case 'escalation':
                 break;
@@ -400,12 +418,164 @@ class GrievanceWorkflowService
 
         $status = match ($step->action_type) {
             'informal_resolution' => 'resolved',
-            'closure' => $rejectedClosure ? 'in_progress' : 'resolved',
+            'closure' => $rejectedClosure
+                ? ($targetStep->action_type === 'escalation' ? 'escalated' : 'in_progress')
+                : 'resolved',
             'escalation' => 'escalated',
             default => $this->statusForStep($targetStep),
         };
 
         return [$targetStep, $status, $actionData];
+    }
+
+    /**
+     * Persist Appendix 4 fields independently of the configurable workflow's
+     * action log, while keeping the submitted values on that log for audit.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $actionData
+     */
+    private function recordCaseManagement(
+        Grievance $grievance,
+        GrievanceWorkflowStep $step,
+        User $actor,
+        array $data,
+        string $decision,
+        array $actionData,
+    ): void {
+        $workflowData = $data['workflow_data'] ?? [];
+        $values = [];
+
+        switch ($step->action_type) {
+            case 'informal_resolution':
+                $values = [
+                    'resolution_route' => $decision === 'approve' ? 'informal' : 'formal',
+                    'informal_outcome' => $workflowData['informal_outcome'] ?? null,
+                    'informal_resolution_satisfied' => $decision === 'approve',
+                    'informal_recorded_at' => now()->toDateString(),
+                ];
+                break;
+            case 'review':
+                if ($step->role_name === 'Helpdesk Officer') {
+                    $values = $this->onlyCaseManagementFields($workflowData, [
+                        'complainant_acknowledged',
+                        'signature_available',
+                        'signature_unavailable_reason',
+                        'complainant_signature_date',
+                        'case_received_at',
+                        'lodged_via',
+                        'registered_on_register',
+                        'registration_not_done_reason',
+                        'grievance_type',
+                        'nature_of_grievance',
+                        'nature_other',
+                        'relevant_manager',
+                    ]);
+                    if ($decision === 'approve') {
+                        $values['resolution_route'] = 'formal';
+                    }
+                }
+                break;
+            case 'screen_allocate':
+                $values = [
+                    ...$this->onlyCaseManagementFields($workflowData, [
+                        'is_appropriate_division_section',
+                        'referred_to_appropriate_section',
+                        'section_referral_date',
+                        'section_referral_reason',
+                        'allocation_notes',
+                    ]),
+                ];
+                if ($decision === 'approve') {
+                    $values += [
+                        'responsible_manager_id' => $actor->id,
+                        'allocated_investigator_id' => $actionData['assigned_officer_id'] ?? null,
+                        'investigator_allocated_at' => now(),
+                    ];
+                }
+                break;
+            case 'acknowledge':
+                $values = $this->onlyCaseManagementFields($workflowData, [
+                    'acknowledgement_date',
+                    'proposed_timeframe',
+                    'proposed_resolution_due_date',
+                    'sufficient_information',
+                    'additional_information_required',
+                    'additional_information_requested_at',
+                ]);
+                if (isset($values['acknowledgement_date'])) {
+                    $grievance->update(['acknowledged_at' => $values['acknowledgement_date']]);
+                }
+                if (isset($values['proposed_resolution_due_date'])) {
+                    $grievance->update(['resolution_due_at' => $values['proposed_resolution_due_date']]);
+                }
+                break;
+            case 'investigation':
+                $values = $this->onlyCaseManagementFields($workflowData, [
+                    'investigation_strategy',
+                    'investigation_strategy_other',
+                    'investigation_stages',
+                    'recommendations',
+                    'recommendation_other',
+                    'recommendation_description',
+                ]);
+                break;
+            case 'decision_approval':
+                $approved = $decision === 'approve';
+                $values = [
+                    'approval_status' => $workflowData['approval_status'] ?? $approved,
+                    'approval_not_approved_reason' => $workflowData['approval_not_approved_reason'] ?? ($approved ? null : ($data['reason'] ?? null)),
+                    'approval_decision' => $workflowData['approval_decision'] ?? null,
+                    'approved_by' => $approved ? $actor->id : null,
+                    'approved_at' => $approved ? now() : null,
+                ];
+                break;
+            case 'closure':
+                $values = $this->onlyCaseManagementFields($workflowData, [
+                    'decision_communicated_at',
+                    'complainant_satisfied',
+                    'external_review_advised',
+                ]);
+                if (! (bool) ($workflowData['acceptance'] ?? true)) {
+                    $values['complainant_satisfied'] = false;
+                }
+                break;
+            case 'escalation':
+                $values = $this->onlyCaseManagementFields($workflowData, [
+                    'external_review_requested',
+                    'referral_authority',
+                    'referral_date',
+                ]);
+                break;
+            case 'monitoring':
+                $values = $this->onlyCaseManagementFields($workflowData, [
+                    'register_updated',
+                    'register_update_reason',
+                    'register_notes',
+                ]);
+                break;
+        }
+
+        $values = array_filter($values, fn (mixed $value): bool => $value !== null && $value !== '');
+
+        if ($values === []) {
+            return;
+        }
+
+        $grievance->caseManagement()->updateOrCreate(
+            ['grievance_id' => $grievance->id],
+            [...$values, 'updated_by' => $actor->id],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  list<string>  $fields
+     * @return array<string, mixed>
+     */
+    private function onlyCaseManagementFields(array $data, array $fields): array
+    {
+        return array_intersect_key($data, array_flip($fields));
     }
 
     private function nextStep(GrievanceWorkflowStep $step): GrievanceWorkflowStep
