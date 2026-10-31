@@ -1563,10 +1563,11 @@ export function NavBar() {
                         className="h-9 w-9 rounded-sm object-contain"
                     />
                     <div className="hidden leading-tight sm:block">
-                        <div className="font-display text-lg font-semibold tracking-tight whitespace-nowrap">
-                            {settings.project_name ??
-                                settings.short_name ??
-                                PRODUCT_NAME}
+                        <div className="font-display text-lg font-semibold tracking-tight">
+                            {(settings.project_name ?? settings.short_name ?? PRODUCT_NAME).replace(
+                                ' Management System',
+                                '\nManagement System',
+                            )}
                         </div>
                         <div
                             className="text-[11px] whitespace-nowrap"
