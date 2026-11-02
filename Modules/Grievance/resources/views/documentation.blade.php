@@ -81,11 +81,11 @@
         </div>
         <section id="intake">
             <h2>How grievance registration works</h2>
-            <p class="lead">Grievances enter through the configured public channels or are recorded by authorized staff. Public submissions receive a reference number immediately and then enter the routing and notification process.</p>
+            <p class="lead">Grievances enter through configured public channels or are recorded by authorized staff. Every lodged grievance receives an immediate tracking number. A formal reference number is assigned after screening and formal registration.</p>
             <div class="steps">
                 <article class="step"><h3>Receive and validate</h3><p>Collect the description, category, location, contact preference, and optional evidence. Required fields and upload limits are validated before a grievance is stored.</p></article>
                 <article class="step"><h3>Protect the public intake</h3><p>Submission traffic is checked against configured IP blocks and rate limits. Bot verification and recent duplicate checks run before the grievance is accepted.</p></article>
-                <article class="step"><h3>Create and acknowledge</h3><p>The registration service generates a tracking reference, records the intake channel and submission history, attaches evidence, applies service deadlines, and initiates routing.</p></article>
+                <article class="step"><h3>Create and acknowledge</h3><p>The service generates an immediate tracking number, records the intake channel and submission history, attaches evidence, applies service deadlines, and places the grievance in the responsible staff queue. Formal registration assigns a separate reference number after screening.</p></article>
                 <article class="step"><h3>Review, investigate, and communicate</h3><p>Authorized staff progress the grievance, record decisions in its status history, and communicate updates. Resolution and closure are recorded against the case.</p></article>
             </div>
         </section>

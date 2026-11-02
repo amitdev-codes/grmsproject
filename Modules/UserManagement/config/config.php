@@ -159,6 +159,8 @@ return [
         'grievance_status_histories' => ['view', 'export'],
         'grievance_sla_policies' => ['view', 'create', 'edit', 'delete', 'export'],
         'grievance_escalation_rules' => ['view', 'create', 'edit', 'delete', 'export'],
+        'grievance_delay_notices' => ['manage'],
+        'investigation_reports' => ['view', 'create', 'edit', 'delete'],
 
         // Resolutions
         'resolutions' => ['view', 'create', 'edit', 'delete', 'export'],
@@ -213,6 +215,8 @@ return [
             'grievance_categories.*', 'grievance_channels.*',
             'grievance_sla_policies.*', 'grievance_escalation_rules.*',
             'grievance_workflow_steps.*',
+            'grievance_delay_notices.manage',
+            'investigation_reports.*',
             'notifications.*',
         ],
 
@@ -245,6 +249,7 @@ return [
 
         'Helpdesk Officer' => [
             'grievances.view', 'grievances.create', 'grievances.delete', 'grievances.resolve',
+            'grievance_delay_notices.manage',
             'grievance_categories.view', 'grievance_channels.view',
             'grievance_messages.create', 'grievance_messages.view',
             'districts.view', 'divisions.view', 'sections.view',
@@ -261,6 +266,7 @@ return [
 
         'RD Officer' => [
             'grievances.view', 'grievances.create',
+            'grievance_delay_notices.manage',
             'grievance_categories.view', 'grievance_channels.view',
         ],
 
@@ -277,11 +283,12 @@ return [
         'Responsible Manager' => [
             'grievances.view', 'grievances.allocate', 'grievances.assign',
             'grievances.escalate', 'divisions.view', 'sections.view',
+            'investigation_reports.view',
         ],
 
         'Investigator' => [
             'grievances.view', 'grievances.resolve', 'grievance_messages.view',
-            'grievance_messages.create', 'resolutions.*',
+            'grievance_messages.create', 'resolutions.*', 'investigation_reports.*',
         ],
 
         'Engineer' => [
@@ -291,17 +298,17 @@ return [
 
         'GRC Chair' => [
             'grievances.view', 'grievances.view_sensitive', 'grievances.resolve',
-            'reports.view',
+            'reports.view', 'investigation_reports.view',
         ],
 
         'RD Manager' => [
             'grievances.view', 'grievances.view_sensitive', 'grievances.resolve',
-            'grievances.close', 'grievances.escalate', 'reports.view',
+            'grievances.close', 'grievances.escalate', 'reports.view', 'investigation_reports.view',
         ],
 
         'Director General' => [
             'grievances.view', 'grievances.view_sensitive', 'grievances.resolve',
-            'grievances.close', 'grievances.escalate', 'reports.*',
+            'grievances.close', 'grievances.escalate', 'reports.*', 'investigation_reports.view',
         ],
 
         'RD E&S Unit' => [

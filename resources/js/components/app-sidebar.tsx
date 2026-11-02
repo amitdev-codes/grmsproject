@@ -40,10 +40,19 @@ export function AppSidebar() {
     const isDirector = roleNames.includes('Director');
     const canViewGrievances =
         auth?.user?.permissions?.includes('grievances.view') ?? false;
+    const canCreateGrievance =
+        !roleNames.some((role) =>
+            ['Director', 'Division Director', 'Section Manager', 'Helpdesk Officer'].includes(role),
+        ) && (auth?.user?.permissions?.includes('grievances.create') ?? false);
+    const pendingGrievances = page.props.pendingGrievances as
+        | { visible?: boolean }
+        | undefined;
+    const canManageDelay =
+        auth?.user?.permissions?.includes('grievance_delay_notices.manage') ?? false;
     const grievanceListItems: NavItem[] = isAdminListUser
         ? [
               {
-                  title: 'List grievances',
+                  title: 'Grievance register',
                   href: '#',
                   icon: ClipboardList,
                   items: [
@@ -67,16 +76,25 @@ export function AppSidebar() {
                           href: '/voice-grievances',
                           icon: Mic,
                       },
+                      ...(canManageDelay
+                          ? [{ title: 'Delay forms (A5)', href: '/grievances/delay-notices', icon: FileText }]
+                          : []),
                   ],
               },
           ]
         : isDirector
           ? [
               {
-                  title: 'List grievances',
+                  title: 'Grievance register',
                   href: '#',
                   icon: ClipboardList,
                   items: [
+                      ...(canCreateGrievance
+                          ? [{ title: 'New grievance', href: '/grievances/create', icon: FileText }]
+                          : []),
+                      ...(pendingGrievances?.visible
+                          ? [{ title: 'Incoming grievances', href: '/grievances?pending=1', icon: ClipboardList }]
+                          : []),
                       {
                           title: 'Resolved grievances',
                           href: '/grievances?list=resolved',
@@ -92,10 +110,16 @@ export function AppSidebar() {
           ]
           : [
               {
-                  title: 'List grievances',
+                  title: 'Grievance register',
                   href: '#',
                   icon: ClipboardList,
                   items: [
+                      ...(canCreateGrievance
+                          ? [{ title: 'New grievance', href: '/grievances/create', icon: FileText }]
+                          : []),
+                      ...(pendingGrievances?.visible
+                          ? [{ title: 'Incoming grievances', href: '/grievances?pending=1', icon: ClipboardList }]
+                          : []),
                       {
                           title: 'Forwarded grievance',
                           href: '/grievances?list=forwarded',
@@ -106,9 +130,22 @@ export function AppSidebar() {
                           href: '/voice-grievances',
                           icon: Mic,
                       },
+                      ...(canManageDelay
+                          ? [{ title: 'Delay forms (A5)', href: '/grievances/delay-notices', icon: FileText }]
+                          : []),
                   ],
               },
           ];
+    const visibleReportsNavItems = reportsNavItems
+        .map((item) => ({
+            ...item,
+            items: item.items?.filter(
+                (child) =>
+                    !child.permission ||
+                    auth?.user?.permissions?.includes(child.permission),
+            ),
+        }))
+        .filter((item) => !item.items || item.items.length > 0);
 
     return (
         <Sidebar
@@ -134,7 +171,7 @@ export function AppSidebar() {
                 {canViewGrievances && <NavMain items={grievanceListItems} />}
                 <NavMain items={masterNavItems} label="Master" />
                 <NavMain items={settingsNavItems} label="Settings" />
-                <NavMain items={reportsNavItems} label="Reports" />
+                <NavMain items={visibleReportsNavItems} label="Reports" />
                 <NavMain items={logsNavItems} label="Logs" />
             </SidebarContent>
             {/*<SidebarFooter>*/}

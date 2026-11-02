@@ -64,7 +64,8 @@ class GrievanceRegistrationService
     {
         $intakeData = GrievanceIntakeData::fromPublicWebRequest($data, $attachments);
 
-        // Create the reference first, then complete routing before returning.
+        // Create a tracking number immediately. A formal register reference is
+        // assigned after the Responsible Manager completes screening.
         $grievance = $this->submitQuick($intakeData);
         SubmitGrievanceJob::dispatchSync($grievance->id);
 
@@ -72,7 +73,7 @@ class GrievanceRegistrationService
     }
 
     /**
-     * Quick submit - creates grievance with reference number immediately.
+     * Quick submit - creates a trackable intake record immediately.
      * Heavy processing (routing and notifications) is deferred to a job.
      */
     public function submitQuick(GrievanceIntakeData $data): Grievance
@@ -81,7 +82,8 @@ class GrievanceRegistrationService
             $channel = $this->grievances->findChannelByCode($data->channel);
 
             $grievance = $this->grievances->create([
-                'reference_no' => $this->grievances->nextReferenceNumber(),
+                'reference_no' => null,
+                'tracking_no' => $this->grievances->nextTrackingNumber(),
                 'grievance_category_id' => $data->categoryId ?? null,
                 'channel_id' => $channel?->id,
                 'district_id' => $data->districtId,
@@ -109,6 +111,10 @@ class GrievanceRegistrationService
                 'ussd_session_id' => $data->ussdSessionId,
                 'status' => Grievance::STATUS_SUBMITTED,
                 'registered_by' => $data->registeredBy,
+                'complainant_acknowledged' => $data->complainantAcknowledged,
+                'complainant_acknowledged_at' => $data->complainantAcknowledged ? now() : null,
+                'complainant_signature_name' => $data->complainantSignatureName,
+                'complainant_signature_date' => $data->complainantSignatureDate,
                 'project_id' => $data->projectId,
                 'is_previously_lodged' => $data->isPreviouslyLodged,
                 'is_previously_finalized' => $data->isPreviouslyFinalized,
@@ -242,7 +248,8 @@ class GrievanceRegistrationService
             $channel = $this->grievances->findChannelByCode($data->channel);
 
             $grievance = $this->grievances->create([
-                'reference_no' => $this->grievances->nextReferenceNumber(),
+                'reference_no' => null,
+                'tracking_no' => $this->grievances->nextTrackingNumber(),
                 'grievance_category_id' => $category->id,
                 'channel_id' => $channel?->id,
                 'district_id' => $data->districtId,
@@ -270,6 +277,10 @@ class GrievanceRegistrationService
                 'ussd_session_id' => $data->ussdSessionId,
                 'status' => Grievance::STATUS_SUBMITTED,
                 'registered_by' => $data->registeredBy,
+                'complainant_acknowledged' => $data->complainantAcknowledged,
+                'complainant_acknowledged_at' => $data->complainantAcknowledged ? now() : null,
+                'complainant_signature_name' => $data->complainantSignatureName,
+                'complainant_signature_date' => $data->complainantSignatureDate,
                 'project_id' => $data->projectId,
                 'is_previously_lodged' => $data->isPreviouslyLodged,
                 'is_previously_finalized' => $data->isPreviouslyFinalized,
@@ -523,7 +534,7 @@ class GrievanceRegistrationService
 
         $existing = Grievance::where('ussd_session_id', $sessionId)->first();
         if ($existing) {
-            return "END Your grievance reference is {$existing->reference_no}.";
+            return "END Your grievance tracking number is {$existing->tracking_no}.";
         }
 
         $category = GrievanceCategory::active()->get()->get(((int) $catIndex) - 1);
@@ -543,7 +554,7 @@ class GrievanceRegistrationService
             sessionId: $sessionId,
         ));
 
-        return "END Thank you. Your grievance reference is {$grievance->reference_no}. You will receive an SMS confirmation.";
+        return "END Thank you. Your grievance tracking number is {$grievance->tracking_no}. You will receive an SMS confirmation.";
     }
 
     // -------------------------------------------------------------------
@@ -609,7 +620,8 @@ class GrievanceRegistrationService
             return null;
         }
 
-        if (! $this->grievances->findForTracking($grievance->reference_no, $contact)) {
+        if (! $this->grievances->findForTracking($grievance->tracking_no, $contact)
+            && ! ($grievance->reference_no && $this->grievances->findForTracking($grievance->reference_no, $contact))) {
             return null;
         }
 
@@ -622,7 +634,9 @@ class GrievanceRegistrationService
             return null;
         }
 
-        if (! $grievance->is_anonymous && ! $this->grievances->findForTracking($grievance->reference_no, $contact)) {
+        if (! $grievance->is_anonymous
+            && ! $this->grievances->findForTracking($grievance->tracking_no, $contact)
+            && ! ($grievance->reference_no && $this->grievances->findForTracking($grievance->reference_no, $contact))) {
             return null;
         }
 

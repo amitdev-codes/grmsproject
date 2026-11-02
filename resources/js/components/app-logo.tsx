@@ -3,23 +3,33 @@ import type { SharedData } from '@/types/shared-data';
 
 export default function AppLogo() {
     const { applicationSettings } = usePage<SharedData>().props;
+    const configuredName = applicationSettings?.project_name?.trim();
     const projectName =
-        applicationSettings?.project_name ??
-        'Grievance Redressal Management System';
+        !configuredName || configuredName.toLowerCase() === 'grms'
+            ? 'Grievance Redressal Management System'
+            : configuredName;
+    const titleLines = /^(.*?)\s+(Management System)$/i.exec(projectName);
+    const firstLine = titleLines?.[1] ?? projectName;
+    const secondLine = titleLines?.[2];
 
     return (
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
             <img
                 src={applicationSettings?.logo_url ?? '/logo.png'}
                 alt={applicationSettings?.short_name ?? projectName}
                 className="size-10 shrink-0 rounded-md object-contain"
                 loading="eager"
             />
-            <div className="grid min-w-0 flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-bold" title={projectName}>
-                    {projectName}
+            <div className="min-w-0 text-left leading-tight">
+                <span className="block whitespace-nowrap text-sm font-semibold tracking-tight" title={projectName}>
+                    {firstLine}
                 </span>
-                <span className="truncate text-xs font-medium opacity-80">
+                {secondLine && (
+                    <span className="block whitespace-nowrap text-xs font-semibold tracking-tight">
+                        {secondLine}
+                    </span>
+                )}
+                <span className="mt-0.5 block whitespace-nowrap text-[10px] font-medium opacity-80">
                     {applicationSettings?.tagline ??
                         'Roads Directorate · Government of Lesotho'}
                 </span>

@@ -40,9 +40,15 @@
 
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dbe3ec; border-radius:8px; overflow:hidden;">
                                 <tr>
-                                    <td style="padding:14px 16px; background:#f8fafc; border-bottom:1px solid #dbe3ec; font-size:13px; color:#64748b;">Reference number</td>
-                                    <td style="padding:14px 16px; background:#f8fafc; border-bottom:1px solid #dbe3ec; text-align:right; font-size:14px; font-weight:700; color:#14213d;">{{ $data['reference_no'] }}</td>
+                                    <td style="padding:14px 16px; background:#f8fafc; border-bottom:1px solid #dbe3ec; font-size:13px; color:#64748b;">Tracking number</td>
+                                    <td style="padding:14px 16px; background:#f8fafc; border-bottom:1px solid #dbe3ec; text-align:right; font-size:14px; font-weight:700; color:#14213d;">{{ $data['tracking_no'] }}</td>
                                 </tr>
+                                @if($data['reference_no'])
+                                    <tr>
+                                        <td style="padding:14px 16px; background:#f8fafc; border-bottom:1px solid #dbe3ec; font-size:13px; color:#64748b;">Formal reference</td>
+                                        <td style="padding:14px 16px; background:#f8fafc; border-bottom:1px solid #dbe3ec; text-align:right; font-size:14px; font-weight:700; color:#14213d;">{{ $data['reference_no'] }}</td>
+                                    </tr>
+                                @endif
                                 <tr>
                                     <td style="padding:14px 16px; border-bottom:1px solid #dbe3ec; font-size:13px; color:#64748b;">Current status</td>
                                     <td style="padding:14px 16px; border-bottom:1px solid #dbe3ec; text-align:right; font-size:14px; font-weight:700; color:#1d4ed8;">{{ $status }}</td>

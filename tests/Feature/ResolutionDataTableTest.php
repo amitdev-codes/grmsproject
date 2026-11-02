@@ -31,6 +31,7 @@ it('loads resolution relationships and applies the state filter', function () {
         'updated_at' => $now,
     ]);
     $grievanceId = DB::table('grievances')->insertGetId([
+        'tracking_no' => 'TRK-RESOLUTION-00001',
         'ulid' => (string) Str::ulid(),
         'reference_no' => 'RES-001',
         'grievance_category_id' => $categoryId,

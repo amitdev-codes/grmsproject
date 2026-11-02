@@ -61,6 +61,9 @@ final class GrievanceIntakeData
         public readonly ?string $incidentDate = null,
         public readonly ?string $peopleInvolved = null,
         public readonly ?string $requestedResolution = null,
+        public readonly bool $complainantAcknowledged = false,
+        public readonly ?string $complainantSignatureName = null,
+        public readonly ?string $complainantSignatureDate = null,
     ) {}
 
     /** Who to record as the actor in status history / audit log. */
@@ -94,6 +97,9 @@ final class GrievanceIntakeData
             attachments: $attachments,
             preferredLanguage: $v['preferred_language'] ?? 'en',
             intakeIp: $intakeIp,
+            complainantAcknowledged: (bool) ($v['complainant_acknowledged'] ?? false),
+            complainantSignatureName: $v['complainant_signature_name'] ?? null,
+            complainantSignatureDate: $v['complainant_signature_date'] ?? null,
         );
     }
 
@@ -211,6 +217,9 @@ final class GrievanceIntakeData
             incidentDate: $v['incident_date'] ?? null,
             peopleInvolved: $v['people_involved'] ?? null,
             requestedResolution: $v['requested_resolution'] ?? null,
+            complainantAcknowledged: (bool) ($v['complainant_acknowledged'] ?? false),
+            complainantSignatureName: $v['complainant_signature_name'] ?? null,
+            complainantSignatureDate: $v['complainant_signature_date'] ?? null,
         );
     }
 }

@@ -27,6 +27,8 @@ interface GrievanceRepositoryInterface
 
     public function nextReferenceNumber(): string;
 
+    public function nextTrackingNumber(): string;
+
     public function paginate(array $filters = [], int $perPage = 20): LengthAwarePaginator;
 
     public function queryForExport(array $filters = []): Builder;

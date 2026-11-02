@@ -95,6 +95,10 @@ class GrievanceController extends Controller
             'data' => GrievanceResource::collection($paginator->items()),
             'listType' => $listType,
             'listTitle' => $listTitle,
+            'isPendingQueue' => $isPendingQueue,
+            'canManageDelay' => $user->hasAnyRole([
+                'Super Admin', 'Admin', 'IT Admin', 'RD Officer', 'Helpdesk Officer',
+            ]) && ($user->hasRole('Admin') || $user->can('grievance_delay_notices.manage')),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
                 'from' => $paginator->firstItem(),
@@ -231,7 +235,7 @@ class GrievanceController extends Controller
             ]);
         }
 
-        return redirect()->route('grievances.index')->with('success', "Grievance registered: {$grievance->reference_no}");
+        return redirect()->route('grievances.index')->with('success', "Grievance received. Tracking number: {$grievance->tracking_no}. A formal reference will be assigned after screening.");
     }
 
     public function edit(Request $request, Grievance $grievance): Response|RedirectResponse

@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
 uses(RefreshDatabase::class);
@@ -46,6 +47,7 @@ beforeEach(function () {
         ['reference_no' => 'RPT-002', 'status' => 'resolved'],
     ] as $index => $case) {
         DB::table('grievances')->insert([
+            'tracking_no' => 'TRK-REPORT-'.str_pad((string) $index, 6, '0', STR_PAD_LEFT),
             'ulid' => (string) Str::ulid(),
             'reference_no' => $case['reference_no'],
             'grievance_category_id' => $categoryId,
@@ -92,4 +94,50 @@ it('shows annex category totals and only finalized grievances in detailed report
     $this->get('/reports/detailed?status=resolved', ['X-Inertia' => 'true'])
         ->assertOk()
         ->assertJsonPath('props.grievances.total', 1);
+});
+
+it('supports create, view, edit and delete for Appendix 6 investigation reports', function () {
+    $user = auth()->user();
+    foreach (['view', 'create', 'edit', 'delete'] as $action) {
+        $user->givePermissionTo(Permission::findOrCreate("investigation_reports.{$action}", 'web'));
+    }
+
+    $grievanceId = DB::table('grievances')->where('reference_no', 'RPT-001')->value('id');
+    $payload = [
+        'grievance_id' => $grievanceId,
+        'investigating_officer_name' => 'Investigator One',
+        'report_date' => now()->toDateString(),
+        'grievance_details' => 'Summary of the complaint',
+        'investigation_process' => 'Reviewed documents and interviewed the parties.',
+        'review_details' => 'The evidence supports the complaint.',
+        'finding' => 'upheld',
+        'proposed_resolution' => 'Provide the requested remedy.',
+    ];
+
+    $this->post('/investigation-reports', $payload)
+        ->assertRedirect();
+
+    $reportId = DB::table('investigation_reports')->value('id');
+    $this->assertDatabaseHas('investigation_reports', [
+        'id' => $reportId,
+        'reference_no' => 'RPT-001',
+        'complainant_name' => null,
+    ]);
+
+    $this->get("/investigation-reports/{$reportId}", ['X-Inertia' => 'true'])
+        ->assertOk()
+        ->assertJsonPath('component', 'Report::InvestigationReports/Show')
+        ->assertJsonPath('props.report.reference_no', 'RPT-001');
+
+    $payload['review_details'] = 'The review was updated with additional evidence.';
+    $this->put("/investigation-reports/{$reportId}", $payload)
+        ->assertRedirect();
+    $this->assertDatabaseHas('investigation_reports', [
+        'id' => $reportId,
+        'review_details' => $payload['review_details'],
+    ]);
+
+    $this->delete("/investigation-reports/{$reportId}")
+        ->assertRedirect('/investigation-reports');
+    $this->assertSoftDeleted('investigation_reports', ['id' => $reportId]);
 });

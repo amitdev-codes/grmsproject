@@ -204,9 +204,15 @@ export const reportsNavItems: NavItem[] = [
         href: '#',
         icon: FileText,
         items: [
-            { title: 'Summary', href: '/reports/summary', icon: FileText },
-            { title: 'Annex', href: '/reports/annex', icon: FileText },
-            { title: 'Detailed', href: '/reports/detailed', icon: FileText },
+            { title: 'Summary', href: '/reports/summary', icon: FileText, permission: 'reports.view' },
+            { title: 'Annex', href: '/reports/annex', icon: FileText, permission: 'reports.view' },
+            { title: 'Detailed', href: '/reports/detailed', icon: FileText, permission: 'reports.view' },
+            {
+                title: 'Investigation reports (A6)',
+                href: '/investigation-reports',
+                icon: FileText,
+                permission: 'investigation_reports.view',
+            },
         ],
     },
 ];

@@ -102,6 +102,9 @@ interface FormValues {
     complainant_address: string;
     complainant_postcode: string;
     complainant_mobile_phone: string;
+    complainant_acknowledged: '1' | '0';
+    complainant_signature_name: string;
+    complainant_signature_date: string;
     preferred_contact_method: string;
     informal_resolution_attempted: string;
     informal_resolution_details: string;
@@ -139,7 +142,10 @@ export default function Form({
     workflowActions = [],
     resolutionDraft = null,
 }: GrievanceFormProps) {
+    'use no memo';
+
     const isEdit = grievance !== null && grievance !== undefined && Boolean(grievance.id);
+    const referenceNo = grievance?.reference_no ?? '';
     const { t } = useTranslation();
     const page = usePage();
     const user = page.props.auth.user;
@@ -174,7 +180,7 @@ export default function Form({
             grievance.assigned_officer_id === user?.id);
     const [locating, setLocating] = useState(false);
     const [locError, setLocError] = useState<string | null>(null);
-    const workflowSubmitting = false;
+    const [workflowSubmitting, setWorkflowSubmitting] = useState(false);
     const caseManagement = grievance ? grievance.case_management : null;
     const caseValue = (field: string): string => {
         const value = caseManagement ? caseManagement[field] : null;
@@ -238,6 +244,10 @@ export default function Form({
         complainant_address: grievance?.complainant_address ?? '',
         complainant_postcode: grievance?.complainant_postcode ?? '',
         complainant_mobile_phone: grievance?.complainant_mobile_phone ?? '',
+            complainant_acknowledged: grievance?.complainant_acknowledged ? '1' : '0',
+            complainant_signature_name: grievance?.complainant_signature_name ?? '',
+            complainant_signature_date:
+                grievance?.complainant_signature_date ?? new Date().toISOString().slice(0, 10),
         preferred_contact_method: grievance?.preferred_contact_method ?? '',
         informal_resolution_attempted:
             grievance?.informal_resolution_attempted == null
@@ -464,6 +474,11 @@ export default function Form({
             description: [rules.required()],
         });
 
+        if (!isEdit && data.complainant_acknowledged !== '1') {
+            clientErrors.complainant_acknowledged =
+                'Confirm the complainant acknowledgement before lodging this grievance.';
+        }
+
         if (Object.keys(clientErrors).length > 0) {
             setError(clientErrors as Record<keyof FormValues, string>);
 
@@ -509,6 +524,8 @@ export default function Form({
             complainant_mobile_phone: isAnonymous
                 ? null
                 : formData.complainant_mobile_phone,
+            complainant_acknowledged: formData.complainant_acknowledged === '1',
+            complainant_signature_name: formData.complainant_signature_name || null,
             preferred_contact_method: isAnonymous
                 ? null
                 : formData.preferred_contact_method,
@@ -640,7 +657,7 @@ export default function Form({
                 description={t(
                     'Case :ref · original intake details are read-only.',
                     {
-                        ref: grievance?.reference_no ?? '',
+                        ref: referenceNo,
                     },
                 )}
                 breadcrumbs={[
@@ -662,7 +679,7 @@ export default function Form({
                                 {t('Grievance reference')}
                             </p>
                             <h2 className="font-mono text-lg font-semibold">
-                                {grievance?.reference_no ?? ''}
+                                {referenceNo}
                             </h2>
                         </div>
                         <Badge variant={statusVariant(grievance.status)}>
@@ -3112,7 +3129,7 @@ export default function Form({
             description={
                 isEdit
                     ? t('Update case :ref.', {
-                          ref: grievance?.reference_no ?? '',
+                          ref: referenceNo,
                       })
                     : t('Register a new grievance on behalf of a complainant.')
             }
@@ -3142,8 +3159,11 @@ export default function Form({
             {isEdit && grievance && (
                 <div className="flex items-center gap-3 rounded-md border bg-muted/40 px-3 py-2 text-sm">
                     <span className="font-mono text-muted-foreground">
-                        {grievance?.reference_no ?? ''}
+                        {grievance.tracking_no}
                     </span>
+                    {referenceNo && (
+                        <span className="font-mono font-medium">{referenceNo}</span>
+                    )}
                     <Badge variant={statusVariant(grievance.status)}>
                         {statusLabel(grievance.status)}
                     </Badge>
@@ -3765,6 +3785,56 @@ export default function Form({
                 </span>
             </div>
             {locError && <p className="text-sm text-destructive">{locError}</p>}
+
+            {!isEdit && (
+                <section className="col-span-full space-y-4 rounded-md border p-4">
+                    <h3 className="font-semibold">
+                        {t('Complainant acknowledgement — Appendix 3')}
+                    </h3>
+                    <label className="flex cursor-pointer items-start gap-3 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={data.complainant_acknowledged === '1'}
+                            onChange={(event) =>
+                                setData(
+                                    'complainant_acknowledged',
+                                    event.target.checked ? '1' : '0',
+                                )
+                            }
+                            className="mt-1"
+                        />
+                        <span>
+                            {t('The complainant confirms that the information above is true and correct to the best of their knowledge. The RD Officer has read or reviewed the statement with them.')}
+                        </span>
+                    </label>
+                    {errors.complainant_acknowledged && (
+                        <p className="text-sm text-destructive">
+                            {errors.complainant_acknowledged}
+                        </p>
+                    )}
+                    {!isAnonymous && (
+                        <TextField
+                            id="complainant_signature_name"
+                            label={t('Complainant signature / typed name')}
+                            value={data.complainant_signature_name}
+                            onChange={(value) =>
+                                setData('complainant_signature_name', value)
+                            }
+                            error={errors.complainant_signature_name}
+                        />
+                    )}
+                    <TextField
+                        id="complainant_signature_date"
+                        label={t('Acknowledgement date')}
+                        type="date"
+                        value={data.complainant_signature_date}
+                        onChange={(value) =>
+                            setData('complainant_signature_date', value)
+                        }
+                        error={errors.complainant_signature_date}
+                    />
+                </section>
+            )}
 
             {/* Evidence attachments. FileDropzone's existingPreviewUrl/
                 onRemoveExisting props are single-file-only (per its own

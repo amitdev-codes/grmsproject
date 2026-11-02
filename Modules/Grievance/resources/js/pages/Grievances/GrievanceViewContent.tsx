@@ -16,14 +16,20 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
     );
 }
 
-export function GrievanceViewContent({ grievance }: { grievance: Grievance }) {
+export function GrievanceViewContent({
+    grievance,
+    canManageDelay = false,
+}: {
+    grievance: Grievance;
+    canManageDelay?: boolean;
+}) {
     const { t } = useTranslation();
 
     return (
         <div className="space-y-5">
             <div className="flex items-center justify-between">
                 <span className="font-mono text-sm text-muted-foreground">
-                    {grievance.reference_no}
+                    {grievance.reference_no ?? grievance.tracking_no}
                 </span>
                 <div className="flex gap-2">
                     <Badge className="capitalize">{grievance.priority}</Badge>
@@ -98,6 +104,18 @@ export function GrievanceViewContent({ grievance }: { grievance: Grievance }) {
                             href={route('grievances.edit', grievance.id)}
                         >
                             {t('Open investigation workflow')}
+                        </a>
+                    </Button>
+                )}
+                {canManageDelay && grievance.reference_no && (
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="mt-3 ml-2"
+                    >
+                        <a href={route('grievances.delay-notices.create', grievance.id)}>
+                            {t('Appendix 5 — Delay Form')}
                         </a>
                     </Button>
                 )}

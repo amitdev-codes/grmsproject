@@ -67,6 +67,7 @@ class PublicGrievanceController extends Controller
 
         return response()->json([
             'data' => [
+                'tracking_number' => $grievance->tracking_no,
                 'reference_number' => $grievance->reference_no,
                 'sla_due_at' => $grievance->sla_due_at?->toIso8601String(),
             ],

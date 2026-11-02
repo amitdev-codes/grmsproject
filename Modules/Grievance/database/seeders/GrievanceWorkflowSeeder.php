@@ -94,9 +94,9 @@ class GrievanceWorkflowSeeder extends Seeder
             [
                 'step_number' => 9,
                 'name' => 'Performance monitoring and reporting',
-                'description' => 'Record the case outcome for monthly tracking and annual or executive reporting, including risks and overdue actions.',
+                'description' => 'The Help Desk Officer updates the Grievance Register with the outcome, actions taken and follow-up undertakings, then records monitoring notes for reporting.',
                 'action_type' => 'monitoring',
-                'role_name' => 'Executive',
+                'role_name' => 'Helpdesk Officer',
                 'approval_action' => 'advance',
                 'rejection_action' => 'return_to_step',
                 'rejection_target_step' => 5,

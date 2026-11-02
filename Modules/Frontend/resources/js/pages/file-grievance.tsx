@@ -136,7 +136,9 @@ interface AttachmentT {
 }
 
 interface TrackedGrievance {
-    reference_number: string;
+    tracking_number: string;
+    reference_number: string | null;
+    tracking_contact?: string;
     status: GrievanceStatus;
     priority: Priority;
     category_name: string;
@@ -519,6 +521,9 @@ interface SubmitFields {
     is_previously_lodged: boolean;
     is_previously_finalized: boolean;
     source_grievance_reference: string;
+    complainant_acknowledged: boolean;
+    complainant_signature_name: string;
+    complainant_signature_date: string;
 }
 
 function buildSubmitFormData(
@@ -541,6 +546,9 @@ function buildSubmitFormData(
     }
 
     form.append('description', fields.description);
+    form.append('complainant_acknowledged', fields.complainant_acknowledged ? '1' : '0');
+    form.append('complainant_signature_name', fields.complainant_signature_name);
+    form.append('complainant_signature_date', fields.complainant_signature_date);
 
     if (fields.location_description) {
         form.append('location_description', fields.location_description);
@@ -607,7 +615,7 @@ async function submitGrievance(
     fields: SubmitFields,
     files: File[],
     captchaToken: string,
-): Promise<{ reference_number: string; sla_due_at: string }> {
+): Promise<{ tracking_number: string; reference_number: string | null; sla_due_at: string }> {
     const res = await fetch('/grievances/add', {
         method: 'POST',
         headers: {
@@ -628,6 +636,7 @@ async function submitGrievance(
     const data = json.data ?? json;
 
     return {
+        tracking_number: data.tracking_number,
         reference_number: data.reference_number,
         sla_due_at: data.sla_due_at,
     };
@@ -763,14 +772,15 @@ async function trackGrievance(
 }
 
 async function sendCitizenMessage(
-    reference: string,
+    trackingNumber: string,
     body: string,
+    contact: string,
 ): Promise<GrievanceMessageT> {
     try {
-        const res = await fetch(`grievances/${reference}/messages`, {
+        const res = await fetch(`/grievances/${encodeURIComponent(trackingNumber)}/messages`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ body }),
+            body: JSON.stringify({ body, contact }),
         });
 
         if (!res.ok) {
@@ -788,12 +798,16 @@ async function sendCitizenMessage(
     }
 }
 
-async function submitRating(reference: string, rating: number): Promise<void> {
+async function submitRating(
+    trackingNumber: string,
+    rating: number,
+    contact: string,
+): Promise<void> {
     try {
-        await fetch(`/api/grievances/${reference}/rating`, {
+        await fetch(`/api/v1/grievances/${encodeURIComponent(trackingNumber)}/rating`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ satisfaction_rating: rating }),
+            body: JSON.stringify({ satisfaction_rating: rating, contact }),
         });
     } catch {
         // demo mode - no-op
@@ -1357,7 +1371,7 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
         contactInfoHelp:
             'Provide a phone number or an email so an officer can reach you.',
         keepReference:
-            "Keep this reference number safe. You'll need it to check the status of your case.",
+            "Keep this tracking number safe. You'll need it to check the status of your case.",
         targetResponseBy: 'Target response by {date}.',
         trackThisGrievance: 'Track this grievance',
         fileAnother: 'File another',
@@ -1367,7 +1381,8 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [confirmation, setConfirmation] = useState<{
-        ref: string;
+        trackingNumber: string;
+        referenceNumber: string | null;
         slaDue: string;
     } | null>(null);
 
@@ -1411,6 +1426,7 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
     const [contactPhone, setContactPhone] = useState('');
     const [contactEmail, setContactEmail] = useState('');
     const [captchaToken, setCaptchaToken] = useState('');
+    const [complainantAcknowledged, setComplainantAcknowledged] = useState(false);
     const [isPreviouslyLodged, setIsPreviouslyLodged] = useState(false);
     const [isPreviouslyFinalized, setIsPreviouslyFinalized] = useState(false);
     const [sourceGrievanceReference, setSourceGrievanceReference] =
@@ -1549,12 +1565,16 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                     is_previously_lodged: isPreviouslyLodged,
                     is_previously_finalized: isPreviouslyFinalized,
                     source_grievance_reference: sourceGrievanceReference,
+                    complainant_acknowledged: complainantAcknowledged,
+                    complainant_signature_name: isAnonymous ? '' : contactName,
+                    complainant_signature_date: new Date().toISOString().slice(0, 10),
                 },
                 photos.filter((p) => !p.error).map((p) => p.file),
                 captchaToken,
             );
             setConfirmation({
-                ref: result.reference_number,
+                trackingNumber: result.tracking_number,
+                referenceNumber: result.reference_number,
                 slaDue: result.sla_due_at,
             });
         } catch {
@@ -1585,6 +1605,7 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
         setContactPhone('');
         setContactEmail('');
         setCaptchaToken('');
+        setComplainantAcknowledged(false);
         setIsPreviouslyLodged(false);
         setIsPreviouslyFinalized(false);
         setSourceGrievanceReference('');
@@ -1611,7 +1632,7 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                         className="mb-6 text-sm"
                         style={{ color: 'var(--text-secondary)' }}
                     >
-                        {gp.keepReference}
+                        Keep this tracking number to check your grievance status. A formal reference number will be issued after registration.
                     </p>
                     <div
                         className="mx-auto mb-6 flex max-w-xs items-center justify-between rounded-md border px-4 py-3"
@@ -1621,13 +1642,13 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                         }}
                     >
                         <span className="font-mono text-lg font-semibold">
-                            {confirmation.ref}
+                            {confirmation.trackingNumber}
                         </span>
                         <button
                             type="button"
-                            aria-label="Copy reference number"
+                            aria-label="Copy tracking number"
                             onClick={() =>
-                                navigator.clipboard?.writeText(confirmation.ref)
+                                navigator.clipboard?.writeText(confirmation.trackingNumber)
                             }
                             className="rounded p-1.5 transition-colors hover:bg-black/5"
                         >
@@ -1637,6 +1658,11 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                             />
                         </button>
                     </div>
+                    {confirmation.referenceNumber && (
+                        <p className="mb-4 text-sm font-medium">
+                            Formal reference: {confirmation.referenceNumber}
+                        </p>
+                    )}
                     <p
                         className="mb-6 text-xs"
                         style={{ color: 'var(--text-secondary)' }}
@@ -1648,7 +1674,7 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                     </p>
                     <div className="flex flex-wrap justify-center gap-3">
                         <Button
-                            onClick={() => onFiled(confirmation.ref)}
+                            onClick={() => onFiled(confirmation.trackingNumber)}
                             style={{
                                 background: 'var(--accent)',
                                 color: '#FFFFFF',
@@ -2424,6 +2450,26 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                             </Alert>
                         )}
 
+                        <label
+                            className="flex cursor-pointer items-start gap-3 rounded-md border p-4 text-sm"
+                            style={{ borderColor: 'var(--border)' }}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={complainantAcknowledged}
+                                onChange={(event) =>
+                                    setComplainantAcknowledged(
+                                        event.target.checked,
+                                    )
+                                }
+                                className="mt-0.5"
+                            />
+                            <span>
+                                I confirm that the information in this grievance
+                                is true and correct to the best of my knowledge.
+                            </span>
+                        </label>
+
                         <div
                             className="rounded-md border p-4"
                             style={{ borderColor: 'var(--border)' }}
@@ -2467,7 +2513,11 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                         </Button>
                     ) : (
                         <Button
-                            disabled={submitting || !captchaToken}
+                            disabled={
+                                submitting ||
+                                !captchaToken ||
+                                !complainantAcknowledged
+                            }
                             onClick={handleSubmit}
                             style={{
                                 background: 'var(--accent)',
@@ -2732,8 +2782,9 @@ function MessageThread({
 
         setSending(true);
         const msg = await sendCitizenMessage(
-            grievance.reference_number,
+                            grievance.tracking_number,
             draft.trim(),
+            grievance.tracking_contact ?? '',
         );
         onSent(msg);
         setDraft('');
@@ -2834,7 +2885,11 @@ function RatingWidget({ grievance }: { grievance: TrackedGrievance }) {
 
     async function handleRate(value: number) {
         setRating(value);
-        await submitRating(grievance.reference_number, value);
+        await submitRating(
+            grievance.tracking_number,
+            value,
+            grievance.tracking_contact ?? '',
+        );
         setSubmitted(true);
     }
 
@@ -2929,7 +2984,9 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
 
         const result = await trackGrievance(ref.trim(), contactValue.trim());
 
-        setGrievance(result);
+        setGrievance(
+            result ? { ...result, tracking_contact: contactValue.trim() } : null,
+        );
         setNotFound(!result);
         setLoading(false);
     }
@@ -2969,12 +3026,12 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
                     <div className="grid gap-4 sm:grid-cols-[2fr_2fr_auto] sm:items-end">
                         <div>
                             <Label className="mb-2 block text-sm font-semibold">
-                                Reference number
+                                Tracking number or formal reference
                             </Label>
                             <Input
                                 value={reference}
                                 onChange={(e) => setReference(e.target.value)}
-                                placeholder="e.g. GRM-2026-01147"
+                                placeholder="e.g. TRK-AB12CD34EF56GH7"
                                 className="font-mono"
                             />
                         </div>
@@ -3010,7 +3067,7 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
             {notFound && (
                 <Alert style={{ borderColor: DANGER }}>
                     <AlertDescription style={{ color: DANGER }}>
-                        We couldn't find a case matching that reference number
+                        We couldn't find a case matching that tracking number or reference
                         and contact. Double-check both and try again.
                     </AlertDescription>
                 </Alert>
@@ -3034,8 +3091,13 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
                                             color: 'var(--text-secondary)',
                                         }}
                                     >
-                                        {grievance.reference_number}
+                                        {grievance.tracking_number}
                                     </p>
+                                    {grievance.reference_number && (
+                                        <p className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
+                                            Formal reference: {grievance.reference_number}
+                                        </p>
+                                    )}
                                     <h2 className="font-display text-xl font-semibold">
                                         {grievance.category_name}
                                     </h2>

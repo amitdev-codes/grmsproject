@@ -62,6 +62,7 @@ interface DataTableProps<TData, TValue> {
     filterFields?: DataTableFilterField[];
     title?: string;
     description?: string;
+    initialSearch?: string;
     searchPlaceholder?: string;
     resourceLabel?: string;
     perPageOptions?: number[];
@@ -95,6 +96,7 @@ export function DataTable<TData extends { id: number | string }, TValue>({
     filterFields = [],
     title = 'Records',
     description,
+    initialSearch = '',
     searchPlaceholder,
     resourceLabel,
     perPageOptions = [10, 25, 50, 100],
@@ -115,7 +117,13 @@ export function DataTable<TData extends { id: number | string }, TValue>({
     importLabel,
 }: DataTableProps<TData, TValue>) {
     const { t, tLabel } = useTranslation();
-    const dt = useDataTable({ routes, meta, defaultSort, defaultOrder });
+    const dt = useDataTable({
+        routes,
+        meta,
+        initialSearch,
+        defaultSort,
+        defaultOrder,
+    });
     const [viewRow, setViewRow] = useState<TData | null>(null);
 
     const showSelection = enableRowSelection ?? !!routes.bulkDestroy;

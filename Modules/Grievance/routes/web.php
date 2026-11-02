@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Grievance\Http\Controllers\GrievanceCategoryController;
 use Modules\Grievance\Http\Controllers\GrievanceChannelController;
 use Modules\Grievance\Http\Controllers\GrievanceController;
+use Modules\Grievance\Http\Controllers\GrievanceDelayNoticeController;
 use Modules\Grievance\Http\Controllers\GrievanceEscalationController;
 use Modules\Grievance\Http\Controllers\GrievanceMessageController;
 use Modules\Grievance\Http\Controllers\GrievanceRoutingController;
@@ -81,6 +82,19 @@ Route::middleware(['auth', 'verified', 'permission:grievances.view'])
         Route::delete('/bulk', [GrievanceController::class, 'bulkDestroy'])->middleware('permission:grievances.delete')->name('bulk-destroy');
         Route::delete('/{grievance}', [GrievanceController::class, 'destroy'])->middleware('permission:grievances.delete')->name('destroy');
     });
+Route::middleware([
+    'auth',
+    'verified',
+    'role:Super Admin|Admin|IT Admin|RD Officer|Helpdesk Officer',
+])->prefix('grievances')->name('grievances.')->group(function () {
+    Route::get('/delay-notices', [GrievanceDelayNoticeController::class, 'index'])
+        ->middleware('permission:grievance_delay_notices.manage')
+        ->name('delay-notices.index');
+    Route::get('/{grievance}/delay-notices/create', [GrievanceDelayNoticeController::class, 'create'])
+        ->name('delay-notices.create');
+    Route::post('/{grievance}/delay-notices', [GrievanceDelayNoticeController::class, 'store'])
+        ->name('delay-notices.store');
+});
 Route::middleware(['auth', 'verified', 'permission:grievances.view'])
     ->prefix('voice-grievances')->name('voice-grievances.')->group(function () {
         Route::get('/', [VoiceGrievanceController::class, 'index'])->name('index');
@@ -95,7 +109,7 @@ Route::prefix('grievances')->group(function () {
     Route::get('/captcha', [PublicGrievanceController::class, 'captcha']);
     Route::post('/add', [PublicGrievanceController::class, 'store'])->middleware(ProtectPublicGrievanceLodging::class);
     Route::get('/track', [PublicGrievanceController::class, 'track']);
-    Route::post('/{grievance:reference_no}/messages', [PublicGrievanceController::class, 'storeMessage']);
+    Route::post('/{grievance:tracking_no}/messages', [PublicGrievanceController::class, 'storeMessage']);
 });
 Route::middleware(['auth', 'verified'])->prefix('grievances')->name('grievances.')->group(function () {
     Route::middleware(['role:Director|Super Admin', 'permission:grievances.view'])->group(function () {

@@ -35,6 +35,8 @@ interface GrievanceIndexProps {
     meta: PaginationMeta;
     listType?: 'pending' | 'resolved' | 'rejected' | 'forwarded' | null;
     listTitle?: string;
+    isPendingQueue?: boolean;
+    canManageDelay?: boolean;
     categories: Category[];
     districts: District[];
     divisions: Division[];
@@ -62,6 +64,8 @@ export default function GrievanceIndex({
     meta,
     listType = null,
     listTitle = 'Grievances',
+    isPendingQueue = false,
+    canManageDelay = false,
     categories,
     districts,
     divisions,
@@ -76,6 +80,7 @@ export default function GrievanceIndex({
     const auth = page.props.auth as
         | {
               user?: {
+                id?: number;
                   role_names?: string;
                   division_id?: number | null;
                   section_id?: number | null;
@@ -263,6 +268,11 @@ export default function GrievanceIndex({
             breadcrumbs={[{ label: t(listTitle), icon: FileWarning }]}
         >
             <div>
+                {isPendingQueue && (
+                    <div className="mb-4 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-950 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-100">
+                        Public grievance form submissions appear in this queue automatically after lodging. The tracking number is available immediately; a formal reference number is assigned after screening.
+                    </div>
+                )}
                 <DataTable<Grievance, unknown>
                     columns={columns}
                     data={data}
@@ -271,14 +281,17 @@ export default function GrievanceIndex({
                     filterFields={filterFields}
                     title={t(listTitle)}
                     searchPlaceholder={t(
-                        'Search by reference number, complainant…',
+                        'Search by tracking number, reference, complainant…',
                     )}
                     resourceLabel={t('New Grievance')}
                     defaultSort="created_at"
                     defaultOrder="desc"
-                    getRowLabel={(row) => row.reference_no}
+                    getRowLabel={(row) => row.reference_no ?? row.tracking_no}
                     viewContent={(row) => (
-                        <GrievanceViewContent grievance={row} />
+                        <GrievanceViewContent
+                            grievance={row}
+                            canManageDelay={canManageDelay}
+                        />
                     )}
                     canDelete={(row) =>
                         canDeleteGrievance &&
@@ -296,7 +309,7 @@ export default function GrievanceIndex({
                     <DialogHeader>
                         <DialogTitle>{t('Forward grievance')}</DialogTitle>
                         <DialogDescription>
-                            {forwarding?.reference_no}{' '}
+                            {forwarding?.reference_no ?? forwarding?.tracking_no}{' '}
                             {t('will leave your queue after submission.')}
                         </DialogDescription>
                     </DialogHeader>

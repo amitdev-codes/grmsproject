@@ -120,7 +120,7 @@ class VoiceGrievanceController extends Controller
             return $grievance;
         });
 
-        return to_route('grievances.edit', $grievance)->with('success', "Grievance filed: {$grievance->reference_no}");
+        return to_route('grievances.edit', $grievance)->with('success', "Grievance filed. Tracking number: {$grievance->tracking_no}");
     }
 
     private function ensureNotFiled(VoiceGrievance $voiceGrievance): void

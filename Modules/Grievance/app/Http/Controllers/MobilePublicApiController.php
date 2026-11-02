@@ -176,7 +176,7 @@ class MobilePublicApiController extends Controller
         responses: [
             new OA\Response(
                 response: 201,
-                description: 'Grievance registered. Keep the reference number to track it.',
+                description: 'Grievance received. Keep the tracking number to check its status; a formal reference is assigned after screening.',
                 content: new OA\JsonContent(
                     properties: [new OA\Property(property: 'data', type: 'object')],
                     type: 'object',
@@ -217,6 +217,7 @@ class MobilePublicApiController extends Controller
 
         return response()->json([
             'data' => [
+                'tracking_number' => $grievance->tracking_no,
                 'reference_number' => $grievance->reference_no,
                 'status' => $grievance->fresh()->status,
                 'sla_due_at' => $grievance->sla_due_at?->toIso8601String(),
@@ -228,7 +229,7 @@ class MobilePublicApiController extends Controller
     #[OA\Post(
         path: '/mobile/grievances/track',
         summary: 'Track a grievance',
-        description: 'Send tracking details in the request body so contact information is not exposed in URL logs. A non-anonymous grievance requires the complainant phone number or email used when lodging it. An anonymous grievance can be tracked by reference number.',
+        description: 'Send tracking details in the request body so contact information is not exposed in URL logs. A non-anonymous grievance requires the complainant phone number or email used when lodging it. Use the tracking number immediately after lodging; the formal reference can also be used after registration.',
         tags: ['Mobile App'],
         requestBody: new OA\RequestBody(
             required: true,

@@ -99,6 +99,12 @@ class GrievanceWorkflowService
                     }
                 } else {
                     [$targetStep, $status, $actionData] = $this->approve($lockedGrievance, $step, $actor, $data);
+
+                    if ($step->action_type === 'screen_allocate' && ! $lockedGrievance->reference_no) {
+                        $actionData['reference_no'] = $this->grievances->nextReferenceNumber();
+                        $actionData['formally_registered_at'] = now();
+                        $actionData['formally_registered_by'] = $actor->id;
+                    }
                 }
 
                 if ($targetStep?->action_type === 'review' && $targetStep->role_name === 'Helpdesk Officer') {

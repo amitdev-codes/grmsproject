@@ -14,6 +14,12 @@ class GrievanceResource extends JsonResource
         return [
             'id' => $this->id,
             'reference_no' => $this->reference_no,
+            'tracking_no' => $this->tracking_no,
+            'complainant_acknowledged' => $this->complainant_acknowledged,
+            'complainant_acknowledged_at' => $this->complainant_acknowledged_at?->toIso8601String(),
+            'complainant_signature_name' => $this->complainant_signature_name,
+            'complainant_signature_date' => $this->complainant_signature_date?->format('Y-m-d'),
+            'formally_registered_at' => $this->formally_registered_at?->toIso8601String(),
             'description' => $this->description,
             'remarks' => $this->closed_reason,
             'status' => $this->status,

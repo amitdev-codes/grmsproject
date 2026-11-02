@@ -18,6 +18,14 @@ export const SYSTEM_FULL_NAME_EN = 'Grievance Redressal Management System';
 export const SYSTEM_FULL_NAME_ST = 'Tsamaiso ea ho Rarolla Litletlebo';
 export const AUTHORITY = 'Roads Directorate · Government of Lesotho';
 
+function splitProjectTitle(projectName: string) {
+    const match = /^(.*?)\s+(Management System)$/i.exec(projectName.trim());
+
+    return match
+        ? { firstLine: match[1], secondLine: match[2] }
+        : { firstLine: projectName, secondLine: '' };
+}
+
 export interface ApplicationSettings {
     project_name?: string | null;
     project_slug?: string | null;
@@ -1523,6 +1531,12 @@ export function NavBar() {
         };
     }, []);
 
+    const configuredProjectName = settings.project_name?.trim();
+    const projectTitle =
+        !configuredProjectName || configuredProjectName.toLowerCase() === 'grms'
+            ? SYSTEM_FULL_NAME_EN
+            : configuredProjectName;
+    const projectTitleLines = splitProjectTitle(projectTitle);
     const navLinkClass =
         'rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
@@ -1555,22 +1569,26 @@ export function NavBar() {
                 {/* Left: logo + project name */}
                 <Link
                     href={HOME_URL}
-                    className="flex shrink-0 items-center gap-2.5"
+                    className="flex min-w-0 shrink items-center gap-2.5"
                 >
                     <img
                         src={settings.logo_url ?? '/logo.png'}
-                        alt={settings.short_name ?? PRODUCT_NAME}
-                        className="h-9 w-9 rounded-sm object-contain"
+                        alt={projectTitle}
+                        className="size-10 shrink-0 rounded-sm object-contain"
                     />
-                    <div className="hidden leading-tight sm:block">
-                        <div className="font-display text-lg font-semibold tracking-tight">
-                            {(settings.project_name ?? settings.short_name ?? PRODUCT_NAME).replace(
-                                ' Management System',
-                                '\nManagement System',
+                    <div className="hidden min-w-0 leading-tight sm:block">
+                        <div className="font-display text-[15px] font-semibold tracking-tight">
+                            <span className="block whitespace-nowrap">
+                                {projectTitleLines.firstLine}
+                            </span>
+                            {projectTitleLines.secondLine && (
+                                <span className="block whitespace-nowrap text-[13px]">
+                                    {projectTitleLines.secondLine}
+                                </span>
                             )}
                         </div>
                         <div
-                            className="text-[11px] whitespace-nowrap"
+                            className="mt-0.5 text-[10px] whitespace-nowrap"
                             style={{ color: 'var(--text-secondary)' }}
                         >
                             {settings.tagline ?? AUTHORITY}
@@ -1687,24 +1705,35 @@ export function Footer() {
             url,
         }));
     const logoUrl = settings.logo_url ?? settings.logo_path ?? '/logo.png';
+    const configuredProjectName = settings.project_name?.trim();
     const projectName =
-        settings.project_name ?? settings.short_name ?? PRODUCT_NAME;
+        !configuredProjectName || configuredProjectName.toLowerCase() === 'grms'
+            ? SYSTEM_FULL_NAME_EN
+            : configuredProjectName;
+    const projectTitleLines = splitProjectTitle(projectName);
 
     return (
         <footer className="border-t" style={{ borderColor: 'var(--border)' }}>
             <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 py-12 md:grid-cols-4">
                 <div className="col-span-2 md:col-span-1">
-                    <div className="mb-3 flex items-center gap-2">
+                    <div className="mb-3 flex items-center gap-2.5">
                         <img
                             src={logoUrl}
                             alt={projectName}
-                            className="h-4 w-4 object-contain"
+                            className="size-10 shrink-0 object-contain"
                             style={{
                                 filter: 'drop-shadow(0 0 2px var(--accent))',
                             }}
                         />
-                        <span className="font-display font-semibold">
-                            {projectName}
+                        <span className="font-display text-sm leading-tight font-semibold">
+                            <span className="block whitespace-nowrap">
+                                {projectTitleLines.firstLine}
+                            </span>
+                            {projectTitleLines.secondLine && (
+                                <span className="block whitespace-nowrap text-xs">
+                                    {projectTitleLines.secondLine}
+                                </span>
+                            )}
                         </span>
                     </div>
                     <p

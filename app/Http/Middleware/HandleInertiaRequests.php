@@ -120,7 +120,7 @@ class HandleInertiaRequests extends Middleware
     protected function pendingGrievances(?User $user): array
     {
         if (! $user) {
-            return ['count' => 0, 'href' => '/grievances?pending=1', 'label' => 'Pending Grievances', 'visible' => false];
+            return ['count' => 0, 'href' => '/grievances?pending=1', 'label' => 'Incoming grievances', 'visible' => false];
         }
 
         $queue = app(PendingGrievanceQueueService::class);
@@ -129,7 +129,7 @@ class HandleInertiaRequests extends Middleware
         return [
             'count' => $query->count(),
             'href' => '/grievances?pending=1',
-            'label' => 'Pending Grievances',
+            'label' => 'Incoming grievances',
             'visible' => $queue->visibleFor($user),
         ];
     }

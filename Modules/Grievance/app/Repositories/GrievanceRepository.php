@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Modules\Grievance\Interface\GrievanceRepositoryInterface;
 use Modules\Grievance\Models\Grievance;
 use Modules\Grievance\Models\GrievanceCategory;
@@ -34,7 +35,9 @@ class GrievanceRepository implements GrievanceRepositoryInterface
 
     public function findByReference(string $referenceNo): ?Grievance
     {
-        return Grievance::where('reference_no', $referenceNo)->first();
+        return Grievance::where('reference_no', $referenceNo)
+            ->orWhere('tracking_no', $referenceNo)
+            ->first();
     }
 
     public function findCategoryByCode(string $code): ?GrievanceCategory
@@ -68,6 +71,15 @@ class GrievanceRepository implements GrievanceRepositoryInterface
 
             return sprintf('GRM-%d-%06d', $year, $sequence->last_number);
         });
+    }
+
+    public function nextTrackingNumber(): string
+    {
+        do {
+            $trackingNumber = 'TRK-'.strtoupper(Str::random(15));
+        } while (Grievance::where('tracking_no', $trackingNumber)->exists());
+
+        return $trackingNumber;
     }
 
     protected function filtered(array $filters): Builder
@@ -106,6 +118,7 @@ class GrievanceRepository implements GrievanceRepositoryInterface
             ->when($filters['date_to'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '<=', $v))
             ->when($filters['search'] ?? null, fn ($q, $v) => $q->where(function ($q2) use ($v) {
                 $q2->where('reference_no', 'like', "%{$v}%")
+                    ->orWhere('tracking_no', 'like', "%{$v}%")
                     ->orWhere('complainant_phone', 'like', "%{$v}%")
                     ->orWhere('description', 'like', "%{$v}%");
             }));
@@ -163,7 +176,7 @@ class GrievanceRepository implements GrievanceRepositoryInterface
             $activity->causedBy($actor);
         }
 
-        $activity->log("Grievance {$grievance->reference_no} changed from {$from} to {$to}.");
+        $activity->log("Grievance {$grievance->display_number} changed from {$from} to {$to}.");
 
         if ($from !== $to || $from === null) {
             app(GrievanceCommunicationService::class)->queueStatusUpdate(
@@ -179,7 +192,7 @@ class GrievanceRepository implements GrievanceRepositoryInterface
     public function findForTracking(string $referenceNo, ?string $contact): ?Grievance
     {
         $grievance = Grievance::with(['category', 'channel', 'district', 'statusHistories', 'messages', 'resolutions'])
-            ->where('reference_no', $referenceNo)
+            ->where(fn ($query) => $query->where('tracking_no', $referenceNo)->orWhere('reference_no', $referenceNo))
             ->first();
 
         if (! $grievance) {

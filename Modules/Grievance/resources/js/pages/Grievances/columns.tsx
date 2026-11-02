@@ -62,7 +62,11 @@ export interface GrievanceCaseManagement {
 
 export interface Grievance {
     id: number;
-    reference_no: string;
+    reference_no: string | null;
+    tracking_no: string;
+    complainant_acknowledged?: boolean;
+    complainant_signature_name?: string | null;
+    complainant_signature_date?: string | null;
     description: string;
     remarks?: string | null;
     status: string;
@@ -142,11 +146,14 @@ export function useGrievanceColumns(
         {
             accessorKey: 'reference_no',
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title={t('Reference')} />
+                    <DataTableColumnHeader
+                        column={column}
+                        title={t('Formal reference / Tracking no.')}
+                    />
             ),
             cell: ({ row }) => (
                 <span className="font-mono text-xs font-medium">
-                    {row.original.reference_no}
+                    {row.original.reference_no ?? row.original.tracking_no}
                 </span>
             ),
         },

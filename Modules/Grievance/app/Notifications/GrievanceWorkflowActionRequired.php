@@ -22,9 +22,10 @@ class GrievanceWorkflowActionRequired extends Notification
     {
         return [
             'title' => 'Grievance action required',
-            'message' => "Grievance {$this->grievance->reference_no} is awaiting action at {$this->step->name}.",
+            'message' => "Grievance {$this->grievance->display_number} is awaiting action at {$this->step->name}.",
             'grievance_id' => $this->grievance->id,
             'reference_no' => $this->grievance->reference_no,
+            'tracking_no' => $this->grievance->tracking_no,
             'status' => $this->grievance->status,
             'workflow_step_id' => $this->step->id,
             'action_url' => route('grievances.edit', $this->grievance),

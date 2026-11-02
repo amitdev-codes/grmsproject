@@ -27,7 +27,7 @@ class GrievancesExport implements FromQuery, WithHeadings, WithMapping
     {
         /** @var Grievance $grievance */
         return [
-            $grievance->reference_no,
+            $grievance->display_number,
             $grievance->category?->name_en,
             $grievance->channel?->name,
             $grievance->district?->name,
