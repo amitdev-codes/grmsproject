@@ -3,6 +3,7 @@
 namespace Modules\UserManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreUserRequest extends FormRequest
 {
@@ -25,6 +26,12 @@ class StoreUserRequest extends FormRequest
             'district_id' => 'nullable|integer|exists:districts,id',
             'division_id' => 'nullable|integer|exists:divisions,id',
             'section_id' => 'nullable|integer|exists:sections,id',
+            'project_id' => [
+                Rule::requiredIf(in_array($this->input('role'), ['Community Liaison Officer', 'RD Consultant'], true)),
+                'nullable',
+                'integer',
+                'exists:projects,id',
+            ],
             'role' => 'required|string|exists:roles,name',
             'avatar' => 'nullable|image|max:2048',
             'password' => 'required|string|min:8|confirmed',

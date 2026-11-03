@@ -31,6 +31,7 @@ interface UserFormProps {
     districts: LookupOption[];
     divisions: LookupOption[];
     sections: LookupOption[];
+    projects: { id: number; code: string; title: string }[];
 }
 
 interface FormValues {
@@ -46,6 +47,7 @@ interface FormValues {
     division_id: string;
     section_id: string;
     role: string;
+    project_id: string;
     avatar: File[];
     remove_avatar: boolean;
 }
@@ -61,6 +63,7 @@ export default function Form({
     districts,
     divisions,
     sections: initialSections,
+    projects,
 }: UserFormProps) {
     const isEdit = !!user;
     const { t } = useTranslation();
@@ -89,6 +92,7 @@ export default function Form({
         division_id: user?.division_id ? String(user.division_id) : '',
         section_id: user?.section_id ? String(user.section_id) : '',
         role: user?.roles?.[0]?.name ?? '',
+        project_id: user?.project_id ? String(user.project_id) : '',
         avatar: [],
         remove_avatar: false,
     });
@@ -128,6 +132,9 @@ export default function Form({
             district_id: [rules.required()],
             division_id: [rules.required()],
             section_id: [rules.required()],
+            ...(requiresProject(data.role)
+                ? { project_id: [rules.required()] }
+                : {}),
             ...(!isEdit ? { password: [rules.required()] } : {}),
         });
 
@@ -149,6 +156,7 @@ export default function Form({
             district_id: formData.district_id || null,
             division_id: formData.division_id || null,
             section_id: formData.section_id || null,
+            project_id: formData.project_id || null,
             ...(isEdit ? { _method: 'put' } : {}),
         }));
 
@@ -156,6 +164,10 @@ export default function Form({
     };
 
     const roleOptions = roles.map((role) => ({ value: role, label: role }));
+    const projectOptions = projects.map((project) => ({
+        value: String(project.id),
+        label: `${project.code} — ${project.title}`,
+    }));
 
 
     return (
@@ -250,6 +262,16 @@ export default function Form({
                 placeholder={t('Select a role')}
                 error={errors.role}
             />
+            <Select2Field
+                id="project_id"
+                required={requiresProject(data.role)}
+                label={t('Project assignment')}
+                value={data.project_id}
+                onChange={(value) => setData('project_id', value)}
+                options={projectOptions}
+                placeholder={t('Select a project')}
+                error={errors.project_id}
+            />
             {/* Cascading district -> division -> section, all searchable */}
             <Select2Field
                 id="district"
@@ -293,6 +315,7 @@ export default function Form({
                         ? t('Leave blank to keep current password')
                         : undefined
                 }
+
                 error={errors.password}
             />
 
@@ -324,4 +347,8 @@ export default function Form({
             />
         </FormLayout>
     );
+}
+
+function requiresProject(role: string): boolean {
+    return role === 'Community Liaison Officer' || role === 'RD Consultant';
 }

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
+use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
 use Modules\UserManagement\DataTables\UserDataTable;
 use Modules\UserManagement\Repositories\UserRepository;
@@ -19,7 +20,6 @@ class UserService
         protected UserRepository $repository,
         protected UserDataTable $dataTable,
     ) {}
-
 
     public function table(Request $request): array
     {
@@ -34,6 +34,7 @@ class UserService
             'districts' => District::orderBy('name')->get(['id', 'name']),
             'divisions' => Division::orderBy('name')->get(['id', 'name']),
             'sections' => [],
+            'projects' => Project::orderBy('title')->get(['id', 'code', 'title']),
         ];
     }
 
@@ -51,6 +52,7 @@ class UserService
             'sections' => $user->division_id
                 ? Section::where('division_id', $user->division_id)->orderBy('name')->get(['id', 'name'])
                 : [],
+            'projects' => Project::orderBy('title')->get(['id', 'code', 'title']),
         ];
     }
 
@@ -66,6 +68,7 @@ class UserService
             'district_id' => $data['district_id'] ?? null,
             'division_id' => $data['division_id'] ?? null,
             'section_id' => $data['section_id'] ?? null,
+            'project_id' => $data['project_id'] ?? null,
             'password' => bcrypt($data['password']),
         ]);
 
@@ -90,6 +93,7 @@ class UserService
             'district_id' => $data['district_id'] ?? null,
             'division_id' => $data['division_id'] ?? null,
             'section_id' => $data['section_id'] ?? null,
+            'project_id' => $data['project_id'] ?? null,
             ...(! empty($data['password']) ? ['password' => bcrypt($data['password'])] : []),
         ]);
 
@@ -172,4 +176,3 @@ class UserService
         ];
     }
 }
-

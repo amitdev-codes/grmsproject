@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Session;
 use Modules\Grievance\DataTransferObjects\GrievanceIntakeData;
 use Modules\Grievance\Http\Requests\RateGrievanceRequest;
+use Modules\Grievance\Http\Requests\RecordComplainantSatisfactionRequest;
 use Modules\Grievance\Http\Requests\StoreGrievanceMessageRequest;
 use Modules\Grievance\Http\Requests\StorePublicGrievanceRequest;
 use Modules\Grievance\Http\Requests\TrackGrievanceRequest;
@@ -110,5 +111,23 @@ class PublicGrievanceController extends Controller
         }
 
         return response()->json(['satisfaction_rating' => $updated->satisfaction_rating]);
+    }
+
+    public function recordSatisfaction(RecordComplainantSatisfactionRequest $request, Grievance $grievance): JsonResponse
+    {
+        $updated = $this->service->recordComplainantSatisfaction(
+            $grievance,
+            $request->validated('contact'),
+            $request->boolean('satisfied'),
+        );
+
+        if (! $updated) {
+            return response()->json(['message' => 'Unable to record your response. Check your contact details and grievance status.'], 422);
+        }
+
+        return response()->json([
+            'satisfaction' => $updated->complainant_satisfaction,
+            'recorded_at' => $updated->complainant_satisfaction_at?->toIso8601String(),
+        ]);
     }
 }

@@ -4,6 +4,7 @@ namespace Modules\Master\Models;
 
 use App\Models\Concerns\HasPublicUlid;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Grievance\Models\Grievance;
@@ -18,7 +19,13 @@ class District extends Model
         'code',
         'name',
         'name_st',
+        'division_id',
     ];
+
+    public function division(): BelongsTo
+    {
+        return $this->belongsTo(Division::class);
+    }
 
     public function grievances(): HasMany
     {

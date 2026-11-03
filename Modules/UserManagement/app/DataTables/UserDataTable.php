@@ -23,6 +23,7 @@ class UserDataTable extends BaseDataTable
         'email' => 'Email',
         'phone' => 'Phone',
         'role_names' => 'Role',
+        'project.title' => 'Project',
         'status' => 'Status',
         'created_at' => 'Created At',
     ];
@@ -31,7 +32,7 @@ class UserDataTable extends BaseDataTable
 
     protected string $defaultSortDirection = 'desc';
 
-    protected array $with = ['roles', 'media', 'district', 'division', 'section'];
+    protected array $with = ['roles', 'media', 'district', 'division', 'section', 'project'];
 
     /** "role" and "status" aren't plain whereIn-able columns, so handle them explicitly. */
     protected function applyFilter(Builder $query, string $column, mixed $value): void
@@ -53,4 +54,3 @@ class UserDataTable extends BaseDataTable
         parent::applyFilter($query, $column, $value);
     }
 }
-

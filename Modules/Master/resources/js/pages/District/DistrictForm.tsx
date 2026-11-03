@@ -1,4 +1,4 @@
-import { TextField } from '@/components/form-fields';
+import { Select2Field, TextField } from '@/components/form-fields';
 import { FormLayout } from '@/components/form-layout';
 import { useTranslation } from '@/hooks/use-translation';
 import { rules, validateForm } from '@/lib/validation';
@@ -9,15 +9,17 @@ import type { District } from './Columns';
 
 interface DistrictFormProps {
     district: District | null;
+    divisions: { id: number; name: string }[];
 }
 
 interface FormValues {
     code: string;
     name: string;
     name_st: string;
+    division_id: string;
 }
 
-export default function Form({ district }: DistrictFormProps) {
+export default function Form({ district, divisions }: DistrictFormProps) {
     const isEdit = !!district;
     const { t } = useTranslation();
     const {
@@ -33,6 +35,7 @@ export default function Form({ district }: DistrictFormProps) {
         code: district?.code ?? '',
         name: district?.name ?? '',
         name_st: district?.name_st ?? '',
+        division_id: district?.division_id ? String(district.division_id) : '',
     });
 
     const submit = (e: React.SyntheticEvent) => {
@@ -41,6 +44,7 @@ export default function Form({ district }: DistrictFormProps) {
         const clientErrors = validateForm(data, {
             code: [rules.required()],
             name: [rules.required()],
+            division_id: [rules.required()],
         });
 
         if (Object.keys(clientErrors).length > 0) {
@@ -57,6 +61,7 @@ export default function Form({ district }: DistrictFormProps) {
 
         transform((formData) => ({
             ...formData,
+            division_id: formData.division_id || null,
             ...(isEdit ? { _method: 'put' } : {}),
         }));
 
@@ -105,6 +110,19 @@ export default function Form({ district }: DistrictFormProps) {
                 value={data.name_st}
                 onChange={(v) => setData('name_st', v)}
                 error={errors.name_st}
+            />
+            <Select2Field
+                id="division_id"
+                required
+                label={t('Region / Division')}
+                value={data.division_id}
+                onChange={(value) => setData('division_id', value)}
+                options={divisions.map((division) => ({
+                    value: String(division.id),
+                    label: division.name,
+                }))}
+                placeholder={t('Select a region or division')}
+                error={errors.division_id}
             />
         </FormLayout>
     );

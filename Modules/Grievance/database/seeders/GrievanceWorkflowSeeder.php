@@ -75,7 +75,7 @@ class GrievanceWorkflowSeeder extends Seeder
                 'name' => 'Notification, closure and satisfaction',
                 'description' => 'Notify the complainant, verify corrective action and record satisfaction. If the complainant is not satisfied, advise them of the external review options.',
                 'action_type' => 'closure',
-                'role_name' => 'Contractor CLO',
+                'role_name' => 'Community Liaison Officer',
                 'approval_action' => 'advance',
                 'approval_target_step' => 9,
                 'rejection_action' => 'return_to_step',

@@ -20,6 +20,8 @@ export interface User {
     district_id: number | null;
     division_id: number | null;
     section_id: number | null;
+    project_id: number | null;
+    project?: { id: number; code: string; title: string } | null;
     roles: Role[];
     role_names: string;
     avatar_url: string | null;
@@ -101,6 +103,13 @@ export const columns: ColumnDef<User>[] = [
             </div>
         ),
         enableSorting: false,
+    },
+    {
+        accessorKey: 'project',
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Project" />
+        ),
+        cell: ({ row }) => row.original.project?.title ?? '—',
     },
     {
         accessorKey: 'status',

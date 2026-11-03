@@ -22,6 +22,7 @@ export function DistrictViewContent({ district }: DistrictViewContentProps) {
             <Field label="Code" value={district.code} />
             <Field label="Name" value={district.name} />
             <Field label="Name ST" value={district.name_st ?? '—'} />
+            <Field label="Region / Division" value={district.division?.name ?? '—'} />
             <Field
                 label="Created"
                 value={<DateCell value={district.created_at} />}

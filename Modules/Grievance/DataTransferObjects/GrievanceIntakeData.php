@@ -3,6 +3,7 @@
 namespace Modules\Grievance\DataTransferObjects;
 
 use Illuminate\Http\UploadedFile;
+use Modules\Master\Models\District;
 
 /**
  * Carries everything needed to register a grievance, regardless of where it
@@ -75,16 +76,26 @@ final class GrievanceIntakeData
     /** Public web app — grievances/add (StorePublicGrievanceRequest::safe()). */
     public static function fromPublicWebRequest(array $v, array $attachments, ?string $intakeIp = null): self
     {
+        $districtId = $v['district_id'] ?? null;
+        $isAnonymous = (bool) ($v['is_anonymous'] ?? false);
+        $mobilePhone = $isAnonymous ? null : ($v['complainant_mobile_phone'] ?? null);
+        $preferredContactMethod = $isAnonymous ? null : ($v['preferred_contact_method'] ?? null);
+        $contactPhone = $isAnonymous
+            ? null
+            : ($preferredContactMethod === 'mobile'
+                ? ($mobilePhone ?? ($v['contact_phone'] ?? null))
+                : (($v['contact_phone'] ?? null) ?? $mobilePhone));
+
         return new self(
             channel: 'web',
             description: $v['description'],
             categoryId: $v['category_id'] ?? null,
-            districtId: $v['district_id'] ?? null,
-            divisionId: $v['division_id'] ?? null,
-            contactPhone: ($v['is_anonymous'] ?? false) ? null : ($v['contact_phone'] ?? null),
-            contactEmail: ($v['is_anonymous'] ?? false) ? null : ($v['contact_email'] ?? null),
-            contactName: ($v['is_anonymous'] ?? false) ? null : ($v['contact_name'] ?? null),
-            isAnonymous: (bool) ($v['is_anonymous'] ?? false),
+            districtId: $districtId,
+            divisionId: $districtId ? District::whereKey($districtId)->value('division_id') : null,
+            contactPhone: $contactPhone,
+            contactEmail: $isAnonymous ? null : ($v['contact_email'] ?? null),
+            contactName: $isAnonymous ? null : ($v['contact_name'] ?? null),
+            isAnonymous: $isAnonymous,
             locationDescription: $v['location_description'] ?? null,
             latitude: $v['latitude'] ?? null,
             longitude: $v['longitude'] ?? null,
@@ -97,6 +108,25 @@ final class GrievanceIntakeData
             attachments: $attachments,
             preferredLanguage: $v['preferred_language'] ?? 'en',
             intakeIp: $intakeIp,
+            complainantTitle: $isAnonymous ? null : ($v['complainant_title'] ?? null),
+            complainantFirstName: $isAnonymous ? null : ($v['complainant_first_name'] ?? null),
+            complainantSurname: $isAnonymous ? null : ($v['complainant_surname'] ?? null),
+            complainantAddress: $isAnonymous ? null : ($v['complainant_address'] ?? null),
+            complainantPostcode: $isAnonymous ? null : ($v['complainant_postcode'] ?? null),
+            complainantMobilePhone: $mobilePhone,
+            preferredContactMethod: $preferredContactMethod,
+            informalResolutionAttempted: isset($v['informal_resolution_attempted'])
+                ? (bool) $v['informal_resolution_attempted']
+                : null,
+            informalResolutionDetails: $v['informal_resolution_details'] ?? null,
+            previousGrievanceDetails: $v['previous_grievance_details'] ?? null,
+            lodgedWithOtherAgency: isset($v['lodged_with_other_agency'])
+                ? (bool) $v['lodged_with_other_agency']
+                : null,
+            otherAgencyName: $v['other_agency_name'] ?? null,
+            incidentDate: $v['incident_date'] ?? null,
+            peopleInvolved: $v['people_involved'] ?? null,
+            requestedResolution: $v['requested_resolution'] ?? null,
             complainantAcknowledged: (bool) ($v['complainant_acknowledged'] ?? false),
             complainantSignatureName: $v['complainant_signature_name'] ?? null,
             complainantSignatureDate: $v['complainant_signature_date'] ?? null,

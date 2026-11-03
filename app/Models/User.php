@@ -20,6 +20,7 @@ use Modules\Grievance\Models\Grievance;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
 use Modules\Master\Models\Section;
+use Modules\Master\Models\Project;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Permission\Traits\HasRoles;
@@ -38,7 +39,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'username', 'email', 'phone', 'bio', 'status',
-    'district_id', 'division_id', 'section_id',
+    'district_id', 'division_id', 'section_id', 'project_id',
     'language', 'locale', 'password',
 ])]
 
@@ -104,6 +105,11 @@ class User extends Authenticatable implements HasMedia
     public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function assignedGrievances(): HasMany

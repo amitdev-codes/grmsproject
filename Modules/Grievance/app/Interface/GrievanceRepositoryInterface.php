@@ -44,8 +44,13 @@ interface GrievanceRepositoryInterface
     public function addMessage(Grievance $grievance, string $sender, ?int $userId, string $body): GrievanceMessage;
 
     public function rate(Grievance $grievance, int $rating): Grievance;
+
+    public function recordComplainantSatisfaction(Grievance $grievance, string $satisfaction): bool;
+
     // interface
     public function queueForDirector(int $perPage = 20): LengthAwarePaginator;
+
     public function queueForDivision(int $divisionId, int $perPage = 20): LengthAwarePaginator;
+
     public function queueForSection(int $sectionId, int $perPage = 20): LengthAwarePaginator;
 }

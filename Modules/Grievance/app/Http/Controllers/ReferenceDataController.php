@@ -20,8 +20,9 @@ class ReferenceDataController extends Controller
 
     public function districts(): AnonymousResourceCollection
     {
-        return DistrictResource::collection(District::orderBy('name')->get());
+        return DistrictResource::collection(District::with('division')->orderBy('name')->get());
     }
+
     public function divisions(): AnonymousResourceCollection
     {
         return DivisionResource::collection(Division::orderBy('name')->get());

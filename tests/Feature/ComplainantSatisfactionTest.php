@@ -1,0 +1,126 @@
+<?php
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Modules\Grievance\Models\Grievance;
+
+uses(RefreshDatabase::class);
+
+it('records a verified complainant satisfaction response for a completed grievance', function () {
+    $grievance = satisfactionTestGrievance();
+
+    $this->postJson("/api/v1/grievances/{$grievance->tracking_no}/satisfaction", [
+        'satisfied' => true,
+        'contact' => '+266 5000 1234',
+    ])
+        ->assertOk()
+        ->assertJsonPath('satisfaction', 'satisfied')
+        ->assertJsonStructure(['recorded_at']);
+
+    $grievance->refresh();
+    expect($grievance->complainant_satisfaction)->toBe('satisfied')
+        ->and($grievance->complainant_satisfaction_at)->not->toBeNull();
+
+    $this->getJson('/api/v1/grievances/track?'.http_build_query([
+        'ref' => $grievance->tracking_no,
+        'contact' => '+266 5000 1234',
+    ]))
+        ->assertOk()
+        ->assertJsonPath('complainant_satisfaction', 'satisfied');
+});
+
+it('tracks by either number through the public tracking API', function () {
+    $grievance = satisfactionTestGrievance();
+
+    $this->getJson('/api/v1/grievances/track?'.http_build_query([
+        'ref' => $grievance->tracking_no,
+    ]))->assertNotFound();
+
+    $this->getJson('/api/v1/grievances/track?'.http_build_query([
+        'tracking_number' => strtolower($grievance->tracking_no),
+        'contact' => '+266 5000 1234',
+    ]))
+        ->assertOk()
+        ->assertJsonPath('tracking_number', $grievance->tracking_no)
+        ->assertJsonPath('reference_number', $grievance->reference_no);
+
+    $this->getJson('/api/v1/grievances/track?'.http_build_query([
+        'grievance_number' => $grievance->reference_no,
+        'contact' => '+266 5000 1234',
+    ]))
+        ->assertOk()
+        ->assertJsonPath('tracking_number', $grievance->tracking_no)
+        ->assertJsonPath('reference_number', $grievance->reference_no);
+});
+
+it('records a not satisfied response and prevents replacing a submitted response', function () {
+    $grievance = satisfactionTestGrievance();
+
+    $this->postJson("/api/v1/grievances/{$grievance->tracking_no}/satisfaction", [
+        'satisfied' => false,
+        'contact' => '+266 5000 1234',
+    ])
+        ->assertOk()
+        ->assertJsonPath('satisfaction', 'not_satisfied');
+
+    $this->postJson("/api/v1/grievances/{$grievance->tracking_no}/satisfaction", [
+        'satisfied' => true,
+        'contact' => '+266 5000 1234',
+    ])->assertUnprocessable();
+
+    expect($grievance->fresh()->complainant_satisfaction)->toBe('not_satisfied');
+});
+
+it('requires valid complainant contact details and a completed grievance', function () {
+    $grievance = satisfactionTestGrievance();
+
+    $this->postJson("/api/v1/grievances/{$grievance->tracking_no}/satisfaction", [
+        'satisfied' => true,
+        'contact' => '+266 5999 0000',
+    ])->assertUnprocessable();
+
+    $pendingGrievance = satisfactionTestGrievance(status: 'in_progress');
+    $this->postJson("/api/v1/grievances/{$pendingGrievance->tracking_no}/satisfaction", [
+        'satisfied' => true,
+        'contact' => '+266 5000 1234',
+    ])->assertUnprocessable();
+
+    expect($grievance->fresh()->complainant_satisfaction)->toBeNull()
+        ->and($pendingGrievance->fresh()->complainant_satisfaction)->toBeNull();
+});
+
+function satisfactionTestGrievance(string $status = 'resolved'): Grievance
+{
+    $suffix = strtoupper(Str::random(6));
+    $now = now();
+    $categoryId = DB::table('grievance_categories')->insertGetId([
+        'ulid' => (string) Str::ulid(),
+        'code' => 'SAT-'.$suffix,
+        'name_en' => 'Satisfaction test',
+        'name_st' => 'Teko ya kgotsofalo',
+        'slug' => 'satisfaction-test-'.strtolower($suffix),
+        'is_active' => true,
+        'created_at' => $now,
+        'updated_at' => $now,
+    ]);
+    $channelId = DB::table('grievance_channels')->insertGetId([
+        'ulid' => (string) Str::ulid(),
+        'code' => 'sat-'.strtolower($suffix),
+        'name' => 'Web',
+        'is_active' => true,
+        'created_at' => $now,
+        'updated_at' => $now,
+    ]);
+
+    return Grievance::query()->create([
+        'tracking_no' => 'TRK-SAT-'.$suffix,
+        'reference_no' => 'GRM-SAT-'.$suffix,
+        'grievance_category_id' => $categoryId,
+        'channel_id' => $channelId,
+        'complainant_name' => 'Test complainant',
+        'complainant_phone' => '+266 5000 1234',
+        'description' => 'This is a test grievance for satisfaction acknowledgement.',
+        'status' => $status,
+    ]);
+}

@@ -111,7 +111,7 @@ function TicketMockup() {
 
     return (
         <div
-            className="relative rounded-md border p-6 shadow-sm"
+            className="relative min-w-0 rounded-md border p-6 shadow-sm"
             style={{
                 borderColor: 'var(--border)',
                 background: 'var(--bg-raised)',
@@ -119,7 +119,7 @@ function TicketMockup() {
         >
             <div className="mb-4 flex items-center justify-between">
                 <span
-                    className="font-mono text-xs"
+                    className="max-w-[65%] truncate font-mono text-xs"
                     style={{ color: 'var(--text-secondary)' }}
                 >
                     CASE #GRM-2026-01147
@@ -295,11 +295,11 @@ setLoading(false);
     return (
         <section className="relative overflow-hidden">
             <MountainRoadBackdrop />
-            <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-16 pb-24 md:grid-cols-2">
-                <div>
+            <div className="relative mx-auto grid min-w-0 max-w-6xl items-center gap-8 px-6 pt-10 pb-16 md:grid-cols-2 md:gap-12 md:pt-16 md:pb-24">
+                <div className="min-w-0">
                     <Badge
                         variant="outline"
-                        className="mb-5 font-mono text-xs"
+                        className="mb-5 max-w-full whitespace-normal text-balance font-mono text-xs"
                         style={{
                             borderColor: 'var(--accent)',
                             color: 'var(--accent-dark)',
@@ -375,7 +375,9 @@ setLoading(false);
                         {t.hero.trust}
                     </p>
                 </div>
-                <TicketMockup />
+                <div className="min-w-0">
+                    <TicketMockup />
+                </div>
             </div>
         </section>
     );

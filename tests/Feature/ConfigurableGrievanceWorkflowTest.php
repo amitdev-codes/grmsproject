@@ -16,6 +16,7 @@ use Modules\Grievance\Http\Resources\GrievanceResource;
 use Modules\Grievance\Models\Grievance;
 use Modules\Grievance\Models\GrievanceWorkflowStep;
 use Modules\Grievance\Notifications\GrievanceWorkflowActionRequired;
+use Modules\Grievance\Services\GrievanceRegistrationService;
 use Modules\Grievance\Services\PendingGrievanceQueueService;
 use Modules\UserManagement\Database\Seeders\PermissionSeeder;
 use Modules\UserManagement\Database\Seeders\RoleSeeder;
@@ -300,7 +301,7 @@ it('creates a tracking number at lodging and allows status lookup before formal 
     $channelCode = DB::table('grievance_channels')->where('id', $channelId)->value('code');
     $contact = '+26650123456';
 
-    $grievance = app(Modules\Grievance\Services\GrievanceRegistrationService::class)->submitQuick(
+    $grievance = app(GrievanceRegistrationService::class)->submitQuick(
         new GrievanceIntakeData(
             channel: $channelCode,
             description: 'The road access to the clinic has been damaged for several weeks.',
@@ -311,7 +312,7 @@ it('creates a tracking number at lodging and allows status lookup before formal 
         ),
     );
 
-    $tracked = app(Modules\Grievance\Services\GrievanceRegistrationService::class)
+    $tracked = app(GrievanceRegistrationService::class)
         ->track($grievance->tracking_no, $contact);
 
     expect($grievance->tracking_no)->toStartWith('TRK-')
@@ -571,7 +572,7 @@ it('routes an unsatisfied complainant to external review and an unapproved decis
     $categoryId = workflowTestCategory();
     $channelId = workflowTestChannel();
     $investigator = workflowTestUser('Investigator', ['grievances.view', 'grievances.resolve']);
-    $clo = workflowTestUser('Contractor CLO', ['grievances.view', 'grievances.close']);
+    $clo = workflowTestUser('Community Liaison Officer', ['grievances.view', 'grievances.close']);
     $grievance = Grievance::query()->create([
         'reference_no' => 'GRM-CLOSURE-000001',
         'grievance_category_id' => $categoryId,
@@ -677,7 +678,7 @@ it('runs a formally submitted case through screening, investigation, approval, c
         'section_id' => $sectionId,
     ]);
     $chair = workflowTestUser('GRC Chair', ['grievances.view', 'grievances.resolve']);
-    $clo = workflowTestUser('Contractor CLO', ['grievances.view', 'grievances.close']);
+    $clo = workflowTestUser('Community Liaison Officer', ['grievances.view', 'grievances.close']);
     $helpdeskMonitor = workflowTestUser('Helpdesk Officer', ['grievances.view']);
 
     $grievance = Grievance::query()->create([
@@ -822,7 +823,7 @@ it('seeds the documented workflow roles with the permissions used by their steps
 
     expect(Role::query()->whereIn('name', [
         'RD Officer',
-        'Contractor CLO',
+        'Community Liaison Officer',
         'GRC Member',
         'Responsible Manager',
         'Investigator',
@@ -842,7 +843,7 @@ it('seeds the documented workflow roles with the permissions used by their steps
         ->and(Role::findByName('RD Officer')->hasPermissionTo('grievance_delay_notices.manage'))->toBeTrue()
         ->and(Role::findByName('Helpdesk Officer')->hasPermissionTo('grievance_delay_notices.manage'))->toBeTrue()
         ->and(Role::findByName('IT Admin')->hasPermissionTo('grievance_delay_notices.manage'))->toBeTrue()
-        ->and(Role::findByName('Contractor CLO')->hasPermissionTo('grievances.close'))->toBeTrue()
+        ->and(Role::findByName('Community Liaison Officer')->hasPermissionTo('grievances.close'))->toBeTrue()
         ->and(Role::findByName('RD E&S Unit')->hasPermissionTo('grievances.escalate'))->toBeTrue()
         ->and(Role::findByName('External Reviewer')->hasPermissionTo('grievances.escalate'))->toBeTrue();
 });

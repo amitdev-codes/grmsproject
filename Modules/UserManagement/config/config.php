@@ -65,9 +65,15 @@ return [
             'status' => true,
         ],
         [
-            'name' => 'Contractor CLO',
+            'name' => 'Community Liaison Officer',
             'name_st' => 'Ofisiri ea Likamano le Sechaba',
             'code' => 'CONTRACTOR_CLO',
+            'status' => true,
+        ],
+        [
+            'name' => 'RD Consultant',
+            'name_st' => 'Moeletsi oa RD',
+            'code' => 'RD_CONSULTANT',
             'status' => true,
         ],
         [
@@ -270,9 +276,15 @@ return [
             'grievance_categories.view', 'grievance_channels.view',
         ],
 
-        'Contractor CLO' => [
+        'Community Liaison Officer' => [
             'grievances.view', 'grievances.close',
             'grievance_categories.view', 'grievance_channels.view',
+        ],
+
+        'RD Consultant' => [
+            'grievances.view', 'grievances.close',
+            'grievance_categories.view', 'grievance_channels.view',
+            'projects.view',
         ],
 
         'GRC Member' => [

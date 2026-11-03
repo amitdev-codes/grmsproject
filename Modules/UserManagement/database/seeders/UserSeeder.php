@@ -7,6 +7,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
+use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -19,6 +20,7 @@ class UserSeeder extends Seeder
         $district = fn (string $code) => District::where('code', $code)->value('id');
         $division = fn (string $code) => Division::where('code', $code)->value('id');
         $section = fn (string $name) => Section::where('name', $name)->value('id');
+        $projectId = fn (string $code) => Project::where('code', $code)->value('id');
 
         $fixedUsers = [
             [
@@ -103,13 +105,14 @@ class UserSeeder extends Seeder
                 'mfa' => false,
             ],
             [
-                'role' => 'Contractor CLO',
-                'name' => 'Contractor CLO',
+                'role' => 'Community Liaison Officer',
+                'name' => 'Community Liaison Officer',
                 'username' => 'contractor.clo',
                 'email' => 'contractor.clo@grms.com',
                 'phone' => '+266 58000009',
                 'staff' => true,
                 'mfa' => false,
+                'project' => 'RD-BE-001',
                 'division' => 'NR',
                 'section' => 'Berea Section',
                 'district' => 'BE',
@@ -236,6 +239,7 @@ class UserSeeder extends Seeder
                     'district_id' => isset($fixed['district']) ? $district($fixed['district']) : null,
                     'division_id' => isset($fixed['division']) ? $division($fixed['division']) : null,
                     'section_id' => isset($fixed['section']) ? $section($fixed['section']) : null,
+                    'project_id' => isset($fixed['project']) ? $projectId($fixed['project']) : null,
                     'mfa_enabled' => $fixed['mfa'],
                     'mfa_secret' => null,
                     'status' => true,
@@ -244,6 +248,49 @@ class UserSeeder extends Seeder
             );
 
             $user->syncRoles([$fixed['role']]);
+        }
+
+        $projectCodes = ['RD-BE-001', 'RD-BB-001', 'RD-LE-001', 'RD-MS-001', 'RD-MF-001'];
+        $projectRecords = Project::whereIn('code', $projectCodes)->get()->keyBy('code');
+
+        foreach ([
+            'Community Liaison Officer' => 'clo',
+            'RD Consultant' => 'rd.consultant',
+        ] as $role => $usernamePrefix) {
+            for ($number = 1; $number <= 10; $number++) {
+                $project = $projectRecords->get($projectCodes[($number - 1) % count($projectCodes)]);
+
+                if (! $project) {
+                    throw new \RuntimeException('Project sample data must be seeded before project staff.');
+                }
+
+                $isExistingClo = $role === 'Community Liaison Officer' && $number === 1;
+                $username = $isExistingClo ? 'contractor.clo' : "{$usernamePrefix}.{$number}";
+                $email = $isExistingClo
+                    ? 'contractor.clo@grms.com'
+                    : "{$usernamePrefix}.{$number}@roads.gov.ls";
+
+                $user = User::updateOrCreate(
+                    ['email' => $email],
+                    [
+                        'name' => "{$role} {$number}",
+                        'username' => $username,
+                        'phone' => $this->lesothoPhone(),
+                        'password' => bcrypt('password'), // ⚠ dev-only
+                        'bio' => "Assigned to {$project->title}.",
+                        'district_id' => $project->district_id,
+                        'division_id' => $project->division_id,
+                        'section_id' => null,
+                        'project_id' => $project->id,
+                        'mfa_enabled' => false,
+                        'mfa_secret' => null,
+                        'status' => true,
+                        'email_verified_at' => now(),
+                    ]
+                );
+
+                $user->syncRoles([$role]);
+            }
         }
 
         // 20 users, distributed across the original platform roles
@@ -339,7 +386,7 @@ class UserSeeder extends Seeder
             }
         }
 
-        $this->command->info("✅ Created/verified {$created} of {$totalPlanned} planned sample users across 8 platform roles.");
+        $this->command->info("✅ Created/verified {$created} of {$totalPlanned} planned users and 20 project-assigned CLO/RD Consultant users.");
     }
 
     private function lesothoPhone(): string

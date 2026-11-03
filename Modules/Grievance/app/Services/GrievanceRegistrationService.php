@@ -642,4 +642,28 @@ class GrievanceRegistrationService
 
         return $this->grievances->rate($grievance, $rating);
     }
+
+    public function recordComplainantSatisfaction(Grievance $grievance, ?string $contact, bool $satisfied): ?Grievance
+    {
+        if (! in_array($grievance->status, ['resolved', 'closed'])
+            || $grievance->complainant_satisfaction !== null) {
+            return null;
+        }
+
+        if (! $grievance->is_anonymous
+            && (! $contact
+                || (! $this->grievances->findForTracking($grievance->tracking_no, $contact)
+                    && ! ($grievance->reference_no && $this->grievances->findForTracking($grievance->reference_no, $contact))))) {
+            return null;
+        }
+
+        if (! $this->grievances->recordComplainantSatisfaction(
+            $grievance,
+            $satisfied ? 'satisfied' : 'not_satisfied',
+        )) {
+            return null;
+        }
+
+        return $grievance->refresh();
+    }
 }

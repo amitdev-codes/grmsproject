@@ -20,10 +20,33 @@ class StorePublicGrievanceRequest extends FormRequest
             'division_id' => ['nullable', 'exists:divisions,id'],
             'project_id' => ['nullable', 'exists:projects,id'],
             'source_grievance_reference' => ['nullable', 'string', 'max:20', 'exists:grievances,reference_no'],
-            'is_previously_lodged' => ['sometimes', 'boolean'],
+            'is_previously_lodged' => ['required', 'boolean'],
             'is_previously_finalized' => ['sometimes', 'boolean'],
+            'informal_resolution_attempted' => ['required', 'boolean'],
+            'informal_resolution_details' => [
+                'nullable',
+                'string',
+                'max:3000',
+                'required_if:informal_resolution_attempted,1',
+            ],
+            'previous_grievance_details' => [
+                'nullable',
+                'string',
+                'max:3000',
+                'required_if:is_previously_lodged,1',
+            ],
+            'lodged_with_other_agency' => ['required', 'boolean'],
+            'other_agency_name' => [
+                'nullable',
+                'string',
+                'max:255',
+                'required_if:lodged_with_other_agency,1',
+            ],
             'description' => ['required', 'string', 'min:20', 'max:3000'],
             'location_description' => ['nullable', 'string', 'max:255'],
+            'incident_date' => ['nullable', 'date'],
+            'people_involved' => ['nullable', 'string', 'max:3000'],
+            'requested_resolution' => ['nullable', 'string', 'max:3000'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'location_accuracy_meters' => ['nullable', 'integer', 'min:0', 'max:100000'],
@@ -32,9 +55,16 @@ class StorePublicGrievanceRequest extends FormRequest
             'complainant_acknowledged' => ['required', 'accepted'],
             'complainant_signature_name' => ['nullable', 'string', 'max:255'],
             'complainant_signature_date' => ['required', 'date'],
-            'contact_name' => ['nullable', 'string', 'max:150'],
+            'contact_name' => ['nullable', 'string', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:20'],
             'contact_email' => ['nullable', 'email', 'max:150'],
+            'complainant_title' => ['nullable', 'string', 'max:30'],
+            'complainant_first_name' => ['nullable', 'string', 'max:100'],
+            'complainant_surname' => ['nullable', 'string', 'max:100'],
+            'complainant_address' => ['nullable', 'string', 'max:2000'],
+            'complainant_postcode' => ['nullable', 'string', 'max:20'],
+            'complainant_mobile_phone' => ['nullable', 'string', 'max:30'],
+            'preferred_contact_method' => ['nullable', 'in:mobile,phone,letter,email'],
             'metadata' => ['nullable', 'array'],
             'metadata.*' => ['nullable', 'string', 'max:255'],
             'attachments' => ['nullable', 'array', 'max:5'],
@@ -50,8 +80,9 @@ class StorePublicGrievanceRequest extends FormRequest
         $validator->after(function (Validator $v) {
             if (! $this->boolean('is_anonymous')
                 && ! $this->filled('contact_phone')
+                && ! $this->filled('complainant_mobile_phone')
                 && ! $this->filled('contact_email')) {
-                $v->errors()->add('contact_phone', 'Provide a phone number or an email so an officer can reach you.');
+                $v->errors()->add('contact_phone', 'Provide a phone number, mobile number or email so an officer can reach you.');
             }
         });
     }
@@ -60,7 +91,6 @@ class StorePublicGrievanceRequest extends FormRequest
     {
         $this->merge([
             'is_anonymous' => $this->boolean('is_anonymous'),
-            'is_previously_lodged' => $this->boolean('is_previously_lodged'),
             'is_previously_finalized' => $this->boolean('is_previously_finalized'),
         ]);
     }

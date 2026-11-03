@@ -13,6 +13,15 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'project_id' => $this->project_id,
+            'project' => $this->whenLoaded(
+                'project',
+                fn () => $this->project ? [
+                    'id' => $this->project->id,
+                    'code' => $this->project->code,
+                    'title' => $this->project->title,
+                ] : null
+            ),
             'email_verified_at' => $this->email_verified_at?->toISOString(),
             'roles' => $this->whenLoaded('roles', fn () => RoleResource::collection($this->roles)->resolve()),
             'role_names' => $this->when(

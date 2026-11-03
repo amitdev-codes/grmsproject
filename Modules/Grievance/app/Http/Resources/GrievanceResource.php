@@ -20,6 +20,8 @@ class GrievanceResource extends JsonResource
             'complainant_signature_name' => $this->complainant_signature_name,
             'complainant_signature_date' => $this->complainant_signature_date?->format('Y-m-d'),
             'formally_registered_at' => $this->formally_registered_at?->toIso8601String(),
+            'complainant_satisfaction' => $this->complainant_satisfaction,
+            'complainant_satisfaction_at' => $this->complainant_satisfaction_at?->toIso8601String(),
             'description' => $this->description,
             'remarks' => $this->closed_reason,
             'status' => $this->status,

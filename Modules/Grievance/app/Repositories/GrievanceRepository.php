@@ -191,8 +191,11 @@ class GrievanceRepository implements GrievanceRepositoryInterface
 
     public function findForTracking(string $referenceNo, ?string $contact): ?Grievance
     {
+        $referenceNo = strtoupper(trim($referenceNo));
         $grievance = Grievance::with(['category', 'channel', 'district', 'statusHistories', 'messages', 'resolutions'])
-            ->where(fn ($query) => $query->where('tracking_no', $referenceNo)->orWhere('reference_no', $referenceNo))
+            ->where(fn ($query) => $query
+                ->whereRaw('UPPER(tracking_no) = ?', [$referenceNo])
+                ->orWhereRaw('UPPER(reference_no) = ?', [$referenceNo]))
             ->first();
 
         if (! $grievance) {
@@ -229,6 +232,17 @@ class GrievanceRepository implements GrievanceRepositoryInterface
         $grievance->update(['satisfaction_rating' => $rating]);
 
         return $grievance;
+    }
+
+    public function recordComplainantSatisfaction(Grievance $grievance, string $satisfaction): bool
+    {
+        return Grievance::query()
+            ->whereKey($grievance->getKey())
+            ->whereNull('complainant_satisfaction')
+            ->update([
+                'complainant_satisfaction' => $satisfaction,
+                'complainant_satisfaction_at' => now(),
+            ]) === 1;
     }
     // EloquentGrievanceRepository
 

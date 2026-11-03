@@ -21,6 +21,9 @@ class ProjectDataTable extends BaseDataTable
     protected array $exportColumns = [
         'code' => 'Code',
         'title' => 'Title',
+        'project_contract_refrence_no' => 'Contract Reference No.',
+        'total_distance_km' => 'Total Distance (km)',
+        'project_location' => 'Project Location',
         'status' => 'Status',
         'contract_amount' => 'Contract Amount',
         'currency' => 'Currency',
@@ -34,7 +37,7 @@ class ProjectDataTable extends BaseDataTable
 
     protected string $defaultSortDirection = 'desc';
 
-    protected array $with = ['projectType', 'district', 'contractor'];
+    protected array $with = ['projectType', 'district', 'division', 'contractor', 'consultant', 'users.roles'];
 
     protected function applyFilter(Builder $query, string $column, mixed $value): void
     {

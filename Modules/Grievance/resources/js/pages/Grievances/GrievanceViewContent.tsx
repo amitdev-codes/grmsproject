@@ -60,6 +60,20 @@ export function GrievanceViewContent({
                 />
                 <Field label={t('Submitted Via')} value={grievance.channel?.name} />
                 <Field
+                    label={t('Complainant satisfaction')}
+                    value={
+                        grievance.complainant_satisfaction
+                            ? t(grievance.complainant_satisfaction === 'satisfied' ? 'Satisfied' : 'Not Satisfied')
+                            : t('No response yet')
+                    }
+                />
+                {grievance.complainant_satisfaction_at && (
+                    <Field
+                        label={t('Response recorded')}
+                        value={new Date(grievance.complainant_satisfaction_at).toLocaleString()}
+                    />
+                )}
+                <Field
                     label={t('SLA Due')}
                     value={
                         grievance.sla_due_at

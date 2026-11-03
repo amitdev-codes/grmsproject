@@ -22,6 +22,7 @@ class DistrictDataTable extends BaseDataTable
         'code' => 'Code',
         'name' => 'Name',
         'name_st' => 'Name(st)',
+        'division.name' => 'Region',
         'created_at' => 'Created At',
     ];
 
@@ -29,7 +30,7 @@ class DistrictDataTable extends BaseDataTable
 
     protected string $defaultSortDirection = 'desc';
 
-    protected array $with = [];
+    protected array $with = ['division'];
 
     protected function applyFilter(Builder $query, string $column, mixed $value): void
     {

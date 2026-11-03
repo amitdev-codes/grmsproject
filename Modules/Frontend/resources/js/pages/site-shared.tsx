@@ -376,8 +376,39 @@ export interface Translations {
         longitude: string;
         gisPicker: string;
         earlierGrievance: string;
-        earlierFinalized: string;
         earlierReferencePlaceholder: string;
+        personalDetails: string;
+        contactDetails: string;
+        titleLabel: string;
+        firstName: string;
+        surname: string;
+        address: string;
+        postcode: string;
+        mobile: string;
+        preferredContactMethod: string;
+        selectContactMethod: string;
+        letter: string;
+        informalResolutionQuestion: string;
+        informalResolutionDetails: string;
+        informalDetailsPlaceholder: string;
+        previousGrievanceQuestion: string;
+        previousGrievanceDetails: string;
+        previousDetailsPlaceholder: string;
+        otherAgencyQuestion: string;
+        otherAgencyDetails: string;
+        otherAgencyPlaceholder: string;
+        yes: string;
+        no: string;
+        whenHappened: string;
+        whoInvolved: string;
+        peopleInvolvedPlaceholder: string;
+        requestedResolution: string;
+        requestedResolutionPlaceholder: string;
+        privacyNoticeTitle: string;
+        privacyNotice: string;
+        whatHappensNextTitle: string;
+        whatHappensNext: string;
+        acknowledgment: string;
         followUpContact: string;
         noFollowUp: string;
         contactInfoHelp: string;
@@ -702,8 +733,15 @@ export const translations: Record<Lang, Translations> = {
         grievancePage: {
             eyebrow: 'File a grievance',
             title: 'File a grievance',
-            sub: 'Tell us what happened and we will route it to the right office.',
-            steps: ['Category', 'Details', 'Attachments', 'Contact', 'Review'],
+            sub: 'If possible, try to resolve your concern informally first. If it remains unresolved, submit it here through the helpdesk.',
+            steps: [
+                'Category',
+                'Details',
+                'Prior actions',
+                'Attachments',
+                'Contact',
+                'Review',
+            ],
             category: 'What is this about?',
             selectAbout: 'Select what your grievance is about...',
             aiCategoryHelp:
@@ -756,11 +794,42 @@ export const translations: Record<Lang, Translations> = {
             longitude: 'Longitude',
             gisPicker: 'Interactive GIS Map Picker (Click map to set pin)',
             earlierGrievance: 'Is this related to an earlier grievance?',
-            earlierFinalized: 'It was previously finalized.',
             earlierReferencePlaceholder: 'Earlier reference number, if known (e.g. GRM-2026-000001)',
+            personalDetails: 'Personal details (optional)',
+            contactDetails: 'Contact details (optional)',
+            titleLabel: 'Title',
+            firstName: 'First name',
+            surname: 'Surname',
+            address: 'Address',
+            postcode: 'Postcode',
+            mobile: 'Mobile phone number',
+            preferredContactMethod: 'Preferred contact method',
+            selectContactMethod: 'Select a contact method',
+            letter: 'Letter',
+            informalResolutionQuestion: 'Have you attempted to resolve the grievance informally?',
+            informalResolutionDetails: 'If yes, provide details (e.g. when and with whom)',
+            informalDetailsPlaceholder: 'When did you speak, and with whom?',
+            previousGrievanceQuestion: 'Have you lodged a grievance about this issue before?',
+            previousGrievanceDetails: 'If yes, when?',
+            previousDetailsPlaceholder: 'When was it lodged? Include a reference number if known.',
+            otherAgencyQuestion: 'Have you lodged your grievance with any other agency?',
+            otherAgencyDetails: 'If yes, to whom?',
+            otherAgencyPlaceholder: 'Name of the other agency',
+            yes: 'Yes',
+            no: 'No',
+            whenHappened: 'When it happened',
+            whoInvolved: 'Who was involved?',
+            peopleInvolvedPlaceholder: 'Names or roles, if known',
+            requestedResolution: 'What would you like to happen to resolve this?',
+            requestedResolutionPlaceholder: 'Describe the action or outcome you are seeking',
+            privacyNoticeTitle: 'Privacy notice',
+            privacyNotice: 'The personal information and documents you provide will be used only to assist with your grievance and will be stored securely.',
+            whatHappensNextTitle: 'What happens next',
+            whatHappensNext: 'Your grievance will be allocated to an investigating officer, acknowledged within six working days, and you will be advised of the outcome in writing.',
+            acknowledgment: 'I confirm that the information in this grievance is true and correct to the best of my knowledge.',
             followUpContact: "An officer can follow up and you'll get updates as your case moves.",
             noFollowUp: 'No follow-up messages, but your reference number still lets you check status.',
-            contactInfoHelp: 'Provide a phone number or an email so an officer can reach you.',
+            contactInfoHelp: 'Provide a phone number, mobile number or email so an officer can reach you.',
             keepReference: "Keep this reference number safe. You'll need it to check the status of your case.",
             targetResponseBy: 'Target response by {date}.',
             trackThisGrievance: 'Track this grievance',
@@ -1087,8 +1156,15 @@ export const translations: Record<Lang, Translations> = {
         grievancePage: {
             eyebrow: 'Ngola tletlebo',
             title: 'Ngola tletlebo',
-            sub: 'Re bolelle se etsahetseng, re tla e romela ofising e nepahetseng.',
-            steps: ['Sehlopha', 'Lintlha', 'Lifaele', 'Puisano', 'Tlhahlobo'],
+            sub: 'Haeba ho khoneha, leka ho rarolla taba ka mokhoa o sa reroang pele. Haeba e sa rarolloe, e romele mona ka helpdesk.',
+            steps: [
+                'Sehlopha',
+                'Lintlha',
+                'Mehato e fetileng',
+                'Lifaele',
+                'Puisano',
+                'Tlhahlobo',
+            ],
             category: 'Taba ke efe?',
             selectAbout: 'Khetha hore tletlebo ea hau e mabapi le eng...',
             aiCategoryHelp:
@@ -1141,11 +1217,42 @@ export const translations: Record<Lang, Translations> = {
             longitude: 'Longitude',
             gisPicker: 'Khetha Sebaka ka GIS (Tobetsa mmap ho beha pin)',
             earlierGrievance: 'Na ena e amana le tletlebo ea pele?',
-            earlierFinalized: 'E ne e se e phethiloe pele.',
             earlierReferencePlaceholder: 'Nomoro ea tšupiso ea pejana, haeba e tsejoa (mohl. GRM-2026-000001)',
+            personalDetails: 'Lintlha tsa botho (ha li tlamehe)',
+            contactDetails: 'Lintlha tsa puisano (ha li tlamehe)',
+            titleLabel: 'Sehlooho',
+            firstName: 'Lebitso',
+            surname: 'Fane',
+            address: 'Aterese',
+            postcode: 'Khoutu ea poso',
+            mobile: 'Nomoro ea selefouno',
+            preferredContactMethod: 'Mokhoa oo u o ratang oa puisano',
+            selectContactMethod: 'Khetha mokhoa oa puisano',
+            letter: 'Lengolo',
+            informalResolutionQuestion: 'Na u lekile ho rarolla tletlebo ka mokhoa o sa reroang?',
+            informalResolutionDetails: 'Haeba ho joalo, fana ka lintlha (mohlala, neng le mang)',
+            informalDetailsPlaceholder: 'U buile le mang, hona neng?',
+            previousGrievanceQuestion: 'Na u kile ua kenya tletlebo ka taba ee pele?',
+            previousGrievanceDetails: 'Haeba ho joalo, neng?',
+            previousDetailsPlaceholder: 'E kentsoe neng? Kenya nomoro ea tšupiso haeba e tsejoa.',
+            otherAgencyQuestion: 'Na u kentse tletlebo ena setsing se seng?',
+            otherAgencyDetails: 'Haeba ho joalo, ke setsi sefe?',
+            otherAgencyPlaceholder: 'Lebitso la setsi se seng',
+            yes: 'Ee',
+            no: 'Che',
+            whenHappened: 'Nako eo e etsahetseng ka eona',
+            whoInvolved: 'Ke mang ea neng a ameha?',
+            peopleInvolvedPlaceholder: 'Mabitso kapa mesebetsi, haeba li tsejoa',
+            requestedResolution: 'U ka rata hore ho etsoe eng ho rarolla taba ee?',
+            requestedResolutionPlaceholder: 'Hlalosa ketso kapa sephetho seo u se batlang',
+            privacyNoticeTitle: 'Tsebiso ea lekunutu',
+            privacyNotice: 'Lintlha tsa botho le litokomane tseo u fanang ka tsona li tla sebelisoa feela ho u thusa ka tletlebo ea hau ’me li tla bolokoa ka tšireletso.',
+            whatHappensNextTitle: 'Ho tla etsahala eng kamora moo',
+            whatHappensNext: 'Tletlebo ea hau e tla fuoa ofisiri ea lipatlisiso, e amoheloe nakong ea matsatsi a tšeletseng a mosebetsi, ’me u tla tsebisoa ka sephetho ka lengolo.',
+            acknowledgment: 'Ke tiisa hore lintlha tse fanoeng tletlebong ena ke ’nete ho latela tsebo ea ka.',
             followUpContact: 'Ofisiri e ka u lata mme u tla fumana liphatlalatso ha nyeoe ea hau e ntse e tsamaea.',
             noFollowUp: 'Ha ho melaetsa ea ho latela, empa nomoro ea hau ea tšupiso e ntse e u lumella ho sheba boemo.',
-            contactInfoHelp: 'Fana ka nomoro ea mohala kapa imeile e le hore ofisiri e ka u fihla.',
+            contactInfoHelp: 'Fana ka nomoro ea mohala, selefouno kapa imeile e le hore ofisiri e ka u fihla.',
             keepReference: 'Boloka nomoro ena ea tšupiso ka bolokolohi. U tla e hloka ho sheba boemo ba nyeoe ea hau.',
             targetResponseBy: 'Karabo e lebisitsoeng ka {date}.',
             trackThisGrievance: 'Latela tletlebo ena',
@@ -1213,7 +1320,7 @@ export function MountainRoadBackdrop() {
     return (
         <svg
             viewBox="0 0 600 420"
-            className="absolute inset-0 h-full w-full"
+            className="grms-hero-backdrop absolute w-full"
             preserveAspectRatio="xMidYMax slice"
             aria-hidden="true"
             style={{ opacity: 0.55 }}
@@ -1538,7 +1645,7 @@ export function NavBar() {
             : configuredProjectName;
     const projectTitleLines = splitProjectTitle(projectTitle);
     const navLinkClass =
-        'rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+        'min-w-0 max-w-28 rounded-full border px-3 py-1.5 text-center text-sm leading-tight font-medium break-words whitespace-normal transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
     const navLinkStyle = (href: string): React.CSSProperties => ({
         borderColor: activeHref === href ? 'var(--accent)' : 'transparent',
@@ -1565,7 +1672,7 @@ export function NavBar() {
             >
                 {t.funding}
             </div>
-            <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-3.5">
+            <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-3.5 sm:gap-3 sm:px-6">
                 {/* Left: logo + project name */}
                 <Link
                     href={HOME_URL}
@@ -1597,12 +1704,12 @@ export function NavBar() {
                 </Link>
 
                 {/* Center: menu */}
-                <nav className="hidden min-w-0 items-center justify-center gap-5 lg:flex">
+                <nav className="hidden min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 2xl:flex">
                     {links.map((l) => (
                         <Link
                             key={l.label}
                             href={l.href}
-                            className={navLinkClass}
+                            className={`${navLinkClass} text-center`}
                             style={navLinkStyle(l.href)}
                             aria-current={
                                 activeHref === l.href ? 'location' : undefined
@@ -1615,7 +1722,7 @@ export function NavBar() {
                 </nav>
 
                 {/* Right: sign in, theme, language */}
-                <div className="hidden shrink-0 items-center gap-3 justify-self-end lg:flex">
+                <div className="hidden shrink-0 items-center gap-3 justify-self-end 2xl:flex">
                     <Button
                         asChild
                         variant="ghost"
@@ -1634,7 +1741,7 @@ export function NavBar() {
                     <LanguageToggle />
                 </div>
 
-                <div className="flex items-center gap-2 justify-self-end lg:hidden">
+                <div className="flex min-w-0 items-center gap-1 justify-self-end sm:gap-2 2xl:hidden">
                     <ThemeToggle />
                     <LanguageToggle />
                     <button
@@ -1656,7 +1763,7 @@ export function NavBar() {
 
             {open && (
                 <div
-                    className="flex flex-col gap-4 border-t px-6 py-4 lg:hidden"
+                    className="flex flex-col gap-2 border-t px-4 py-4 sm:gap-3 sm:px-6 2xl:hidden"
                     style={{
                         borderColor: 'var(--border)',
                         background: 'var(--bg-page)',
@@ -1666,7 +1773,7 @@ export function NavBar() {
                         <Link
                             key={l.label}
                             href={l.href}
-                            className={navLinkClass}
+                            className={`${navLinkClass} w-full text-left`}
                             style={navLinkStyle(l.href)}
                             aria-current={
                                 activeHref === l.href ? 'location' : undefined

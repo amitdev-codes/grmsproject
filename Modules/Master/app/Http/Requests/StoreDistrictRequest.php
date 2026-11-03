@@ -12,9 +12,10 @@ class StoreDistrictRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code'    => ['required', 'string', 'max:255', 'unique:districts,code'],
-            'name'    => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:255', 'unique:districts,code'],
+            'name' => ['required', 'string', 'max:255'],
             'name_st' => ['nullable', 'string', 'max:255'],
+            'division_id' => ['required', 'integer', 'exists:divisions,id'],
         ];
     }
 

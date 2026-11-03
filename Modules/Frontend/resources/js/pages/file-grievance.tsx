@@ -2,6 +2,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -27,7 +29,6 @@ import {
     ArrowLeft,
     MapPin,
     Copy,
-    Star,
     Loader2,
     ShieldAlert,
     XCircle,
@@ -96,11 +97,6 @@ interface ApiDistrict {
     name: string;
 }
 
-interface ApiDivision {
-    id: number;
-    name: string;
-}
-
 interface StatusHistoryEntry {
     id: number;
     from_status: GrievanceStatus | null;
@@ -148,6 +144,8 @@ interface TrackedGrievance {
     location_description: string | null;
     sla_due_at: string | null;
     satisfaction_rating: number | null;
+    complainant_satisfaction: 'satisfied' | 'not_satisfied' | null;
+    complainant_satisfaction_at: string | null;
     history: StatusHistoryEntry[];
     messages: GrievanceMessageT[];
     escalation: EscalationT | null;
@@ -354,24 +352,12 @@ async function fetchDistricts(): Promise<ApiDistrict[]> {
     return json.data ?? json;
 }
 
-async function fetchDivisions(): Promise<ApiDivision[]> {
-    const res = await fetch('/api/v1/divisions');
-
-    if (!res.ok) {
-        throw new Error('Failed to load divisions');
-    }
-
-    const json = await res.json();
-
-    return json.data ?? json;
-}
-
 // ---------------------------------------------------------------------------
 // GrievanceMetaProvider — fetches categories/districts once (the two real
 // database tables) and shares them, so no component re-declares or
 // re-fetches this data. Status labels/order come from the STATUS_META
 // constant above, not a fetch — see the note on STATUS_LABELS. Divisions are
-// fetched separately (per selected district) via useDivisions.
+// fetched together so district assignment is the only location input.
 // ---------------------------------------------------------------------------
 
 interface GrievanceMetaContextValue {
@@ -457,69 +443,33 @@ function GrievanceMetaProvider({ children }: { children: React.ReactNode }) {
     );
 }
 
-function useDivisions(districtId: string): {
-    divisions: ApiDivision[];
-    loading: boolean;
-} {
-    const [divisions, setDivisions] = useState<ApiDivision[]>([]);
-    const [loading, setLoading] = useState(false);
-
-    useEffect(() => {
-        if (!districtId) {
-            return; // no setState — the return value below derives the empty case
-        }
-
-        let cancelled = false;
-
-        Promise.resolve()
-            .then(() => {
-                if (!cancelled) {
-                    setLoading(true);
-                }
-
-                return fetchDivisions();
-            })
-            .then((d) => {
-                if (!cancelled) {
-                    // Divisions are national reference data; the selected
-                    // district is still submitted separately for routing.
-                    setDivisions(d);
-                }
-            })
-            .catch(() => {
-                if (!cancelled) {
-                    setDivisions([]);
-                }
-            })
-            .finally(() => {
-                if (!cancelled) {
-                    setLoading(false);
-                }
-            });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [districtId]);
-
-    return { divisions: districtId ? divisions : [], loading };
-}
-
 interface SubmitFields {
     category_id: number | null;
     district_id: number | null;
-    division_id: number | null;
     description: string;
     location_description: string;
+    incident_date: string;
+    people_involved: string;
+    requested_resolution: string;
     latitude?: string | null;
     longitude?: string | null;
     metadata: Record<string, string>;
     is_anonymous: boolean;
-    contact_name: string;
     contact_phone: string;
     contact_email: string;
-    is_previously_lodged: boolean;
-    is_previously_finalized: boolean;
+    complainant_title: string;
+    complainant_first_name: string;
+    complainant_surname: string;
+    complainant_address: string;
+    complainant_postcode: string;
+    complainant_mobile_phone: string;
+    preferred_contact_method: string;
+    informal_resolution_attempted: boolean | null;
+    informal_resolution_details: string;
+    is_previously_lodged: boolean | null;
+    previous_grievance_details: string;
+    lodged_with_other_agency: boolean | null;
+    other_agency_name: string;
     source_grievance_reference: string;
     complainant_acknowledged: boolean;
     complainant_signature_name: string;
@@ -541,14 +491,22 @@ function buildSubmitFormData(
         form.append('district_id', String(fields.district_id));
     }
 
-    if (fields.division_id) {
-        form.append('division_id', String(fields.division_id));
-    }
-
     form.append('description', fields.description);
     form.append('complainant_acknowledged', fields.complainant_acknowledged ? '1' : '0');
     form.append('complainant_signature_name', fields.complainant_signature_name);
     form.append('complainant_signature_date', fields.complainant_signature_date);
+
+    if (fields.incident_date) {
+        form.append('incident_date', fields.incident_date);
+    }
+
+    if (fields.people_involved) {
+        form.append('people_involved', fields.people_involved);
+    }
+
+    if (fields.requested_resolution) {
+        form.append('requested_resolution', fields.requested_resolution);
+    }
 
     if (fields.location_description) {
         form.append('location_description', fields.location_description);
@@ -563,14 +521,45 @@ function buildSubmitFormData(
     }
 
     form.append('is_anonymous', fields.is_anonymous ? '1' : '0');
-    form.append(
-        'is_previously_lodged',
-        fields.is_previously_lodged ? '1' : '0',
-    );
-    form.append(
-        'is_previously_finalized',
-        fields.is_previously_finalized ? '1' : '0',
-    );
+
+    if (fields.informal_resolution_attempted !== null) {
+        form.append(
+            'informal_resolution_attempted',
+            fields.informal_resolution_attempted ? '1' : '0',
+        );
+    }
+
+    if (fields.informal_resolution_details) {
+        form.append(
+            'informal_resolution_details',
+            fields.informal_resolution_details,
+        );
+    }
+
+    if (fields.is_previously_lodged !== null) {
+        form.append(
+            'is_previously_lodged',
+            fields.is_previously_lodged ? '1' : '0',
+        );
+    }
+
+    if (fields.previous_grievance_details) {
+        form.append(
+            'previous_grievance_details',
+            fields.previous_grievance_details,
+        );
+    }
+
+    if (fields.lodged_with_other_agency !== null) {
+        form.append(
+            'lodged_with_other_agency',
+            fields.lodged_with_other_agency ? '1' : '0',
+        );
+    }
+
+    if (fields.other_agency_name) {
+        form.append('other_agency_name', fields.other_agency_name);
+    }
 
     if (fields.source_grievance_reference) {
         form.append(
@@ -580,8 +569,30 @@ function buildSubmitFormData(
     }
 
     if (!fields.is_anonymous) {
-        if (fields.contact_name) {
-            form.append('contact_name', fields.contact_name);
+        const personalDetails: [string, string][] = [
+            ['complainant_title', fields.complainant_title],
+            ['complainant_first_name', fields.complainant_first_name],
+            ['complainant_surname', fields.complainant_surname],
+            ['complainant_address', fields.complainant_address],
+            ['complainant_postcode', fields.complainant_postcode],
+            ['complainant_mobile_phone', fields.complainant_mobile_phone],
+            ['preferred_contact_method', fields.preferred_contact_method],
+        ];
+        personalDetails.forEach(([key, value]) => {
+            if (value) {
+                form.append(key, value);
+            }
+        });
+
+        const name = [
+            fields.complainant_first_name,
+            fields.complainant_surname,
+        ]
+            .filter(Boolean)
+            .join(' ');
+
+        if (name) {
+            form.append('contact_name', name);
         }
 
         if (fields.contact_phone) {
@@ -627,9 +638,18 @@ async function submitGrievance(
     });
 
     if (!res.ok) {
-        const body = await res.json().catch(() => null);
+        const body = (await res.json().catch(() => null)) as {
+            message?: string;
+            errors?: Record<string, string[]>;
+        } | null;
+        const validationMessages = Object.values(body?.errors ?? {}).flat();
+        const message = validationMessages.length
+            ? validationMessages.join(' ')
+            : body?.message;
 
-        throw new Error(body?.message ?? 'Request failed');
+        throw new Error(
+            message ?? `Grievance submission failed with status ${res.status}.`,
+        );
     }
 
     const json = await res.json();
@@ -760,15 +780,23 @@ async function trackGrievance(
     reference: string,
     contact: string,
 ): Promise<TrackedGrievance | null> {
-    const res = await fetch(
-        `/grievances/track?ref=${encodeURIComponent(reference)}&contact=${encodeURIComponent(contact)}`,
-    );
+    const query = new URLSearchParams({
+        ref: reference.trim(),
+        contact: contact.trim(),
+    });
+    const res = await fetch(`/api/v1/grievances/track?${query}`, {
+        headers: { Accept: 'application/json' },
+    });
 
     if (!res.ok) {
-        throw new Error('Not found');
+        const result = await res.json().catch(() => null);
+
+        throw new Error(result?.message ?? 'No grievance matched those details.');
     }
 
-    return await res.json();
+    const result = await res.json();
+
+    return result.data ?? result;
 }
 
 async function sendCitizenMessage(
@@ -779,7 +807,10 @@ async function sendCitizenMessage(
     try {
         const res = await fetch(`/grievances/${encodeURIComponent(trackingNumber)}/messages`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+            },
             body: JSON.stringify({ body, contact }),
         });
 
@@ -798,20 +829,37 @@ async function sendCitizenMessage(
     }
 }
 
-async function submitRating(
+async function submitSatisfaction(
     trackingNumber: string,
-    rating: number,
+    satisfied: boolean,
     contact: string,
-): Promise<void> {
-    try {
-        await fetch(`/api/v1/grievances/${encodeURIComponent(trackingNumber)}/rating`, {
+): Promise<{ satisfaction: 'satisfied' | 'not_satisfied'; recorded_at: string }> {
+    const response = await fetch(
+        `/api/v1/grievances/${encodeURIComponent(trackingNumber)}/satisfaction`,
+        {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ satisfaction_rating: rating, contact }),
-        });
-    } catch {
-        // demo mode - no-op
+            body: JSON.stringify({ satisfied, contact }),
+        },
+    );
+    const result = (await response.json()) as {
+        satisfaction?: 'satisfied' | 'not_satisfied';
+        recorded_at?: string;
+        message?: string;
+    };
+
+    if (!response.ok) {
+        throw new Error(result.message ?? 'Unable to record your response.');
     }
+
+    if (!result.satisfaction || !result.recorded_at) {
+        throw new Error('The response was not recorded. Please try again.');
+    }
+
+    return {
+        satisfaction: result.satisfaction,
+        recorded_at: result.recorded_at,
+    };
 }
 
 // ---------------------------------------------------------------------------
@@ -947,7 +995,14 @@ function StepIndicator({ step }: { step: number }) {
 
     // Fallback for missing grievancePage translations (defensive)
     const gp = t.grievancePage ?? {
-        steps: ['Category', 'Details', 'Attachments', 'Contact', 'Review'],
+        steps: [
+            'Category',
+            'Details',
+            'Prior actions',
+            'Attachments',
+            'Contact',
+            'Review',
+        ],
     };
     const stepLabels = gp.steps;
 
@@ -1295,7 +1350,11 @@ function GisLocationPicker({
     );
 }
 
-function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
+function FileGrievanceWizard({
+    onFiled,
+}: {
+    onFiled: (ref: string, contact: string) => void;
+}) {
     const { categories, districts } = useGrievanceMeta();
     const { t } = useI18n();
 
@@ -1303,7 +1362,14 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
     const gp = t.grievancePage ?? {
         eyebrow: 'File a grievance',
         title: 'File a grievance',
-        steps: ['Category', 'Details', 'Attachments', 'Contact', 'Review'],
+        steps: [
+            'Category',
+            'Details',
+            'Prior actions',
+            'Attachments',
+            'Contact',
+            'Review',
+        ],
         category: 'What is this about?',
         selectAbout: 'Select what your grievance is about...',
         aiCategoryHelp:
@@ -1314,9 +1380,6 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
         selectedCategory: 'Selected category:',
         where: 'Where did this happen?',
         district: 'District',
-        divisionOptional: 'Division (optional)',
-        loadingDivisions: 'Loading divisions...',
-        chooseDistrict: 'Choose a district first to show divisions.',
         happened: 'Tell us what happened',
         dictate: 'Dictate',
         stopDictation: 'Stop dictation',
@@ -1361,9 +1424,47 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
         longitude: 'Longitude',
         gisPicker: 'Interactive GIS Map Picker (Click map to set pin)',
         earlierGrievance: 'Is this related to an earlier grievance?',
-        earlierFinalized: 'It was previously finalized.',
         earlierReferencePlaceholder:
             'Earlier reference number, if known (e.g. GRM-2026-000001)',
+        personalDetails: 'Personal details (optional)',
+        contactDetails: 'Contact details (optional)',
+        titleLabel: 'Title',
+        firstName: 'First name',
+        surname: 'Surname',
+        address: 'Address',
+        postcode: 'Postcode',
+        mobile: 'Mobile phone number',
+        preferredContactMethod: 'Preferred contact method',
+        selectContactMethod: 'Select a contact method',
+        letter: 'Letter',
+        informalResolutionQuestion:
+            'Have you attempted to resolve the grievance informally?',
+        informalResolutionDetails:
+            'If yes, provide details (e.g. when and with whom)',
+        informalDetailsPlaceholder: 'When did you speak, and with whom?',
+        previousGrievanceQuestion:
+            'Have you lodged a grievance about this issue before?',
+        previousGrievanceDetails: 'If yes, when?',
+        previousDetailsPlaceholder:
+            'When was it lodged? Include a reference number if known.',
+        otherAgencyQuestion:
+            'Have you lodged your grievance with any other agency?',
+        otherAgencyDetails: 'If yes, to whom?',
+        otherAgencyPlaceholder: 'Name of the other agency',
+        yes: 'Yes',
+        no: 'No',
+        whenHappened: 'When it happened',
+        whoInvolved: 'Who was involved?',
+        peopleInvolvedPlaceholder: 'Names or roles, if known',
+        requestedResolution: 'What would you like to happen to resolve this?',
+        requestedResolutionPlaceholder:
+            'Describe the action or outcome you are seeking',
+        privacyNoticeTitle: 'Privacy notice',
+        privacyNotice:
+            'The personal information and documents you provide will be used only to assist with your grievance and will be stored securely.',
+        whatHappensNextTitle: 'What happens next',
+        whatHappensNext:
+            'Your grievance will be allocated to an investigating officer, acknowledged within six working days, and you will be advised of the outcome in writing.',
         followUpContact:
             "An officer can follow up and you'll get updates as your case moves.",
         noFollowUp:
@@ -1400,7 +1501,6 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
 
     const [categoryId, setCategoryId] = useState<string>(initialCategory ?? '');
     const [districtId, setDistrictId] = useState<string>('');
-    const [divisionId, setDivisionId] = useState<string>('');
     const [description, setDescription] = useState('');
     const speech = useSpeechToText(
         speechToText?.language ?? 'en-ZA',
@@ -1415,6 +1515,9 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
         speechToText?.enabled !== false &&
         (speechToText?.provider ?? 'browser') === 'browser';
     const [locationDescription, setLocationDescription] = useState('');
+    const [incidentDate, setIncidentDate] = useState('');
+    const [peopleInvolved, setPeopleInvolved] = useState('');
+    const [requestedResolution, setRequestedResolution] = useState('');
     const [latitude, setLatitude] = useState('');
     const [longitude, setLongitude] = useState('');
     const [locating, setLocating] = useState(false);
@@ -1422,21 +1525,46 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
     const [metadata, setMetadata] = useState<Record<string, string>>({});
     const [photos, setPhotos] = useState<PendingFile[]>([]);
     const [isAnonymous, setIsAnonymous] = useState(false);
-    const [contactName, setContactName] = useState('');
+    const [complainantTitle, setComplainantTitle] = useState('');
+    const [complainantFirstName, setComplainantFirstName] = useState('');
+    const [complainantSurname, setComplainantSurname] = useState('');
+    const [complainantAddress, setComplainantAddress] = useState('');
+    const [complainantPostcode, setComplainantPostcode] = useState('');
+    const [complainantMobilePhone, setComplainantMobilePhone] = useState('');
+    const [preferredContactMethod, setPreferredContactMethod] = useState('');
     const [contactPhone, setContactPhone] = useState('');
     const [contactEmail, setContactEmail] = useState('');
     const [captchaToken, setCaptchaToken] = useState('');
     const [complainantAcknowledged, setComplainantAcknowledged] = useState(false);
-    const [isPreviouslyLodged, setIsPreviouslyLodged] = useState(false);
-    const [isPreviouslyFinalized, setIsPreviouslyFinalized] = useState(false);
+    const [informalResolutionAttempted, setInformalResolutionAttempted] =
+        useState<boolean | null>(null);
+    const [informalResolutionDetails, setInformalResolutionDetails] =
+        useState('');
+    const [isPreviouslyLodged, setIsPreviouslyLodged] =
+        useState<boolean | null>(null);
+    const [previousGrievanceDetails, setPreviousGrievanceDetails] =
+        useState('');
+    const [lodgedWithOtherAgency, setLodgedWithOtherAgency] =
+        useState<boolean | null>(null);
+    const [otherAgencyName, setOtherAgencyName] = useState('');
     const [sourceGrievanceReference, setSourceGrievanceReference] =
         useState('');
+    const contactName = [complainantFirstName, complainantSurname]
+        .filter(Boolean)
+        .join(' ');
+    const preferredContactMethodLabel =
+        preferredContactMethod === 'mobile'
+            ? gp.mobile
+            : preferredContactMethod === 'phone'
+              ? gp.phone
+              : preferredContactMethod === 'letter'
+                ? gp.letter
+                : preferredContactMethod === 'email'
+                  ? gp.email
+                  : '';
 
     const category =
         categories.find((c) => String(c.id) === categoryId) ?? null;
-    const { divisions: divisionsForDistrict, loading: divisionsLoading } =
-        useDivisions(districtId);
-
     const handleGetCurrentLocation = () => {
         if (!('geolocation' in navigator)) {
             setLocError('Geolocation is not supported by your browser.');
@@ -1519,13 +1647,28 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
         }
 
         if (step === 3) {
-            return photos.every((p) => !p.error);
+            return (
+                informalResolutionAttempted !== null &&
+                (informalResolutionAttempted === false ||
+                    informalResolutionDetails.trim().length > 0) &&
+                isPreviouslyLodged !== null &&
+                (isPreviouslyLodged === false ||
+                    previousGrievanceDetails.trim().length > 0) &&
+                lodgedWithOtherAgency !== null &&
+                (lodgedWithOtherAgency === false ||
+                    otherAgencyName.trim().length > 0)
+            );
         }
 
         if (step === 4) {
+            return photos.every((p) => !p.error);
+        }
+
+        if (step === 5) {
             return (
                 isAnonymous ||
                 contactPhone.trim().length > 0 ||
+                complainantMobilePhone.trim().length > 0 ||
                 contactEmail.trim().length > 0
             );
         }
@@ -1540,7 +1683,14 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
         photos,
         isAnonymous,
         contactPhone,
+        complainantMobilePhone,
         contactEmail,
+        informalResolutionAttempted,
+        informalResolutionDetails,
+        isPreviouslyLodged,
+        previousGrievanceDetails,
+        lodgedWithOtherAgency,
+        otherAgencyName,
     ]);
 
     async function handleSubmit() {
@@ -1552,18 +1702,30 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                 {
                     category_id: categoryId ? Number(categoryId) : null,
                     district_id: districtId ? Number(districtId) : null,
-                    division_id: divisionId ? Number(divisionId) : null,
                     description,
                     location_description: locationDescription,
+                    incident_date: incidentDate,
+                    people_involved: peopleInvolved,
+                    requested_resolution: requestedResolution,
                     latitude: latitude || null,
                     longitude: longitude || null,
                     metadata,
                     is_anonymous: isAnonymous,
-                    contact_name: contactName,
                     contact_phone: contactPhone,
                     contact_email: contactEmail,
+                    complainant_title: complainantTitle,
+                    complainant_first_name: complainantFirstName,
+                    complainant_surname: complainantSurname,
+                    complainant_address: complainantAddress,
+                    complainant_postcode: complainantPostcode,
+                    complainant_mobile_phone: complainantMobilePhone,
+                    preferred_contact_method: preferredContactMethod,
+                    informal_resolution_attempted: informalResolutionAttempted,
+                    informal_resolution_details: informalResolutionDetails,
                     is_previously_lodged: isPreviouslyLodged,
-                    is_previously_finalized: isPreviouslyFinalized,
+                    previous_grievance_details: previousGrievanceDetails,
+                    lodged_with_other_agency: lodgedWithOtherAgency,
+                    other_agency_name: otherAgencyName,
                     source_grievance_reference: sourceGrievanceReference,
                     complainant_acknowledged: complainantAcknowledged,
                     complainant_signature_name: isAnonymous ? '' : contactName,
@@ -1577,9 +1739,11 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                 referenceNumber: result.reference_number,
                 slaDue: result.sla_due_at,
             });
-        } catch {
+        } catch (submissionError) {
             setError(
-                "We couldn't submit your grievance. Please check your connection and try again.",
+                submissionError instanceof Error
+                    ? submissionError.message
+                    : 'We could not submit your grievance. Please try again.',
             );
         } finally {
             setSubmitting(false);
@@ -1592,22 +1756,34 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
         setStep(1);
         setCategoryId('');
         setDistrictId('');
-        setDivisionId('');
         setDescription('');
         setLocationDescription('');
+        setIncidentDate('');
+        setPeopleInvolved('');
+        setRequestedResolution('');
         setLatitude('');
         setLongitude('');
         setLocError(null);
         setMetadata({});
         setPhotos([]);
         setIsAnonymous(false);
-        setContactName('');
+        setComplainantTitle('');
+        setComplainantFirstName('');
+        setComplainantSurname('');
+        setComplainantAddress('');
+        setComplainantPostcode('');
+        setComplainantMobilePhone('');
+        setPreferredContactMethod('');
         setContactPhone('');
         setContactEmail('');
         setCaptchaToken('');
         setComplainantAcknowledged(false);
-        setIsPreviouslyLodged(false);
-        setIsPreviouslyFinalized(false);
+        setInformalResolutionAttempted(null);
+        setInformalResolutionDetails('');
+        setIsPreviouslyLodged(null);
+        setPreviousGrievanceDetails('');
+        setLodgedWithOtherAgency(null);
+        setOtherAgencyName('');
         setSourceGrievanceReference('');
     }
 
@@ -1674,7 +1850,19 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                     </p>
                     <div className="flex flex-wrap justify-center gap-3">
                         <Button
-                            onClick={() => onFiled(confirmation.trackingNumber)}
+                            onClick={() =>
+                                onFiled(
+                                    confirmation.trackingNumber,
+                                    isAnonymous
+                                        ? ''
+                                        : preferredContactMethod === 'mobile'
+                                          ? complainantMobilePhone.trim() ||
+                                            contactPhone.trim()
+                                          : contactPhone.trim() ||
+                                            complainantMobilePhone.trim() ||
+                                            contactEmail.trim(),
+                                )
+                            }
                             style={{
                                 background: 'var(--accent)',
                                 color: '#FFFFFF',
@@ -1854,7 +2042,6 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                                                 aria-pressed={selected}
                                                 onClick={() => {
                                                     setDistrictId(String(d.id));
-                                                    setDivisionId('');
                                                 }}
                                                 className="rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors"
                                                 style={{
@@ -1876,91 +2063,26 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                                 </div>
                             </div>
 
-                            <div>
-                                <Label
-                                    className="mb-2 block text-xs font-medium"
-                                    style={{ color: 'var(--text-secondary)' }}
-                                >
-                                    {gp.divisionOptional}
-                                </Label>
-
-                                {/* Render divisions as open buttons like districts for clarity */}
-                                {districtId ? (
-                                    <div className="flex flex-wrap gap-2">
-                                        {!divisionsLoading &&
-                                        divisionsForDistrict.length > 0 ? (
-                                            divisionsForDistrict.map((d) => {
-                                                const selected =
-                                                    String(d.id) === divisionId;
-
-                                                return (
-                                                    <button
-                                                        key={d.id}
-                                                        type="button"
-                                                        aria-pressed={selected}
-                                                        onClick={() =>
-                                                            setDivisionId(
-                                                                String(d.id),
-                                                            )
-                                                        }
-                                                        className="rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors"
-                                                        style={{
-                                                            borderColor:
-                                                                selected
-                                                                    ? 'var(--accent)'
-                                                                    : 'var(--border)',
-                                                            background: selected
-                                                                ? 'var(--accent)'
-                                                                : 'var(--bg-raised)',
-                                                            color: selected
-                                                                ? '#FFFFFF'
-                                                                : 'var(--text-primary)',
-                                                        }}
-                                                    >
-                                                        {d.name}
-                                                    </button>
-                                                );
-                                            })
-                                        ) : divisionsLoading ? (
-                                            <div className="text-xs text-muted-foreground">
-                                                {gp.loadingDivisions}
-                                            </div>
-                                        ) : (
-                                            <p
-                                                className="mt-1.5 text-xs"
-                                                style={{
-                                                    color: 'var(--text-secondary)',
-                                                }}
-                                            >
-                                                We'll route this to the{' '}
-                                                {
-                                                    districts.find(
-                                                        (d) =>
-                                                            String(d.id) ===
-                                                            districtId,
-                                                    )?.name
-                                                }{' '}
-                                                district office directly.
-                                            </p>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <p
-                                        className="mt-1.5 text-xs"
-                                        style={{
-                                            color: 'var(--text-secondary)',
-                                        }}
-                                    >
-                                        {gp.chooseDistrict}
-                                    </p>
-                                )}
-                            </div>
                         </div>
                     </div>
                 )}
 
                 {step === 2 && (
                     <div className="space-y-5">
+                        <div>
+                            <Label
+                                htmlFor="incidentDate"
+                                className="mb-2 block text-sm font-semibold"
+                            >
+                                {gp.whenHappened}
+                            </Label>
+                            <DatePicker
+                                id="incidentDate"
+                                value={incidentDate}
+                                onChange={setIncidentDate}
+                            />
+                        </div>
+
                         <div>
                             <Label className="mb-2 block text-sm font-semibold">
                                 {gp.happened}
@@ -1984,6 +2106,42 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                                       )
                                     : gp.detailsReady}
                             </p>
+                        </div>
+
+                        <div>
+                            <Label
+                                htmlFor="peopleInvolved"
+                                className="mb-2 block text-sm font-semibold"
+                            >
+                                {gp.whoInvolved}
+                            </Label>
+                            <Textarea
+                                id="peopleInvolved"
+                                value={peopleInvolved}
+                                onChange={(event) =>
+                                    setPeopleInvolved(event.target.value)
+                                }
+                                placeholder={gp.peopleInvolvedPlaceholder}
+                                className="min-h-20"
+                            />
+                        </div>
+
+                        <div>
+                            <Label
+                                htmlFor="requestedResolution"
+                                className="mb-2 block text-sm font-semibold"
+                            >
+                                {gp.requestedResolution}
+                            </Label>
+                            <Textarea
+                                id="requestedResolution"
+                                value={requestedResolution}
+                                onChange={(event) =>
+                                    setRequestedResolution(event.target.value)
+                                }
+                                placeholder={gp.requestedResolutionPlaceholder}
+                                className="min-h-20"
+                            />
                         </div>
 
                         <div
@@ -2097,58 +2255,6 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                             </div>
                         </div>
 
-                        <div
-                            className="rounded-md border p-4"
-                            style={{ borderColor: 'var(--border)' }}
-                        >
-                            <div className="flex items-center justify-between">
-                                <p className="mb-0 text-sm font-semibold">
-                                    {gp.earlierGrievance}
-                                </p>
-                                <label className="flex items-center gap-2 text-sm">
-                                    <input
-                                        type="checkbox"
-                                        checked={isPreviouslyLodged}
-                                        onChange={(event) =>
-                                            setIsPreviouslyLodged(
-                                                event.target.checked,
-                                            )
-                                        }
-                                    />
-                                </label>
-                            </div>
-
-                            {isPreviouslyLodged && (
-                                <div className="mt-3 space-y-2">
-                                    <label className="flex items-center gap-2 text-sm">
-                                        <input
-                                            type="checkbox"
-                                            checked={isPreviouslyFinalized}
-                                            onChange={(event) =>
-                                                setIsPreviouslyFinalized(
-                                                    event.target.checked,
-                                                )
-                                            }
-                                        />
-                                        <span>{gp.earlierFinalized}</span>
-                                    </label>
-
-                                    <Input
-                                        className="mt-1"
-                                        value={sourceGrievanceReference}
-                                        onChange={(event) =>
-                                            setSourceGrievanceReference(
-                                                event.target.value,
-                                            )
-                                        }
-                                        placeholder={
-                                            gp.earlierReferencePlaceholder
-                                        }
-                                    />
-                                </div>
-                            )}
-                        </div>
-
                         {category?.form_fields?.map((f) => (
                             <div key={f.key}>
                                 <Label className="mb-2 block text-sm font-semibold">
@@ -2170,6 +2276,195 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                 )}
 
                 {step === 3 && (
+                    <div className="space-y-5">
+                        <div
+                            className="space-y-3 rounded-md border p-4"
+                            style={{ borderColor: 'var(--border)' }}
+                        >
+                            <Label className="block text-sm font-semibold">
+                                {gp.informalResolutionQuestion}
+                            </Label>
+                            <RadioGroup
+                                value={
+                                    informalResolutionAttempted === null
+                                        ? ''
+                                        : informalResolutionAttempted
+                                          ? 'yes'
+                                          : 'no'
+                                }
+                                onValueChange={(value) =>
+                                    setInformalResolutionAttempted(
+                                        value === 'yes',
+                                    )
+                                }
+                                className="flex gap-5"
+                            >
+                                <label className="flex items-center gap-2 text-sm">
+                                    <RadioGroupItem value="yes" />
+                                    {gp.yes}
+                                </label>
+                                <label className="flex items-center gap-2 text-sm">
+                                    <RadioGroupItem value="no" />
+                                    {gp.no}
+                                </label>
+                            </RadioGroup>
+                            {informalResolutionAttempted && (
+                                <div>
+                                    <Label
+                                        htmlFor="informalResolutionDetails"
+                                        className="mb-2 block text-sm"
+                                    >
+                                        {gp.informalResolutionDetails}
+                                    </Label>
+                                    <Textarea
+                                        id="informalResolutionDetails"
+                                        value={informalResolutionDetails}
+                                        onChange={(event) =>
+                                            setInformalResolutionDetails(
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder={
+                                            gp.informalDetailsPlaceholder
+                                        }
+                                        className="min-h-20"
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        <div
+                            className="space-y-3 rounded-md border p-4"
+                            style={{ borderColor: 'var(--border)' }}
+                        >
+                            <Label className="block text-sm font-semibold">
+                                {gp.previousGrievanceQuestion}
+                            </Label>
+                            <RadioGroup
+                                value={
+                                    isPreviouslyLodged === null
+                                        ? ''
+                                        : isPreviouslyLodged
+                                          ? 'yes'
+                                          : 'no'
+                                }
+                                onValueChange={(value) => {
+                                    const lodged = value === 'yes';
+                                    setIsPreviouslyLodged(lodged);
+
+                                    if (!lodged) {
+                                        setPreviousGrievanceDetails('');
+                                        setSourceGrievanceReference('');
+                                    }
+                                }}
+                                className="flex gap-5"
+                            >
+                                <label className="flex items-center gap-2 text-sm">
+                                    <RadioGroupItem value="yes" />
+                                    {gp.yes}
+                                </label>
+                                <label className="flex items-center gap-2 text-sm">
+                                    <RadioGroupItem value="no" />
+                                    {gp.no}
+                                </label>
+                            </RadioGroup>
+                            {isPreviouslyLodged && (
+                                <div className="space-y-3">
+                                    <div>
+                                        <Label
+                                            htmlFor="previousGrievanceDetails"
+                                            className="mb-2 block text-sm"
+                                        >
+                                            {gp.previousGrievanceDetails}
+                                        </Label>
+                                        <Textarea
+                                            id="previousGrievanceDetails"
+                                            value={previousGrievanceDetails}
+                                            onChange={(event) =>
+                                                setPreviousGrievanceDetails(
+                                                    event.target.value,
+                                                )
+                                            }
+                                            placeholder={
+                                                gp.previousDetailsPlaceholder
+                                            }
+                                            className="min-h-20"
+                                        />
+                                    </div>
+                                    <Input
+                                        value={sourceGrievanceReference}
+                                        onChange={(event) =>
+                                            setSourceGrievanceReference(
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder={
+                                            gp.earlierReferencePlaceholder
+                                        }
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        <div
+                            className="space-y-3 rounded-md border p-4"
+                            style={{ borderColor: 'var(--border)' }}
+                        >
+                            <Label className="block text-sm font-semibold">
+                                {gp.otherAgencyQuestion}
+                            </Label>
+                            <RadioGroup
+                                value={
+                                    lodgedWithOtherAgency === null
+                                        ? ''
+                                        : lodgedWithOtherAgency
+                                          ? 'yes'
+                                          : 'no'
+                                }
+                                onValueChange={(value) => {
+                                    const lodged = value === 'yes';
+                                    setLodgedWithOtherAgency(lodged);
+
+                                    if (!lodged) {
+                                        setOtherAgencyName('');
+                                    }
+                                }}
+                                className="flex gap-5"
+                            >
+                                <label className="flex items-center gap-2 text-sm">
+                                    <RadioGroupItem value="yes" />
+                                    {gp.yes}
+                                </label>
+                                <label className="flex items-center gap-2 text-sm">
+                                    <RadioGroupItem value="no" />
+                                    {gp.no}
+                                </label>
+                            </RadioGroup>
+                            {lodgedWithOtherAgency && (
+                                <div>
+                                    <Label
+                                        htmlFor="otherAgencyName"
+                                        className="mb-2 block text-sm"
+                                    >
+                                        {gp.otherAgencyDetails}
+                                    </Label>
+                                    <Input
+                                        id="otherAgencyName"
+                                        value={otherAgencyName}
+                                        onChange={(event) =>
+                                            setOtherAgencyName(
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder={gp.otherAgencyPlaceholder}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {step === 4 && (
                     <AttachmentsStep
                         files={photos}
                         onAdd={addPhotos}
@@ -2177,7 +2472,7 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                     />
                 )}
 
-                {step === 4 && (
+                {step === 5 && (
                     <div className="space-y-6">
                         <div>
                             <Label className="mb-3 block text-sm font-semibold">
@@ -2254,60 +2549,232 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                         </div>
 
                         {!isAnonymous && (
-                            <div className="grid gap-4">
-                                <div>
-                                    <Label className="mb-2 block text-sm font-semibold">
-                                        {gp.fullName}
-                                    </Label>
-                                    <Input
-                                        value={contactName}
-                                        onChange={(e) =>
-                                            setContactName(e.target.value)
-                                        }
-                                        placeholder="Your name"
-                                    />
-                                </div>
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <Label className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
-                                            <Phone className="h-3.5 w-3.5" />{' '}
-                                            {gp.phone}
-                                        </Label>
-                                        <Input
-                                            value={contactPhone}
-                                            onChange={(e) =>
-                                                setContactPhone(e.target.value)
-                                            }
-                                            placeholder="e.g. 5812 3456"
-                                        />
-                                    </div>
-                                    <div>
-                                        <Label className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
-                                            <Mail className="h-3.5 w-3.5" />{' '}
-                                            {gp.email}
-                                        </Label>
-                                        <Input
-                                            type="email"
-                                            value={contactEmail}
-                                            onChange={(e) =>
-                                                setContactEmail(e.target.value)
-                                            }
-                                            placeholder="Optional"
-                                        />
-                                    </div>
-                                </div>
-                                <p
-                                    className="text-xs"
-                                    style={{ color: 'var(--text-secondary)' }}
+                            <div className="space-y-5">
+                                <div
+                                    className="space-y-4 rounded-md border p-4"
+                                    style={{ borderColor: 'var(--border)' }}
                                 >
-                                    {gp.contactInfoHelp}
-                                </p>
+                                    <p className="text-sm font-semibold">
+                                        {gp.personalDetails}
+                                    </p>
+                                    <div>
+                                        <Label className="mb-2 block text-sm">
+                                            {gp.titleLabel}
+                                        </Label>
+                                        <Select
+                                            value={complainantTitle}
+                                            onValueChange={setComplainantTitle}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue
+                                                    placeholder={gp.titleLabel}
+                                                />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {[
+                                                    'Mr',
+                                                    'Mrs',
+                                                    'Ms',
+                                                    'Miss',
+                                                    'Other',
+                                                ].map((title) => (
+                                                    <SelectItem
+                                                        key={title}
+                                                        value={title}
+                                                    >
+                                                        {title}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <Label
+                                                htmlFor="complainantFirstName"
+                                                className="mb-2 block text-sm"
+                                            >
+                                                {gp.firstName}
+                                            </Label>
+                                            <Input
+                                                id="complainantFirstName"
+                                                value={complainantFirstName}
+                                                onChange={(event) =>
+                                                    setComplainantFirstName(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label
+                                                htmlFor="complainantSurname"
+                                                className="mb-2 block text-sm"
+                                            >
+                                                {gp.surname}
+                                            </Label>
+                                            <Input
+                                                id="complainantSurname"
+                                                value={complainantSurname}
+                                                onChange={(event) =>
+                                                    setComplainantSurname(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <Label
+                                            htmlFor="complainantAddress"
+                                            className="mb-2 block text-sm"
+                                        >
+                                            {gp.address}
+                                        </Label>
+                                        <Input
+                                            id="complainantAddress"
+                                            value={complainantAddress}
+                                            onChange={(event) =>
+                                                setComplainantAddress(
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                    <div>
+                                        <Label
+                                            htmlFor="complainantPostcode"
+                                            className="mb-2 block text-sm"
+                                        >
+                                            {gp.postcode}
+                                        </Label>
+                                        <Input
+                                            id="complainantPostcode"
+                                            value={complainantPostcode}
+                                            onChange={(event) =>
+                                                setComplainantPostcode(
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                </div>
+
+                                <div
+                                    className="space-y-4 rounded-md border p-4"
+                                    style={{ borderColor: 'var(--border)' }}
+                                >
+                                    <p className="text-sm font-semibold">
+                                        {gp.contactDetails}
+                                    </p>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <Label
+                                                htmlFor="contactPhone"
+                                                className="mb-2 flex items-center gap-1.5 text-sm font-semibold"
+                                            >
+                                                <Phone className="h-3.5 w-3.5" />
+                                                {gp.phone}
+                                            </Label>
+                                            <Input
+                                                id="contactPhone"
+                                                value={contactPhone}
+                                                onChange={(event) =>
+                                                    setContactPhone(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder={gp.phonePlaceholder}
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label
+                                                htmlFor="complainantMobilePhone"
+                                                className="mb-2 block text-sm font-semibold"
+                                            >
+                                                {gp.mobile}
+                                            </Label>
+                                            <Input
+                                                id="complainantMobilePhone"
+                                                value={complainantMobilePhone}
+                                                onChange={(event) =>
+                                                    setComplainantMobilePhone(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder={gp.phonePlaceholder}
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label
+                                                htmlFor="contactEmail"
+                                                className="mb-2 flex items-center gap-1.5 text-sm font-semibold"
+                                            >
+                                                <Mail className="h-3.5 w-3.5" />
+                                                {gp.email}
+                                            </Label>
+                                            <Input
+                                                id="contactEmail"
+                                                type="email"
+                                                value={contactEmail}
+                                                onChange={(event) =>
+                                                    setContactEmail(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder={gp.emailPlaceholder}
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label className="mb-2 block text-sm">
+                                                {gp.preferredContactMethod}
+                                            </Label>
+                                            <Select
+                                                value={preferredContactMethod}
+                                                onValueChange={
+                                                    setPreferredContactMethod
+                                                }
+                                            >
+                                                <SelectTrigger className="w-full">
+                                                    <SelectValue
+                                                        placeholder={
+                                                            gp.selectContactMethod
+                                                        }
+                                                    />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {[
+                                                        ['mobile', gp.mobile],
+                                                        ['phone', gp.phone],
+                                                        ['letter', gp.letter],
+                                                        ['email', gp.email],
+                                                    ].map(([value, label]) => (
+                                                        <SelectItem
+                                                            key={value}
+                                                            value={value}
+                                                        >
+                                                            {label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <p
+                                        className="text-xs"
+                                        style={{
+                                            color: 'var(--text-secondary)',
+                                        }}
+                                    >
+                                        {gp.contactInfoHelp}
+                                    </p>
+                                </div>
                             </div>
                         )}
                     </div>
                 )}
 
-                {step === 5 && (
+                {step === 6 && (
                     <div className="space-y-5">
                         <div
                             className="rounded-md border p-5"
@@ -2390,6 +2857,128 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                                         {description}
                                     </dd>
                                 </div>
+                                {incidentDate && (
+                                    <div className="flex justify-between gap-4">
+                                        <dt
+                                            style={{
+                                                color: 'var(--text-secondary)',
+                                            }}
+                                        >
+                                            {gp.whenHappened}
+                                        </dt>
+                                        <dd className="text-right font-medium">
+                                            {incidentDate}
+                                        </dd>
+                                    </div>
+                                )}
+                                {peopleInvolved && (
+                                    <div>
+                                        <dt
+                                            className="mb-1"
+                                            style={{
+                                                color: 'var(--text-secondary)',
+                                            }}
+                                        >
+                                            {gp.whoInvolved}
+                                        </dt>
+                                        <dd>{peopleInvolved}</dd>
+                                    </div>
+                                )}
+                                {requestedResolution && (
+                                    <div>
+                                        <dt
+                                            className="mb-1"
+                                            style={{
+                                                color: 'var(--text-secondary)',
+                                            }}
+                                        >
+                                            {gp.requestedResolution}
+                                        </dt>
+                                        <dd>{requestedResolution}</dd>
+                                    </div>
+                                )}
+                                <Separator
+                                    style={{ background: 'var(--border)' }}
+                                />
+                                <div className="flex justify-between gap-4">
+                                    <dt
+                                        style={{
+                                            color: 'var(--text-secondary)',
+                                        }}
+                                    >
+                                        {gp.informalResolutionQuestion}
+                                    </dt>
+                                    <dd className="text-right font-medium">
+                                        {informalResolutionAttempted
+                                            ? gp.yes
+                                            : gp.no}
+                                    </dd>
+                                </div>
+                                {informalResolutionDetails && (
+                                    <div>
+                                        <dt
+                                            className="mb-1"
+                                            style={{
+                                                color: 'var(--text-secondary)',
+                                            }}
+                                        >
+                                            {gp.informalResolutionDetails}
+                                        </dt>
+                                        <dd>{informalResolutionDetails}</dd>
+                                    </div>
+                                )}
+                                <div className="flex justify-between gap-4">
+                                    <dt
+                                        style={{
+                                            color: 'var(--text-secondary)',
+                                        }}
+                                    >
+                                        {gp.previousGrievanceQuestion}
+                                    </dt>
+                                    <dd className="text-right font-medium">
+                                        {isPreviouslyLodged ? gp.yes : gp.no}
+                                    </dd>
+                                </div>
+                                {previousGrievanceDetails && (
+                                    <div>
+                                        <dt
+                                            className="mb-1"
+                                            style={{
+                                                color: 'var(--text-secondary)',
+                                            }}
+                                        >
+                                            {gp.previousGrievanceDetails}
+                                        </dt>
+                                        <dd>{previousGrievanceDetails}</dd>
+                                    </div>
+                                )}
+                                <div className="flex justify-between gap-4">
+                                    <dt
+                                        style={{
+                                            color: 'var(--text-secondary)',
+                                        }}
+                                    >
+                                        {gp.otherAgencyQuestion}
+                                    </dt>
+                                    <dd className="text-right font-medium">
+                                        {lodgedWithOtherAgency
+                                            ? gp.yes
+                                            : gp.no}
+                                    </dd>
+                                </div>
+                                {otherAgencyName && (
+                                    <div>
+                                        <dt
+                                            className="mb-1"
+                                            style={{
+                                                color: 'var(--text-secondary)',
+                                            }}
+                                        >
+                                            {gp.otherAgencyDetails}
+                                        </dt>
+                                        <dd>{otherAgencyName}</dd>
+                                    </div>
+                                )}
                                 <Separator
                                     style={{ background: 'var(--border)' }}
                                 />
@@ -2421,6 +3010,56 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                                               'Named complainant'}
                                     </dd>
                                 </div>
+                                {!isAnonymous && (
+                                    <>
+                                        {(complainantTitle ||
+                                            complainantAddress ||
+                                            complainantPostcode) && (
+                                            <div>
+                                                <dt
+                                                    className="mb-1"
+                                                    style={{
+                                                        color: 'var(--text-secondary)',
+                                                    }}
+                                                >
+                                                    {gp.personalDetails}
+                                                </dt>
+                                                <dd>
+                                                    {complainantTitle &&
+                                                        `${complainantTitle} `}
+                                                    {contactName}
+                                                    {complainantAddress &&
+                                                        ` — ${complainantAddress}`}
+                                                    {complainantPostcode &&
+                                                        `, ${complainantPostcode}`}
+                                                </dd>
+                                            </div>
+                                        )}
+                                        {(contactPhone ||
+                                            complainantMobilePhone ||
+                                            contactEmail ||
+                                            preferredContactMethod) && (
+                                            <div>
+                                                <dt
+                                                    className="mb-1"
+                                                    style={{
+                                                        color: 'var(--text-secondary)',
+                                                    }}
+                                                >
+                                                    {gp.contactDetails}
+                                                </dt>
+                                                <dd>
+                                                    {contactPhone ||
+                                                        complainantMobilePhone}
+                                                    {contactEmail &&
+                                                        ` · ${contactEmail}`}
+                                                    {preferredContactMethod &&
+                                                        ` · ${preferredContactMethodLabel}`}
+                                                </dd>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
                             </dl>
                         </div>
 
@@ -2450,25 +3089,33 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                             </Alert>
                         )}
 
-                        <label
-                            className="flex cursor-pointer items-start gap-3 rounded-md border p-4 text-sm"
+                        <div
+                            className="space-y-4 rounded-md border p-4"
                             style={{ borderColor: 'var(--border)' }}
                         >
-                            <input
-                                type="checkbox"
-                                checked={complainantAcknowledged}
-                                onChange={(event) =>
-                                    setComplainantAcknowledged(
-                                        event.target.checked,
-                                    )
-                                }
-                                className="mt-0.5"
-                            />
-                            <span>
-                                I confirm that the information in this grievance
-                                is true and correct to the best of my knowledge.
-                            </span>
-                        </label>
+                            <div>
+                                <p className="mb-1 text-sm font-semibold">
+                                    {gp.privacyNoticeTitle}
+                                </p>
+                                <p
+                                    className="text-xs"
+                                    style={{ color: 'var(--text-secondary)' }}
+                                >
+                                    {gp.privacyNotice}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="mb-1 text-sm font-semibold">
+                                    {gp.whatHappensNextTitle}
+                                </p>
+                                <p
+                                    className="text-xs"
+                                    style={{ color: 'var(--text-secondary)' }}
+                                >
+                                    {gp.whatHappensNext}
+                                </p>
+                            </div>
+                        </div>
 
                         <div
                             className="rounded-md border p-4"
@@ -2487,10 +3134,31 @@ function FileGrievanceWizard({ onFiled }: { onFiled: (ref: string) => void }) {
                             </p>
                             <CaptchaWidget onToken={setCaptchaToken} />
                         </div>
+
+                        <div
+                            className="flex min-w-0 items-start gap-3 rounded-md border p-4 text-sm leading-relaxed"
+                            style={{ borderColor: 'var(--border)' }}
+                        >
+                            <Checkbox
+                                id="complainantAcknowledged"
+                                checked={complainantAcknowledged}
+                                aria-required="true"
+                                onCheckedChange={(checked) =>
+                                    setComplainantAcknowledged(checked === true)
+                                }
+                                className="mt-0.5"
+                            />
+                            <Label
+                                htmlFor="complainantAcknowledged"
+                                className="min-w-0 flex-1 cursor-pointer"
+                            >
+                                {gp.acknowledgment}
+                            </Label>
+                        </div>
                     </div>
                 )}
 
-                <div className="mt-8 flex items-center justify-between">
+                <div className="mt-4 flex items-center justify-between">
                     <Button
                         variant="ghost"
                         disabled={step === 1}
@@ -2876,21 +3544,39 @@ function MessageThread({
     );
 }
 
-function RatingWidget({ grievance }: { grievance: TrackedGrievance }) {
-    const [rating, setRating] = useState(grievance.satisfaction_rating ?? 0);
-    const [hover, setHover] = useState(0);
-    const [submitted, setSubmitted] = useState(
-        Boolean(grievance.satisfaction_rating),
-    );
+function RatingWidget({
+    grievance,
+    onRecorded,
+}: {
+    grievance: TrackedGrievance;
+    onRecorded: (
+        response: 'satisfied' | 'not_satisfied',
+        recordedAt: string,
+    ) => void;
+}) {
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    async function handleRate(value: number) {
-        setRating(value);
-        await submitRating(
-            grievance.tracking_number,
-            value,
-            grievance.tracking_contact ?? '',
-        );
-        setSubmitted(true);
+    async function handleResponse(satisfied: boolean) {
+        setSubmitting(true);
+        setError(null);
+
+        try {
+            const result = await submitSatisfaction(
+                grievance.tracking_number,
+                satisfied,
+                grievance.tracking_contact ?? '',
+            );
+            onRecorded(result.satisfaction, result.recorded_at);
+        } catch (reason) {
+            setError(
+                reason instanceof Error
+                    ? reason.message
+                    : 'Unable to record your response. Please try again.',
+            );
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     return (
@@ -2928,48 +3614,63 @@ function RatingWidget({ grievance }: { grievance: TrackedGrievance }) {
                 className="mb-4"
                 style={{ background: 'var(--border)' }}
             />
-            {submitted ? (
-                <p className="text-sm">Thank you for rating your experience.</p>
+            {grievance.complainant_satisfaction ? (
+                <div>
+                    <p className="text-sm">
+                        Your response:{' '}
+                        <strong>
+                            {grievance.complainant_satisfaction === 'satisfied'
+                                ? 'Satisfied'
+                                : 'Not Satisfied'}
+                        </strong>
+                    </p>
+                    <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                        Thank you. Your acknowledgement has been recorded
+                        {grievance.complainant_satisfaction_at
+                            ? ` on ${formatDateTime(grievance.complainant_satisfaction_at)}`
+                            : ''}
+                        .
+                    </p>
+                </div>
             ) : (
                 <>
                     <p className="mb-2 text-sm font-medium">
-                        How satisfied are you with this outcome?
+                        Are you satisfied with the outcome of your grievance?
                     </p>
-                    <div className="flex gap-1">
-                        {[1, 2, 3, 4, 5].map((v) => (
-                            <button
-                                key={v}
-                                type="button"
-                                onMouseEnter={() => setHover(v)}
-                                onMouseLeave={() => setHover(0)}
-                                onClick={() => handleRate(v)}
-                                aria-label={`Rate ${v} out of 5`}
-                            >
-                                <Star
-                                    className="h-6 w-6"
-                                    style={{
-                                        color:
-                                            (hover || rating) >= v
-                                                ? 'var(--accent)'
-                                                : 'var(--border)',
-                                        fill:
-                                            (hover || rating) >= v
-                                                ? 'var(--accent)'
-                                                : 'transparent',
-                                    }}
-                                />
-                            </button>
-                        ))}
+                    <div className="flex gap-2">
+                        <Button
+                            type="button"
+                            onClick={() => handleResponse(true)}
+                            disabled={submitting}
+                        >
+                            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                            Satisfied
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => handleResponse(false)}
+                            disabled={submitting}
+                        >
+                            Not Satisfied
+                        </Button>
                     </div>
+                    {error && <p className="mt-2 text-sm text-destructive" role="alert">{error}</p>}
                 </>
             )}
         </div>
     );
 }
 
-function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
+function TrackGrievancePanel({
+    prefillRef,
+    prefillContact,
+}: {
+    prefillRef: string | null;
+    prefillContact: string;
+}) {
     const [reference, setReference] = useState(prefillRef ?? '');
-    const [contact, setContact] = useState('');
+    const [contact, setContact] = useState(prefillContact);
     const [loading, setLoading] = useState(false);
     const [notFound, setNotFound] = useState(false);
     const [grievance, setGrievance] = useState<TrackedGrievance | null>(null);
@@ -2981,14 +3682,22 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
 
         setLoading(true);
         setNotFound(false);
+        setGrievance(null);
 
-        const result = await trackGrievance(ref.trim(), contactValue.trim());
+        try {
+            const result = await trackGrievance(ref, contactValue);
 
-        setGrievance(
-            result ? { ...result, tracking_contact: contactValue.trim() } : null,
-        );
-        setNotFound(!result);
-        setLoading(false);
+            setGrievance(
+                result
+                    ? { ...result, tracking_contact: contactValue.trim() }
+                    : null,
+            );
+            setNotFound(!result);
+        } catch {
+            setNotFound(true);
+        } finally {
+            setLoading(false);
+        }
     }
 
     function handleTrack() {
@@ -3004,14 +3713,16 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
 
         Promise.resolve().then(() => {
             if (!cancelled) {
-                performTrack(prefillRef, '');
+                setReference(prefillRef);
+                setContact(prefillContact);
+                performTrack(prefillRef, prefillContact);
             }
         });
 
         return () => {
             cancelled = true;
         };
-    }, [prefillRef]);
+    }, [prefillRef, prefillContact]);
 
     return (
         <div className="space-y-6">
@@ -3026,23 +3737,23 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
                     <div className="grid gap-4 sm:grid-cols-[2fr_2fr_auto] sm:items-end">
                         <div>
                             <Label className="mb-2 block text-sm font-semibold">
-                                Tracking number or formal reference
+                                Tracking number or grievance reference
                             </Label>
                             <Input
                                 value={reference}
                                 onChange={(e) => setReference(e.target.value)}
-                                placeholder="e.g. TRK-AB12CD34EF56GH7"
+                                placeholder="Enter your TRK number or GRM number"
                                 className="font-mono"
                             />
                         </div>
                         <div>
                             <Label className="mb-2 block text-sm font-semibold">
-                                Phone or email (if provided)
+                                Phone or email used when filing
                             </Label>
                             <Input
                                 value={contact}
                                 onChange={(e) => setContact(e.target.value)}
-                                placeholder="Leave blank if filed anonymously"
+                                placeholder="Required for named cases; leave blank if anonymous"
                             />
                         </div>
                         <Button
@@ -3067,8 +3778,10 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
             {notFound && (
                 <Alert style={{ borderColor: DANGER }}>
                     <AlertDescription style={{ color: DANGER }}>
-                        We couldn't find a case matching that tracking number or reference
-                        and contact. Double-check both and try again.
+                        We couldn't find a grievance matching that number and
+                        contact. Enter either the tracking number (TRK-...) or
+                        grievance number (GRM-...), and use the phone or email
+                        provided when filing a named grievance.
                     </AlertDescription>
                 </Alert>
             )}
@@ -3209,7 +3922,20 @@ function TrackGrievancePanel({ prefillRef }: { prefillRef: string | null }) {
 
                     {(grievance.status === 'resolved' ||
                         grievance.status === 'closed') && (
-                        <RatingWidget grievance={grievance} />
+                        <RatingWidget
+                            grievance={grievance}
+                            onRecorded={(response, recordedAt) =>
+                                setGrievance((current) =>
+                                    current
+                                        ? {
+                                              ...current,
+                                              complainant_satisfaction: response,
+                                              complainant_satisfaction_at: recordedAt,
+                                          }
+                                        : current,
+                                )
+                            }
+                        />
                     )}
                 </div>
             )}
@@ -3226,11 +3952,13 @@ function GrievanceHubContent() {
     const { t } = useI18n();
     const [tab, setTab] = useState<'file' | 'track'>('file');
     const [prefillRef, setPrefillRef] = useState<string | null>(null);
+    const [prefillContact, setPrefillContact] = useState('');
 
     // Fallback for missing grievancePage translations (defensive)
     const gp = t.grievancePage ?? {
         eyebrow: 'File a grievance',
         title: 'File a grievance',
+        sub: 'Try to resolve your concern informally first. If it remains unresolved, submit it through the helpdesk.',
     };
 
     return (
@@ -3240,7 +3968,7 @@ function GrievanceHubContent() {
                 title={tab === 'file' ? gp.title : gp.title}
                 sub={
                     tab === 'file'
-                        ? "Tell us what happened. It takes about three minutes and you'll get a reference number to follow up with."
+                        ? gp.sub
                         : 'Enter your reference number to see the current status, updates, and any response from your case officer.'
                 }
             />
@@ -3269,15 +3997,19 @@ function GrievanceHubContent() {
 
                     <TabsContent value="file">
                         <FileGrievanceWizard
-                            onFiled={(ref) => {
+                            onFiled={(ref, contact) => {
                                 setPrefillRef(ref);
+                                setPrefillContact(contact);
                                 setTab('track');
                             }}
                         />
                     </TabsContent>
 
                     <TabsContent value="track">
-                        <TrackGrievancePanel prefillRef={prefillRef} />
+                        <TrackGrievancePanel
+                            prefillRef={prefillRef}
+                            prefillContact={prefillContact}
+                        />
                     </TabsContent>
                 </Tabs>
             )}
