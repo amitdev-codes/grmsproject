@@ -54,6 +54,17 @@ it('tracks by either number through the public tracking API', function () {
         ->assertJsonPath('reference_number', $grievance->reference_no);
 });
 
+it('allows anonymous grievances to be tracked without phone or email', function () {
+    $grievance = satisfactionTestGrievance(anonymous: true);
+
+    $this->getJson('/api/v1/grievances/track?'.http_build_query([
+        'ref' => $grievance->tracking_no,
+    ]))
+        ->assertOk()
+        ->assertJsonPath('tracking_number', $grievance->tracking_no)
+        ->assertJsonPath('reference_number', $grievance->reference_no);
+});
+
 it('records a not satisfied response and prevents replacing a submitted response', function () {
     $grievance = satisfactionTestGrievance();
 
@@ -90,7 +101,7 @@ it('requires valid complainant contact details and a completed grievance', funct
         ->and($pendingGrievance->fresh()->complainant_satisfaction)->toBeNull();
 });
 
-function satisfactionTestGrievance(string $status = 'resolved'): Grievance
+function satisfactionTestGrievance(string $status = 'resolved', bool $anonymous = false): Grievance
 {
     $suffix = strtoupper(Str::random(6));
     $now = now();
@@ -118,8 +129,9 @@ function satisfactionTestGrievance(string $status = 'resolved'): Grievance
         'reference_no' => 'GRM-SAT-'.$suffix,
         'grievance_category_id' => $categoryId,
         'channel_id' => $channelId,
-        'complainant_name' => 'Test complainant',
-        'complainant_phone' => '+266 5000 1234',
+        'complainant_name' => $anonymous ? null : 'Test complainant',
+        'complainant_phone' => $anonymous ? null : '+266 5000 1234',
+        'is_anonymous' => $anonymous,
         'description' => 'This is a test grievance for satisfaction acknowledgement.',
         'status' => $status,
     ]);

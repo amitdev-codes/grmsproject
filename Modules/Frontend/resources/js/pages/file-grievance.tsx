@@ -3669,6 +3669,8 @@ function TrackGrievancePanel({
     prefillRef: string | null;
     prefillContact: string;
 }) {
+    const { t } = useI18n();
+    const gp = t.grievancePage;
     const [reference, setReference] = useState(prefillRef ?? '');
     const [contact, setContact] = useState(prefillContact);
     const [loading, setLoading] = useState(false);
@@ -3748,13 +3750,19 @@ function TrackGrievancePanel({
                         </div>
                         <div>
                             <Label className="mb-2 block text-sm font-semibold">
-                                Phone or email used when filing
+                                {gp.trackingContactLabel}
                             </Label>
                             <Input
                                 value={contact}
                                 onChange={(e) => setContact(e.target.value)}
-                                placeholder="Required for named cases; leave blank if anonymous"
+                                placeholder={gp.trackingContactLabel}
                             />
+                            <p
+                                className="mt-1.5 text-xs leading-relaxed"
+                                style={{ color: 'var(--text-secondary)' }}
+                            >
+                                {gp.trackingContactHelp}
+                            </p>
                         </div>
                         <Button
                             onClick={handleTrack}
@@ -3780,8 +3788,9 @@ function TrackGrievancePanel({
                     <AlertDescription style={{ color: DANGER }}>
                         We couldn't find a grievance matching that number and
                         contact. Enter either the tracking number (TRK-...) or
-                        grievance number (GRM-...), and use the phone or email
-                        provided when filing a named grievance.
+                        grievance number (GRM-...). Anonymous grievances can
+                        be tracked using the number alone; named grievances
+                        require the phone or email provided when filing.
                     </AlertDescription>
                 </Alert>
             )}

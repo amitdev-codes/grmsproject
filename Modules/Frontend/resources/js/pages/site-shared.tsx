@@ -416,6 +416,8 @@ export interface Translations {
         targetResponseBy: string;
         trackThisGrievance: string;
         fileAnother: string;
+        trackingContactLabel: string;
+        trackingContactHelp: string;
     };
     voicePage: {
         title: string;
@@ -834,6 +836,8 @@ export const translations: Record<Lang, Translations> = {
             targetResponseBy: 'Target response by {date}.',
             trackThisGrievance: 'Track this grievance',
             fileAnother: 'File another',
+            trackingContactLabel: 'Phone or email (named grievances only)',
+            trackingContactHelp: 'For an anonymous grievance, leave this blank; your tracking number is enough. For a named grievance, enter the phone number or email used when filing.',
         },
         voicePage: {
             title: 'Lodge a grievance by voice',
@@ -1257,6 +1261,8 @@ export const translations: Record<Lang, Translations> = {
             targetResponseBy: 'Karabo e lebisitsoeng ka {date}.',
             trackThisGrievance: 'Latela tletlebo ena',
             fileAnother: 'Ngola e ngoe',
+            trackingContactLabel: 'Mohala kapa imeile (litletlebo tse nang le lebitso feela)',
+            trackingContactHelp: 'Bakeng sa tletlebo e sa boleleng lebitso, siea sena se se na letho; nomoro ea tšupiso e lekane. Bakeng sa tletlebo e nang le lebitso, kenya mohala kapa imeile e sebelisitsoeng ha ho ne ho romeloa tletlebo.',
         },
         voicePage: {
             title: 'Kenya tletlebo ka lentsoe',
