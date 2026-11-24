@@ -23,11 +23,12 @@ class StoreUserRequest extends FormRequest
             'phone' => 'nullable|string|max:30',
             'status' => 'required|boolean',
             'bio' => 'nullable|string|max:2000',
+            'office_id' => 'required|integer|exists:offices,id',
             'district_id' => 'nullable|integer|exists:districts,id',
             'division_id' => 'nullable|integer|exists:divisions,id',
             'section_id' => 'nullable|integer|exists:sections,id',
             'project_id' => [
-                Rule::requiredIf(in_array($this->input('role'), ['Community Liaison Officer', 'RD Consultant'], true)),
+                Rule::requiredIf(in_array($this->input('role'), ['Community Liaison Officer', 'RD Consultant', 'Project Supervisor', 'Environmental Control Officer'], true)),
                 'nullable',
                 'integer',
                 'exists:projects,id',

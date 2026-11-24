@@ -9,6 +9,7 @@ use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
 use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
+use Modules\UserManagement\Models\Office;
 use Spatie\Permission\PermissionRegistrar;
 
 class UserSeeder extends Seeder
@@ -21,6 +22,11 @@ class UserSeeder extends Seeder
         $division = fn (string $code) => Division::where('code', $code)->value('id');
         $section = fn (string $name) => Section::where('name', $name)->value('id');
         $projectId = fn (string $code) => Project::where('code', $code)->value('id');
+        $officeId = fn (string $role) => Office::where('code', match ($role) {
+            'Community Liaison Officer', 'RD Consultant', 'Environmental Control Officer' => 'CONSULTANT',
+            'Citizen' => 'OTHERS',
+            default => 'RD_OFFICE',
+        })->value('id');
 
         $fixedUsers = [
             [
@@ -227,6 +233,7 @@ class UserSeeder extends Seeder
                     'phone' => $fixed['phone'] ?? $this->lesothoPhone(),
                     'password' => bcrypt('password'), // ⚠ dev-only
                     'bio' => "Works in {$fixed['role']} at the Roads Directorate.",
+                    'office_id' => $officeId($fixed['role']),
                     'urls' => json_encode([]),
                     'language' => 'en',
                     'locale' => 'en',
@@ -278,6 +285,7 @@ class UserSeeder extends Seeder
                         'phone' => $this->lesothoPhone(),
                         'password' => bcrypt('password'), // ⚠ dev-only
                         'bio' => "Assigned to {$project->title}.",
+                        'office_id' => $officeId($role),
                         'district_id' => $project->district_id,
                         'division_id' => $project->division_id,
                         'section_id' => null,
@@ -361,6 +369,7 @@ class UserSeeder extends Seeder
                         'bio' => $group['staff']
                             ? "Works in {$group['role']} at the Roads Directorate."
                             : (fake()->boolean(60) ? fake()->sentence(10) : null),
+                        'office_id' => $officeId($group['role']),
                         'urls' => json_encode($this->sampleUrls()),
                         'language' => $locale,
                         'locale' => $locale,

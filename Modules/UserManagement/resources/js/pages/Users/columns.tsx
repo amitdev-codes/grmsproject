@@ -21,6 +21,8 @@ export interface User {
     division_id: number | null;
     section_id: number | null;
     project_id: number | null;
+    office_id: number | null;
+    office?: { id: number; name: string } | null;
     project?: { id: number; code: string; title: string } | null;
     roles: Role[];
     role_names: string;
@@ -102,6 +104,12 @@ export const columns: ColumnDef<User>[] = [
                 )}
             </div>
         ),
+        enableSorting: false,
+    },
+    {
+        accessorKey: 'office',
+        header: 'Office',
+        cell: ({ row }) => row.original.office?.name ?? '—',
         enableSorting: false,
     },
     {

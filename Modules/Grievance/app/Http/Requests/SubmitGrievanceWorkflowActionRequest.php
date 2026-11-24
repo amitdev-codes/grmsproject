@@ -48,7 +48,7 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
         $step = $grievance->currentWorkflowStep;
 
         return [
-            'decision' => ['required', Rule::in(['approve', 'reject', 'acknowledge'])],
+            'decision' => ['required', Rule::in(['approve', 'reject', 'acknowledge', 'record_finding'])],
             'reason' => ['nullable', 'string', 'max:5000', 'required_if:decision,reject'],
             'division_id' => [
                 Rule::requiredIf(fn (): bool => $this->input('decision') === 'approve' && in_array($step?->action_type, ['allocate_division', 'screen_allocate'], true)),
@@ -121,6 +121,8 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
             ])],
             'workflow_data.investigation_strategy_other' => ['nullable', 'string', 'max:255'],
             'workflow_data.investigation_stages' => ['nullable', 'string', 'max:5000'],
+            'workflow_data.finding_date' => ['nullable', 'date'],
+            'workflow_data.finding' => ['nullable', 'string', 'max:5000'],
             'workflow_data.recommendations' => ['nullable', 'array'],
             'workflow_data.recommendations.*' => [Rule::in([
                 'written_verbal_apology',
@@ -152,6 +154,17 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
     {
         $validator->after(function (ValidatorContract $validator): void {
             $step = $this->grievance()?->currentWorkflowStep;
+
+            if ($this->input('decision') === 'record_finding') {
+                if (! $this->filled('workflow_data.finding_date')) {
+                    $validator->errors()->add('workflow_data.finding_date', 'Enter the date of this finding.');
+                }
+                if (! $this->filled('workflow_data.finding')) {
+                    $validator->errors()->add('workflow_data.finding', 'Enter the finding or action taken.');
+                }
+
+                return;
+            }
 
             if ($step?->action_type === 'review'
                 && $step->role_name === 'Helpdesk Officer'

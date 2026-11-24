@@ -14,7 +14,7 @@ return [
     'public_sla_days' => (int) env('GRIEVANCE_PUBLIC_SLA_DAYS', 10),
     'ai' => [
         'enabled' => (bool) env('GRIEVANCE_AI_ENABLED', false),
-        'provider' => env('GRIEVANCE_AI_PROVIDER', 'anthropic'),
+        'provider' => env('GRIEVANCE_AI_PROVIDER', 'gemini'),
     ],
     'speech_to_text' => [
         'enabled' => (bool) env('GRIEVANCE_SPEECH_TO_TEXT_ENABLED', true),

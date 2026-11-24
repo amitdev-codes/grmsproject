@@ -11,7 +11,7 @@ class UserDataTable extends BaseDataTable
 
     protected array $searchableColumns = [ 'name', 'username', 'email', 'phone'];
 
-    protected array $filterableColumns = ['status', 'email', 'role'];
+    protected array $filterableColumns = ['status', 'email', 'role', 'office_id'];
 
     protected array $textFilterColumns = ['email'];
 
@@ -23,6 +23,7 @@ class UserDataTable extends BaseDataTable
         'email' => 'Email',
         'phone' => 'Phone',
         'role_names' => 'Role',
+        'office.name' => 'Office',
         'project.title' => 'Project',
         'status' => 'Status',
         'created_at' => 'Created At',
@@ -32,7 +33,7 @@ class UserDataTable extends BaseDataTable
 
     protected string $defaultSortDirection = 'desc';
 
-    protected array $with = ['roles', 'media', 'district', 'division', 'section', 'project'];
+    protected array $with = ['roles', 'media', 'district', 'division', 'section', 'project', 'office'];
 
     /** "role" and "status" aren't plain whereIn-able columns, so handle them explicitly. */
     protected function applyFilter(Builder $query, string $column, mixed $value): void

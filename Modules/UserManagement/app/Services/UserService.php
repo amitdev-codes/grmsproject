@@ -9,6 +9,7 @@ use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
 use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
+use Modules\UserManagement\Models\Office;
 use Modules\UserManagement\DataTables\UserDataTable;
 use Modules\UserManagement\Repositories\UserRepository;
 use Spatie\Permission\Models\Role;
@@ -31,6 +32,7 @@ class UserService
         return [
             'user' => null,
             'roles' => Role::pluck('name'),
+            'offices' => Office::orderBy('name')->get(['id', 'name']),
             'districts' => District::orderBy('name')->get(['id', 'name']),
             'divisions' => Division::orderBy('name')->get(['id', 'name']),
             'sections' => [],
@@ -45,6 +47,7 @@ class UserService
         return [
             'user' => $user,
             'roles' => Role::pluck('name'),
+            'offices' => Office::orderBy('name')->get(['id', 'name']),
             'districts' => District::orderBy('name')->get(['id', 'name']),
             'divisions' => $user->district_id
                 ? Division::orderBy('name')->get(['id', 'name'])
@@ -65,6 +68,7 @@ class UserService
             'phone' => $data['phone'] ?? null,
             'status' => $data['status'],
             'bio' => $data['bio'] ?? null,
+            'office_id' => $data['office_id'],
             'district_id' => $data['district_id'] ?? null,
             'division_id' => $data['division_id'] ?? null,
             'section_id' => $data['section_id'] ?? null,
@@ -90,6 +94,7 @@ class UserService
             'phone' => $data['phone'] ?? null,
             'status' => $data['status'],
             'bio' => $data['bio'] ?? null,
+            'office_id' => $data['office_id'],
             'district_id' => $data['district_id'] ?? null,
             'division_id' => $data['division_id'] ?? null,
             'section_id' => $data['section_id'] ?? null,

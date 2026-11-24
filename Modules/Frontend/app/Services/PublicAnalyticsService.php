@@ -26,7 +26,8 @@ class PublicAnalyticsService
     {
         $records = Grievance::query()
             ->where('created_at', '>=', now()->startOfYear())
-            ->get(['created_at', 'status', 'closed_at']);
+            ->with(['channel:id,name', 'category:id,name_en'])
+            ->get(['created_at', 'status', 'closed_at', 'channel_id', 'grievance_category_id']);
 
         $monthly = array_fill(1, 12, ['received' => 0, 'resolved' => 0]);
         $resolvedStatuses = [
@@ -43,8 +44,14 @@ class PublicAnalyticsService
             'statusPending' => 0,
         ];
         $resolved = 0;
+        $channels = [];
+        $categories = [];
 
         foreach ($records as $record) {
+            $channelName = $record->channel?->name ?? 'Other';
+            $channels[$channelName] = ($channels[$channelName] ?? 0) + 1;
+            $categoryName = $record->category?->name_en ?? 'Other';
+            $categories[$categoryName] = ($categories[$categoryName] ?? 0) + 1;
             $month = (int) $record->created_at->format('n');
             $isResolved = in_array($record->status, $resolvedStatuses, true) || $record->closed_at !== null;
 
@@ -84,6 +91,14 @@ class PublicAnalyticsService
                 ->all(),
             'resolutionRate' => $total > 0 ? round(($resolved / $total) * 100, 1) : 0,
             'total' => $total,
+            'channels' => collect($channels)
+                ->map(fn (int $value, string $name): array => ['name' => $name, 'value' => $value])
+                ->values()
+                ->all(),
+            'categories' => collect($categories)
+                ->map(fn (int $value, string $name): array => ['name' => $name, 'value' => $value])
+                ->values()
+                ->all(),
         ];
     }
 }

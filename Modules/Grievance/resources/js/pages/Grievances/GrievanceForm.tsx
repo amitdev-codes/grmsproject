@@ -126,7 +126,7 @@ interface FormValues {
     resolution_html: string;
     remove_attachment_ids: number[];
     officer_id: string;
-    workflow_decision: 'approve' | 'reject' | 'acknowledge';
+    workflow_decision: 'approve' | 'reject' | 'acknowledge' | 'record_finding';
     workflow_data: Record<string, string>;
 }
 
@@ -349,6 +349,8 @@ export default function Form({
                 'investigation_strategy_other',
             ),
             investigation_stages: caseValue('investigation_stages'),
+            finding_date: new Date().toISOString().slice(0, 10),
+            finding: '',
             recommendations: caseValue('recommendations'),
             recommendation_other: caseValue('recommendation_other'),
             recommendation_description: caseValue('recommendation_description'),
@@ -1187,6 +1189,9 @@ export default function Form({
                                             {decisionLabel}
                                         </option>
                                     )}
+                                    <option value="record_finding">
+                                        {t('Save dated finding and remain at this level')}
+                                    </option>
                                     <option value="reject">
                                         {workflowStep?.action_type ===
                                         'informal_resolution'
@@ -1209,6 +1214,42 @@ export default function Form({
                                     </option>
                                 </select>
                             </div>
+                            {data.workflow_decision === 'record_finding' && (
+                                    <section className="col-span-full grid gap-4 rounded-md border p-4 sm:grid-cols-2">
+                                        <h4 className="col-span-full font-medium">
+                                            {t('Dated finding or action taken')}
+                                        </h4>
+                                        <TextField
+                                            id="finding_date"
+                                            type="date"
+                                            label={t('Finding date')}
+                                            value={data.workflow_data.finding_date}
+                                            onChange={(value) => setWorkflowValue('finding_date', value)}
+                                        />
+                                        {errors['workflow_data.finding_date'] && (
+                                            <p role="alert" className="text-sm text-destructive">
+                                                {errors['workflow_data.finding_date']}
+                                            </p>
+                                        )}
+                                        <div className="col-span-full space-y-2">
+                                            <label className="text-sm font-medium" htmlFor="finding">
+                                                {t('Finding and notes')}
+                                            </label>
+                                            <textarea
+                                                id="finding"
+                                                rows={5}
+                                                value={data.workflow_data.finding}
+                                                onChange={(event) => setWorkflowValue('finding', event.target.value)}
+                                                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                                            />
+                                            {errors['workflow_data.finding'] && (
+                                                <p role="alert" className="text-sm text-destructive">
+                                                    {errors['workflow_data.finding']}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </section>
+                                )}
                             <div className="col-span-full space-y-2">
                                 <label
                                     className="text-sm font-medium"
@@ -3107,7 +3148,9 @@ export default function Form({
                                 >
                                     {processing || workflowSubmitting
                                         ? t('Submitting…')
-                                        : t('Submit workflow action')}
+                                        : data.workflow_decision === 'record_finding'
+                                          ? t('Save investigation finding')
+                                          : t('Submit workflow action')}
                                 </Button>
                             </div>
                         </>

@@ -1,14 +1,20 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Menu, X, Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Link2, ChevronDown, Check, Home as HomeIcon, FilePlus2, CircleHelp, Mail } from 'lucide-react';
 import React, {
     createContext,
     useContext,
     useEffect,
     useState,
 } from 'react';
+import { FaFacebook, FaLinkedin, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { route } from 'ziggy-js';
 import '@/../css/grms-site.css';
 
@@ -78,6 +84,8 @@ export interface LandingStats {
     status: StatusGrievanceStat[];
     resolutionRate: number;
     total: number;
+    channels?: { name: string; value: number }[];
+    categories?: { name: string; value: number }[];
 }
 
 export function useApplicationSettings(): ApplicationSettings {
@@ -210,7 +218,6 @@ export interface Translations {
         sub: string;
         ctaPrimary: string;
         ctaSecondary: string;
-        trust: string;
     };
     ticket: {
         stages: string[];
@@ -455,7 +462,7 @@ export const translations: Record<Lang, Translations> = {
         funding:
             'Developed under the Lesotho Integrated Transport, Trade and Logistics (LITTL) Project — funded by the Government of Lesotho and the International Development Association (IDA), World Bank Group.',
         nav: {
-            product: 'Product',
+            product: 'Home',
             howItWorks: 'How it works',
             whoItsFor: "Who it's for",
             security: 'Security',
@@ -473,7 +480,6 @@ export const translations: Record<Lang, Translations> = {
             sub: `${PRODUCT_NAME} gives the Roads Directorate one system to receive, route, track and close complaints from road users, communities and contractors along the LITTL corridor — with a record that stands up to review.`,
             ctaPrimary: 'File a grievance',
             ctaSecondary: 'See how it works',
-            trust: 'Built for the LITTL Project — covering road works, land and resettlement queries, and contractor grievances.',
         },
         ticket: {
             stages: ['Filed', 'Acknowledged', 'Under review', 'Resolved'],
@@ -873,7 +879,7 @@ export const translations: Record<Lang, Translations> = {
         funding:
             "E hlophisitsoe tlas'a Morero oa Lesotho Integrated Transport, Trade and Logistics (LITTL) — o tšehetsoang ke 'Muso oa Lesotho le International Development Association (IDA), sehlopha sa World Bank.",
         nav: {
-            product: 'Sehlahiswa',
+            product: 'Lehae',
             howItWorks: 'Kamoo se sebetsang kateng',
             whoItsFor: 'Bao se etselitsoeng bona',
             security: "Ts'ireletso",
@@ -891,7 +897,6 @@ export const translations: Record<Lang, Translations> = {
             sub: `${PRODUCT_NAME} e fa Roads Directorate tsamaiso e le 'ngoe ea ho amohela, ho romela, ho latela le ho koala litletlebo tsa basebelisi ba tsela, baahi le babeleki-boiketsong ba morero oa LITTL — e nang le tlaleho e emelang tlhahlobo.`,
             ctaPrimary: 'Ngola tletlebo',
             ctaSecondary: 'Bona kamoo se sebetsang kateng',
-            trust: 'E entsoe bakeng sa Morero oa LITTL — e akaretsa mosebetsi oa litsela, lipotso tsa mobu le ho tlosoa, le litletlebo tsa babeleki-boiketsong.',
         },
         ticket: {
             stages: [
@@ -1539,29 +1544,31 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 // change from a private function to an exported one — everything else in the file stays identical
 export function LanguageToggle() {
-    const { lang, toggle } = useI18n();
+    const { lang, toggle, t } = useI18n();
 
     return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={lang === 'st'}
-            onClick={toggle}
-            className="flex h-9 min-w-16 items-center justify-center gap-1.5 rounded-full border px-2 text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-            style={{
-                borderColor: 'var(--border)',
-                color: 'var(--text-secondary)',
-            }}
-            aria-label={
-                lang === 'en'
-                    ? 'Switch language to Sesotho'
-                    : 'Switch language to English'
-            }
-        >
-            <span style={{ opacity: lang === 'en' ? 1 : 0.4 }}>🇬🇧 EN</span>
-            <span style={{ color: 'var(--border)' }}>/</span>
-            <span style={{ opacity: lang === 'st' ? 1 : 0.4 }}>🇱🇸 ST</span>
-        </button>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="h-8 gap-1 px-2 text-xs sm:h-9"
+                    style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+                    aria-label="Select language"
+                >
+                    {lang === 'en' ? '🇬🇧 EN' : '🇱🇸 ST'}
+                    <ChevronDown className="h-3 w-3" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => lang !== 'en' && toggle()}>
+                    English {lang === 'en' && <Check className="ml-auto h-4 w-4" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => lang !== 'st' && toggle()}>
+                    Sesotho {lang === 'st' && <Check className="ml-auto h-4 w-4" />}
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
@@ -1588,59 +1595,33 @@ function ThemeToggle() {
 }
 
 export function NavBar() {
-    const [open, setOpen] = useState(false);
     const [activeHref, setActiveHref] = useState('');
     const { t } = useI18n();
     const settings = useApplicationSettings();
     const links = [
-        { label: t.nav.product, href: `${HOME_URL}#features` },
-        { label: t.nav.howItWorks, href: `${HOME_URL}#how-it-works` },
-        { label: t.nav.whoItsFor, href: `${HOME_URL}#audiences` },
-        { label: t.nav.security, href: `${HOME_URL}#security` },
-        { label: t.nav.faqs, href: FAQ_URL },
-        { label: t.nav.contact, href: CONTACT_URL },
+        { label: t.nav.product, href: HOME_URL, Icon: HomeIcon },
+        { label: t.nav.fileGrievance, href: FILE_GRIEVANCE_URL, Icon: FilePlus2 },
+        { label: t.nav.faqs, href: FAQ_URL, Icon: CircleHelp },
+        { label: t.nav.contact, href: CONTACT_URL, Icon: Mail },
     ];
 
     useEffect(() => {
-        const syncHash = () => {
-            setActiveHref(
-                window.location.hash
-                    ? `${HOME_URL}${window.location.hash}`
-                    : '',
+        const syncLocation = () => {
+            const currentLink = links.find(
+                (link) =>
+                    new URL(link.href, window.location.origin).pathname ===
+                    window.location.pathname,
             );
+            setActiveHref(currentLink?.href ?? '');
         };
 
-        syncHash();
-        window.addEventListener('hashchange', syncHash);
-
-        const sections = ['features', 'how-it-works', 'audiences', 'security']
-            .map((id) => document.getElementById(id))
-            .filter((section): section is HTMLElement => section !== null);
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visibleSection = entries
-                    .filter((entry) => entry.isIntersecting)
-                    .sort(
-                        (first, second) =>
-                            first.boundingClientRect.top -
-                            second.boundingClientRect.top,
-                    )[0];
-
-                if (visibleSection) {
-                    setActiveHref(
-                        `${HOME_URL}#${visibleSection.target.id}`,
-                    );
-                }
-            },
-            { rootMargin: '-20% 0px -65% 0px', threshold: 0 },
-        );
-
-        sections.forEach((section) => observer.observe(section));
+        syncLocation();
+        window.addEventListener('popstate', syncLocation);
+        window.addEventListener('hashchange', syncLocation);
 
         return () => {
-            window.removeEventListener('hashchange', syncHash);
-            observer.disconnect();
+            window.removeEventListener('popstate', syncLocation);
+            window.removeEventListener('hashchange', syncLocation);
         };
     }, []);
 
@@ -1650,14 +1631,9 @@ export function NavBar() {
             ? SYSTEM_FULL_NAME_EN
             : configuredProjectName;
     const projectTitleLines = splitProjectTitle(projectTitle);
-    const navLinkClass =
-        'min-w-0 max-w-28 rounded-full border px-3 py-1.5 text-center text-sm leading-tight font-medium break-words whitespace-normal transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
-
     const navLinkStyle = (href: string): React.CSSProperties => ({
+        color: activeHref === href ? 'var(--accent)' : 'var(--text-secondary)',
         borderColor: activeHref === href ? 'var(--accent)' : 'transparent',
-        background:
-            activeHref === href ? 'var(--accent)' : 'transparent',
-        color: activeHref === href ? '#fff' : 'var(--text-secondary)',
     });
 
     return (
@@ -1669,139 +1645,71 @@ export function NavBar() {
                 backdropFilter: 'blur(6px)',
             }}
         >
-            <div
-                className="px-4 py-2 text-center text-xs"
-                style={{
-                    background: 'var(--bg-inverse)',
-                    color: 'var(--text-on-inverse-secondary)',
-                }}
-            >
-                {t.funding}
-            </div>
-            <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-3.5 sm:gap-3 sm:px-6">
-                {/* Left: logo + project name */}
-                <Link
-                    href={HOME_URL}
-                    className="flex min-w-0 shrink items-center gap-2.5"
-                >
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+                <Link href={HOME_URL} className="flex min-w-0 items-center gap-2.5">
                     <img
                         src={settings.logo_url ?? '/logo.png'}
                         alt={projectTitle}
                         className="size-10 shrink-0 rounded-sm object-contain"
                     />
-                    <div className="hidden min-w-0 leading-tight sm:block">
-                        <div className="font-display text-[15px] font-semibold tracking-tight">
+                    <div className="min-w-0 leading-tight">
+                        <div className="text-[9px] font-semibold tracking-[0.08em] text-[var(--text-secondary)] uppercase sm:text-[10px]">
+                            Government of Lesotho
+                        </div>
+                        <div className="font-display text-[11px] font-semibold tracking-tight sm:text-[15px]">
                             <span className="block whitespace-nowrap">
                                 {projectTitleLines.firstLine}
                             </span>
                             {projectTitleLines.secondLine && (
-                                <span className="block whitespace-nowrap text-[13px]">
+                                <span className="block text-[11px] font-medium sm:text-sm">
                                     {projectTitleLines.secondLine}
                                 </span>
                             )}
                         </div>
-                        <div
-                            className="mt-0.5 text-[10px] whitespace-nowrap"
-                            style={{ color: 'var(--text-secondary)' }}
-                        >
-                            {settings.tagline ?? AUTHORITY}
-                        </div>
                     </div>
                 </Link>
 
-                {/* Center: menu */}
-                <nav className="hidden min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 2xl:flex">
-                    {links.map((l) => (
-                        <Link
-                            key={l.label}
-                            href={l.href}
-                            className={`${navLinkClass} text-center`}
-                            style={navLinkStyle(l.href)}
-                            aria-current={
-                                activeHref === l.href ? 'location' : undefined
-                            }
-                            onClick={() => setActiveHref(l.href)}
-                        >
-                            {l.label}
-                        </Link>
-                    ))}
-                </nav>
-
-                {/* Right: sign in, theme, language */}
-                <div className="hidden shrink-0 items-center gap-3 justify-self-end 2xl:flex">
+                <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                    <ThemeToggle />
+                    <LanguageToggle />
                     <Button
                         asChild
                         variant="ghost"
-                        className="h-9 text-sm whitespace-nowrap"
-                        style={{ color: 'var(--text-primary)' }}
+                        className="h-8 border px-2 text-xs whitespace-nowrap sm:h-9 sm:px-3 sm:text-sm"
+                        style={{
+                            borderColor: 'var(--accent)',
+                            background: 'var(--accent)',
+                            color: '#fff',
+                        }}
                     >
                         <Link href={LOGIN_URL}>{t.nav.signIn}</Link>
                     </Button>
-
-                    <Separator
-                        orientation="vertical"
-                        className="h-5"
-                        style={{ background: 'var(--border)' }}
-                    />
-                    <ThemeToggle />
-                    <LanguageToggle />
-                </div>
-
-                <div className="flex min-w-0 items-center gap-1 justify-self-end sm:gap-2 2xl:hidden">
-                    <ThemeToggle />
-                    <LanguageToggle />
-                    <button
-                        type="button"
-                        onClick={() => setOpen(!open)}
-                        aria-label={open ? 'Close menu' : 'Open menu'}
-                        aria-expanded={open}
-                        className="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-                        style={{ color: 'var(--text-primary)' }}
-                    >
-                        {open ? (
-                            <X className="h-5 w-5" />
-                        ) : (
-                            <Menu className="h-5 w-5" />
-                        )}
-                    </button>
                 </div>
             </div>
 
-            {open && (
-                <div
-                    className="flex flex-col gap-2 border-t px-4 py-4 sm:gap-3 sm:px-6 2xl:hidden"
-                    style={{
-                        borderColor: 'var(--border)',
-                        background: 'var(--bg-page)',
-                    }}
-                >
-                    {links.map((l) => (
-                        <Link
-                            key={l.label}
-                            href={l.href}
-                            className={`${navLinkClass} w-full text-left`}
-                            style={navLinkStyle(l.href)}
-                            aria-current={
-                                activeHref === l.href ? 'location' : undefined
-                            }
-                            onClick={() => {
-                                setActiveHref(l.href);
-                                setOpen(false);
-                            }}
-                        >
-                            {l.label}
-                        </Link>
-                    ))}
-                    <Button
-                        asChild
-                        variant="outline"
-                        className="w-full"
-                        style={{ borderColor: 'var(--border)' }}
-                    >
-                        <Link href={LOGIN_URL}>{t.nav.signIn}</Link>
-                    </Button>
+            <nav className="border-t" style={{ borderColor: 'var(--border)' }} aria-label="Main navigation">
+                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6">
+                    <div className="flex w-full items-center justify-between gap-4">
+                        {[links.slice(0, 2), links.slice(2)].map((group, index) => (
+                            <div key={index} className="flex items-center gap-3 sm:gap-6">
+                                {group.map((link) => (
+                                    <Link
+                                        key={link.href}
+                                        href={link.href}
+                                        className="flex items-center gap-1 border-b-2 py-1 text-[10px] font-medium transition-colors sm:gap-1.5 sm:text-sm"
+                                        style={navLinkStyle(link.href)}
+                                        aria-current={activeHref === link.href ? 'page' : undefined}
+                                        onClick={() => setActiveHref(link.href)}
+                                    >
+                                        <link.Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                                        {link.label}
+                                    </Link>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            )}
+            </nav>
         </header>
     );
 }
@@ -1811,12 +1719,15 @@ export function NavBar() {
 export function Footer() {
     const { t } = useI18n();
     const settings = useApplicationSettings();
-    const socialLinks = Object.entries(settings.social_links ?? {})
-        .filter((entry): entry is [string, string] => Boolean(entry[1]))
-        .map(([platform, url]) => ({
-            platform: platform[0]?.toUpperCase() + platform.slice(1),
-            url,
-        }));
+    const socialIcons: Record<string, IconType> = {
+        facebook: FaFacebook,
+        linkedin: FaLinkedin,
+        instagram: FaInstagram,
+        youtube: FaYoutube,
+    };
+    const socialLinks = Object.entries(settings.social_links ?? {}).filter(
+        (entry): entry is [string, string] => Boolean(entry[1]),
+    );
     const logoUrl = settings.logo_url ?? settings.logo_path ?? '/logo.png';
     const configuredProjectName = settings.project_name?.trim();
     const projectName =
@@ -1827,8 +1738,8 @@ export function Footer() {
 
     return (
         <footer className="border-t" style={{ borderColor: 'var(--border)' }}>
-            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-6 py-12 md:grid-cols-4">
-                <div className="col-span-2 md:col-span-1">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-12 sm:grid-cols-2 sm:gap-16">
+                <div>
                     <div className="mb-3 flex items-center gap-2.5">
                         <img
                             src={logoUrl}
@@ -1863,92 +1774,7 @@ export function Footer() {
                     </p>
                 </div>
 
-                <div className="space-y-2">
-                    <p
-                        className="mb-3 text-xs font-semibold tracking-wide uppercase"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.footer.colProduct}
-                    </p>
-                    <Link
-                        href={`${HOME_URL}#features`}
-                        className="block text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.nav.product}
-                    </Link>
-                    <Link
-                        href={`${HOME_URL}#how-it-works`}
-                        className="block text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.nav.howItWorks}
-                    </Link>
-                    <Link
-                        href={`${HOME_URL}#audiences`}
-                        className="block text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.nav.whoItsFor}
-                    </Link>
-                    <Link
-                        href={`${HOME_URL}#security`}
-                        className="block text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.nav.security}
-                    </Link>
-                </div>
-
-                <div className="space-y-2">
-                    <p
-                        className="mb-3 text-xs font-semibold tracking-wide uppercase"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.footer.colProject}
-                    </p>
-                    <Link
-                        href={HOME_URL}
-                        className="block text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.footer.about}
-                    </Link>
-                    <Link
-                        href={FAQ_URL}
-                        className="block text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.nav.faqs}
-                    </Link>
-                    <Link
-                        href={CONTACT_URL}
-                        className="block text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.nav.contact}
-                    </Link>
-                    {settings.privacy_policy_url && (
-                        <a
-                            href={settings.privacy_policy_url}
-                            className="block text-sm"
-                            style={{ color: 'var(--text-secondary)' }}
-                        >
-                            Privacy policy
-                        </a>
-                    )}
-                    {settings.terms_url && (
-                        <a
-                            href={settings.terms_url}
-                            className="block text-sm"
-                            style={{ color: 'var(--text-secondary)' }}
-                        >
-                            Terms of use
-                        </a>
-                    )}
-                </div>
-
-                <div className="space-y-2">
+                <div className="space-y-3 sm:pl-8">
                     <p
                         className="mb-3 text-xs font-semibold tracking-wide uppercase"
                         style={{ color: 'var(--text-secondary)' }}
@@ -1994,16 +1820,18 @@ export function Footer() {
                             WhatsApp
                         </a>
                     )}
-                    {socialLinks.map((link) => (
-                        <a
-                            key={link.platform}
-                            href={link.url}
-                            className="block text-sm"
-                            style={{ color: 'var(--text-secondary)' }}
-                        >
-                            {link.platform}
-                        </a>
-                    ))}
+                    <div className="flex items-center gap-2 pt-2">
+                        {socialLinks.map(([platform, url]) => {
+                            const key = platform.toLowerCase();
+                            const Icon = Object.entries(socialIcons).find(([name]) => key.includes(name))?.[1] ?? Link2;
+
+                            return (
+                                <a key={platform} href={url} target="_blank" rel="noreferrer" aria-label={platform} title={platform} className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:text-[var(--accent)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
+                                    <Icon className="h-4 w-4" />
+                                </a>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
             <div

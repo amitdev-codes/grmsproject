@@ -58,7 +58,11 @@ class GrievanceWorkflowService
                 $decision = $data['decision'];
                 $reason = $data['reason'] ?? null;
 
-                if ($decision === 'acknowledge') {
+                if ($decision === 'record_finding') {
+                    // Any authorized level can add a dated note and evidence without
+                    // handing the grievance off or changing its status.
+                    $targetStep = $step;
+                } elseif ($decision === 'acknowledge') {
                     if (! in_array($step->action_type, ['prepare_resolution', 'acknowledge'], true)
                         || $fromStatus !== 'assigned_officer') {
                         throw ValidationException::withMessages(['decision' => 'This grievance cannot be acknowledged at its current workflow step.']);
@@ -135,7 +139,7 @@ class GrievanceWorkflowService
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
-                } elseif ($decision !== 'acknowledge') {
+                } elseif (! in_array($decision, ['acknowledge', 'record_finding'], true)) {
                     $this->recordAssignment($lockedGrievance, $step, $actor, $data);
                 }
 

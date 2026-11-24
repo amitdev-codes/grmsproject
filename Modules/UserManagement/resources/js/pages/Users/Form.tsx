@@ -32,6 +32,7 @@ interface UserFormProps {
     divisions: LookupOption[];
     sections: LookupOption[];
     projects: { id: number; code: string; title: string }[];
+    offices: LookupOption[];
 }
 
 interface FormValues {
@@ -47,6 +48,7 @@ interface FormValues {
     division_id: string;
     section_id: string;
     role: string;
+    office_id: string;
     project_id: string;
     avatar: File[];
     remove_avatar: boolean;
@@ -64,6 +66,7 @@ export default function Form({
     divisions,
     sections: initialSections,
     projects,
+    offices,
 }: UserFormProps) {
     const isEdit = !!user;
     const { t } = useTranslation();
@@ -92,6 +95,7 @@ export default function Form({
         division_id: user?.division_id ? String(user.division_id) : '',
         section_id: user?.section_id ? String(user.section_id) : '',
         role: user?.roles?.[0]?.name ?? '',
+        office_id: user?.office_id ? String(user.office_id) : '',
         project_id: user?.project_id ? String(user.project_id) : '',
         avatar: [],
         remove_avatar: false,
@@ -129,6 +133,7 @@ export default function Form({
             email: [rules.required()],
             phone: [rules.required(), rules.phoneDigits(10)],
             role: [rules.required()],
+            office_id: [rules.required()],
             district_id: [rules.required()],
             division_id: [rules.required()],
             section_id: [rules.required()],
@@ -157,6 +162,7 @@ export default function Form({
             division_id: formData.division_id || null,
             section_id: formData.section_id || null,
             project_id: formData.project_id || null,
+            office_id: formData.office_id || null,
             ...(isEdit ? { _method: 'put' } : {}),
         }));
 
@@ -263,6 +269,16 @@ export default function Form({
                 error={errors.role}
             />
             <Select2Field
+                id="office_id"
+                required
+                label={t('Office')}
+                value={data.office_id}
+                onChange={(value) => setData('office_id', value)}
+                options={toOptions(offices)}
+                placeholder={t('Select an office')}
+                error={errors.office_id}
+            />
+            <Select2Field
                 id="project_id"
                 required={requiresProject(data.role)}
                 label={t('Project assignment')}
@@ -350,5 +366,5 @@ export default function Form({
 }
 
 function requiresProject(role: string): boolean {
-    return role === 'Community Liaison Officer' || role === 'RD Consultant';
+    return ['Community Liaison Officer', 'RD Consultant', 'Project Supervisor', 'Environmental Control Officer'].includes(role);
 }

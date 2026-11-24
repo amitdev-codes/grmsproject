@@ -58,6 +58,54 @@ test('dashboard reports can generate an AI summary from aggregate statistics onl
     });
 });
 
+test('dashboard reports authenticate Gemini requests with the API key header', function () {
+    config([
+        'grievance.ai.enabled' => true,
+        'grievance.ai.provider' => 'gemini',
+        'services.gemini.key' => 'test-gemini-key',
+        'services.gemini.model' => 'gemini-test',
+    ]);
+    Http::fake([
+        'generativelanguage.googleapis.com/*' => Http::response([
+            'candidates' => [
+                ['content' => ['parts' => [['text' => '- Workload is stable.']]]],
+            ],
+        ]),
+    ]);
+
+    $this->actingAs(User::factory()->create())
+        ->from(route('dashboard'))
+        ->post(route('dashboard.ai-summary'))
+        ->assertRedirect(route('dashboard'))
+        ->assertSessionHas('ai_summary', '- Workload is stable.');
+
+    Http::assertSent(fn (HttpRequest $request) => $request->hasHeader('x-goog-api-key', 'test-gemini-key')
+        && ! str_contains($request->url(), 'key='));
+});
+
+test('dashboard reports show the AI provider error detail when summary generation fails', function () {
+    config([
+        'grievance.ai.enabled' => true,
+        'grievance.ai.provider' => 'gemini',
+        'services.gemini.key' => 'test-gemini-key',
+        'services.gemini.model' => 'gemini-test',
+    ]);
+    Http::fake([
+        'generativelanguage.googleapis.com/*' => Http::response([
+            'error' => ['message' => 'This model is temporarily unavailable.'],
+        ], 503),
+    ]);
+
+    $this->actingAs(User::factory()->create())
+        ->from(route('dashboard'))
+        ->post(route('dashboard.ai-summary'))
+        ->assertRedirect(route('dashboard'))
+        ->assertSessionHas(
+            'ai_error',
+            'The configured AI provider returned HTTP 503. This model is temporarily unavailable.',
+        );
+});
+
 test('dashboard reports explain when AI summaries are disabled', function () {
     config(['grievance.ai.enabled' => false]);
     Http::fake();

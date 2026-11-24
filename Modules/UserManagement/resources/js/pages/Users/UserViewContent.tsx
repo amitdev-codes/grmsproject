@@ -52,6 +52,7 @@ export function UserViewContent({ user }: UserViewContentProps) {
           }
         />
         <Field label="Project" value={user.project?.title ?? '—'} />
+        <Field label="Office" value={user.office?.name ?? '—'} />
         <Field label="Created" value={new Date(user.created_at).toLocaleString()} />
       </div>
     </>

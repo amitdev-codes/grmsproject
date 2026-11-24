@@ -77,6 +77,36 @@ return [
             'status' => true,
         ],
         [
+            'name' => 'Communication Officer',
+            'name_st' => 'Ofisiri ea Lipuisano',
+            'code' => 'COMMUNICATION_OFFICER',
+            'status' => true,
+        ],
+        [
+            'name' => 'Regional Manager',
+            'name_st' => 'Mookameli oa Lebatooa',
+            'code' => 'REGIONAL_MANAGER',
+            'status' => true,
+        ],
+        [
+            'name' => 'Project Supervisor',
+            'name_st' => 'Mookameli oa Morero',
+            'code' => 'PROJECT_SUPERVISOR',
+            'status' => true,
+        ],
+        [
+            'name' => 'Grievance Manager',
+            'name_st' => 'Mookameli oa Litletlebo',
+            'code' => 'GRIEVANCE_MANAGER',
+            'status' => true,
+        ],
+        [
+            'name' => 'Environmental Control Officer',
+            'name_st' => 'Ofisiri ea Taolo ea Tikoloho',
+            'code' => 'ENVIRONMENTAL_CONTROL_OFFICER',
+            'status' => true,
+        ],
+        [
             'name' => 'GRC Member',
             'name_st' => 'Setho sa GRC',
             'code' => 'GRC_MEMBER',
@@ -285,6 +315,31 @@ return [
             'grievances.view', 'grievances.close',
             'grievance_categories.view', 'grievance_channels.view',
             'projects.view',
+        ],
+
+        'Communication Officer' => [
+            'grievances.view', 'grievances.create', 'grievance_messages.view', 'grievance_messages.create',
+            'grievance_categories.view', 'grievance_channels.view',
+        ],
+
+        'Regional Manager' => [
+            'grievances.view', 'grievances.allocate', 'grievances.resolve', 'grievances.close', 'grievances.escalate',
+            'reports.view', 'divisions.view', 'sections.view',
+        ],
+
+        'Project Supervisor' => [
+            'grievances.view', 'grievances.assign', 'grievances.resolve', 'grievances.close',
+            'projects.view', 'sections.view',
+        ],
+
+        'Grievance Manager' => [
+            'grievances.view', 'grievances.allocate', 'grievances.assign', 'grievances.resolve', 'grievances.close', 'grievances.escalate', 'grievances.export',
+            'grievance_messages.view', 'grievance_status_histories.view', 'reports.view',
+        ],
+
+        'Environmental Control Officer' => [
+            'grievances.view', 'grievances.resolve', 'grievance_messages.view',
+            'projects.view', 'investigation_reports.view',
         ],
 
         'GRC Member' => [

@@ -17,7 +17,12 @@ abstract class AbstractAiDriver
     protected function assertSuccessful(Response $response): void
     {
         if ($response->failed()) {
-            throw new AiSummaryException("The configured AI provider returned HTTP {$response->status()}.");
+            $message = $response->json('error.message');
+            $details = is_string($message) && trim($message) !== ''
+                ? ' '.trim($message)
+                : '';
+
+            throw new AiSummaryException("The configured AI provider returned HTTP {$response->status()}.{$details}");
         }
     }
 

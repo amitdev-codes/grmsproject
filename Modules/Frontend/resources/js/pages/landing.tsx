@@ -1,7 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Combobox } from '@/components/ui/combobox';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Link } from '@inertiajs/react';
@@ -19,7 +18,6 @@ import {
     Home,
     HardHat,
     ClipboardCheck,
-    MessageSquareText,
     UserCheck,
     Send,
     Search,
@@ -48,7 +46,6 @@ import {
     Footer,
     MountainRoadBackdrop,
     RoadWatermark,
-    RoadDivider,
     useI18n,
     FILE_GRIEVANCE_URL,
     VOICE_GRIEVANCE_URL,
@@ -61,7 +58,6 @@ const STATUS_COLORS = [
     'var(--accent)',
     'var(--text-secondary)',
 ];
-const RATIO_COLORS = ['var(--resolved)', 'var(--border)'];
 
 function getCumulativeData(
     monthly: { month: string; received: number; resolved: number }[],
@@ -235,71 +231,15 @@ function TicketMockup() {
 function Hero() {
     const { t } = useI18n();
     const settings = useApplicationSettings();
-    const [categories, setCategories] = useState<
-        { value: string; label: string }[]
-    >([]);
-    const [selectedCategory, setSelectedCategory] = useState<string>('');
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        let cancelled = false;
-        fetch('/api/v1/grievance-categories')
-            .then((res) => {
-                if (!res.ok) {
-throw new Error('Failed to load categories');
-}
-
-                return res.json();
-            })
-            .then((json) => {
-                if (cancelled) {
-return;
-}
-
-                const data = json.data ?? json;
-                setCategories(
-                    data.map(
-                        (c: {
-                            id: number;
-                            name: string;
-                            is_sensitive: boolean;
-                        }) => ({
-                            value: String(c.id),
-                            label: c.is_sensitive
-                                ? `${c.name} (Sensitive)`
-                                : c.name,
-                        }),
-                    ),
-                );
-            })
-            .catch(() => {
-                if (!cancelled) {
-setCategories([]);
-}
-            })
-            .finally(() => {
-                if (!cancelled) {
-setLoading(false);
-}
-            });
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    const grievanceUrl = selectedCategory
-        ? `${FILE_GRIEVANCE_URL}?category=${selectedCategory}`
-        : FILE_GRIEVANCE_URL;
 
     return (
         <section className="relative overflow-hidden">
             <MountainRoadBackdrop />
-            <div className="relative mx-auto grid min-w-0 max-w-6xl items-center gap-8 px-6 pt-10 pb-16 md:grid-cols-2 md:gap-12 md:pt-16 md:pb-24">
+            <div className="relative mx-auto grid min-w-0 max-w-6xl items-center gap-6 px-6 py-8 md:grid-cols-2 md:gap-10 md:py-10">
                 <div className="min-w-0">
                     <Badge
                         variant="outline"
-                        className="mb-5 max-w-full whitespace-normal text-balance font-mono text-xs"
+                        className="mb-3 max-w-full whitespace-normal text-balance font-mono text-xs"
                         style={{
                             borderColor: 'var(--accent)',
                             color: 'var(--accent-dark)',
@@ -308,28 +248,16 @@ setLoading(false);
                     >
                         {t.hero.eyebrow}
                     </Badge>
-                    <h1 className="mb-6 font-display text-4xl leading-[1.1] font-semibold md:text-5xl">
+                    <h1 className="mb-3 font-display text-3xl leading-[1.1] font-semibold md:text-4xl">
                         {settings.project_name ?? t.hero.headline[0]}
                     </h1>
                     <p
-                        className="mb-8 max-w-lg text-lg"
+                        className="mb-5 max-w-lg text-base"
                         style={{ color: 'var(--text-secondary)' }}
                     >
                         {settings.description ?? settings.tagline ?? t.hero.sub}
                     </p>
-                    <div className="mb-4 max-w-md">
-                        <Combobox
-                            options={categories}
-                            value={selectedCategory}
-                            onChange={setSelectedCategory}
-                            placeholder={t.combobox.placeholder}
-                            searchPlaceholder={t.combobox.searchPlaceholder}
-                            emptyText={t.combobox.emptyText}
-                            loading={loading}
-                            disabled={false}
-                        />
-                    </div>
-                    <div className="mb-8 flex flex-wrap gap-3">
+                    <div className="mb-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                         <Button
                             asChild
                             size="lg"
@@ -338,42 +266,19 @@ setLoading(false);
                                 color: '#FFFFFF',
                             }}
                         >
-                            <Link href={grievanceUrl}>
+                            <Link href={FILE_GRIEVANCE_URL}>
                                 {t.hero.ctaPrimary}
                                 <ArrowRight className="ml-1.5 h-4 w-4" />
                             </Link>
                         </Button>
 
-                        <Button
-                            size="lg"
-                            variant="outline"
-                            style={{
-                                borderColor: 'var(--text-primary)',
-                                color: 'var(--text-primary)',
-                            }}
-                            onClick={() =>
-                                document
-                                    .getElementById('how-it-works')
-                                    ?.scrollIntoView({
-                                        behavior: 'smooth',
-                                    })
-                            }
-                        >
-                            {t.hero.ctaSecondary}
-                        </Button>
-                        <Button asChild size="lg" variant="outline">
+                        <Button asChild size="lg" variant="outline" className="min-w-0 whitespace-normal">
                             <Link href={VOICE_GRIEVANCE_URL}>
                                 <Mic className="mr-1.5 h-4 w-4" />
                                 {t.voicePage.title}
                             </Link>
                         </Button>
                     </div>
-                    <p
-                        className="text-sm"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {t.hero.trust}
-                    </p>
                 </div>
                 <div className="min-w-0">
                     <TicketMockup />
@@ -409,10 +314,6 @@ function ResolutionChart() {
     const stats = useLandingStats();
     const monthlyData = stats?.monthly ?? [];
     const cumulativeData = getCumulativeData(monthlyData);
-    const resolutionRate = Math.max(
-        0,
-        Math.min(100, Math.round(stats?.resolutionRate ?? 0)),
-    );
     const tooltipStyle = {
         background: 'var(--bg-page)',
         border: '1px solid var(--border)',
@@ -420,16 +321,8 @@ function ResolutionChart() {
         color: 'var(--text-primary)',
         fontSize: 13,
     };
-    const statusData = (stats?.status ?? []).map((d) => ({
-        name: t.chart[
-            d.key as 'statusResolved' | 'statusInProgress' | 'statusPending'
-        ],
-        value: d.value,
-    }));
-    const ratioData = [
-        { name: t.chart.resolvedLabel, value: resolutionRate },
-        { name: t.chart.unresolved, value: 100 - resolutionRate },
-    ];
+    const channelData = stats?.channels ?? [];
+    const categoryData = stats?.categories ?? [];
 
     return (
         <section
@@ -451,9 +344,8 @@ function ResolutionChart() {
                 </p>
 
                 {/* Monthly received vs resolved */}
-                <ChartCard
-                    title={`${t.chart.legendReceived} / ${t.chart.legendResolved} — month by month`}
-                >
+                <div className="grid gap-5 md:grid-cols-2">
+                <ChartCard title={`${t.chart.legendReceived} / ${t.chart.legendResolved} — month by month`}>
                     <div style={{ width: '100%', height: 280 }}>
                         <ResponsiveContainer>
                             <BarChart data={monthlyData} barGap={6}>
@@ -499,10 +391,23 @@ function ResolutionChart() {
                     </div>
                 </ChartCard>
 
-                <div className="mt-5 grid gap-5 md:grid-cols-3">
+                <ChartCard title="Complaints by channel">
+                    <div style={{ width: '100%', height: 280 }}>
+                        <ResponsiveContainer>
+                            <BarChart data={channelData} layout="vertical" margin={{ left: 10 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+                                <XAxis type="number" stroke="var(--text-secondary)" fontSize={12} />
+                                <YAxis type="category" dataKey="name" width={100} stroke="var(--text-secondary)" fontSize={11} />
+                                <Tooltip contentStyle={tooltipStyle} />
+                                <Bar dataKey="value" name="Complaints" fill="var(--accent)" radius={[0, 4, 4, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </ChartCard>
+
                     {/* Cumulative year-to-date trend */}
                     <ChartCard title={t.chart.trendHeading}>
-                        <div style={{ width: '100%', height: 220 }}>
+                        <div style={{ width: '100%', height: 280 }}>
                             <ResponsiveContainer>
                                 <AreaChart data={cumulativeData}>
                                     <defs>
@@ -583,91 +488,29 @@ function ResolutionChart() {
                         </div>
                     </ChartCard>
 
-                    {/* Status breakdown */}
-                    <ChartCard title={t.chart.statusHeading}>
-                        <div style={{ width: '100%', height: 220 }}>
-                            <ResponsiveContainer>
-                                <PieChart>
-                                    <Pie
-                                        data={statusData}
-                                        dataKey="value"
-                                        nameKey="name"
-                                        cx="50%"
-                                        cy="50%"
-                                        outerRadius={75}
-                                        label={{
-                                            fontSize: 11,
-                                            fill: 'var(--text-secondary)',
-                                        }}
-                                    >
-                                        {statusData.map((_, i) => (
-                                            <Cell
-                                                key={i}
-                                                fill={
-                                                    STATUS_COLORS[
-                                                        i % STATUS_COLORS.length
-                                                    ]
-                                                }
-                                            />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip contentStyle={tooltipStyle} />
-                                    <Legend
-                                        wrapperStyle={{
-                                            fontSize: 11,
-                                            color: 'var(--text-secondary)',
-                                        }}
-                                    />
-                                </PieChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </ChartCard>
-
-                    {/* Resolution rate donut with center % */}
-                    <ChartCard title={t.chart.ratioHeading}>
-                        <div
-                            className="relative"
-                            style={{ width: '100%', height: 220 }}
-                        >
-                            <ResponsiveContainer>
-                                <PieChart>
-                                    <Pie
-                                        data={ratioData}
-                                        dataKey="value"
-                                        nameKey="name"
-                                        cx="50%"
-                                        cy="50%"
-                                        innerRadius={55}
-                                        outerRadius={75}
-                                        startAngle={90}
-                                        endAngle={-270}
-                                    >
-                                        {ratioData.map((_, i) => (
-                                            <Cell
-                                                key={i}
-                                                fill={RATIO_COLORS[i]}
-                                            />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip contentStyle={tooltipStyle} />
-                                </PieChart>
-                            </ResponsiveContainer>
-                            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                                <span
-                                    className="font-display text-2xl font-semibold"
-                                    style={{ color: 'var(--resolved)' }}
+                <ChartCard title="Complaints by category">
+                    <div style={{ width: '100%', height: 280 }}>
+                        <ResponsiveContainer>
+                            <PieChart>
+                                <Pie
+                                    data={categoryData}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    cx="50%"
+                                    cy="50%"
+                                    outerRadius={85}
+                                    label={{ fontSize: 11, fill: 'var(--text-secondary)' }}
                                 >
-                                    {resolutionRate}%
-                                </span>
-                                <span
-                                    className="text-[11px]"
-                                    style={{ color: 'var(--text-secondary)' }}
-                                >
-                                    {t.chart.resolvedLabel}
-                                </span>
-                            </div>
-                        </div>
-                    </ChartCard>
+                                    {categoryData.map((_, index) => (
+                                        <Cell key={index} fill={STATUS_COLORS[index % STATUS_COLORS.length]} />
+                                    ))}
+                                </Pie>
+                                <Tooltip contentStyle={tooltipStyle} />
+                                <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-secondary)' }} />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </div>
+                </ChartCard>
                 </div>
 
                 <p
@@ -820,45 +663,79 @@ function HowItWorks() {
                 <h2 className="mb-8 text-center font-display text-3xl font-semibold">
                     {t.how.heading}
                 </h2>
-                <RoadDivider />
-                <div className="mt-4 grid gap-6 md:grid-cols-5">
-                    {t.how.steps.map((s, i) => {
-                        const Icon = HOW_ICONS[i];
-                        const isLast = i === t.how.steps.length - 1;
+                <div className="mx-auto mt-12 hidden aspect-square w-full max-w-[760px] md:block">
+                    <div className="relative h-full w-full">
+                        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
+                            <circle cx="50" cy="50" r="34" fill="none" stroke="var(--border)" strokeWidth="0.8" strokeDasharray="2 1.5" />
+                        </svg>
+                        <div className="absolute top-1/2 left-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 text-center shadow-sm" style={{ borderColor: 'var(--accent)', background: 'var(--bg-page)' }}>
+                            <Route className="mb-2 h-6 w-6" style={{ color: 'var(--accent)' }} />
+                            <span className="px-3 text-sm font-semibold">GRMS case journey</span>
+                        </div>
+                        {t.how.steps.map((step, index) => {
+                            const Icon = HOW_ICONS[index % HOW_ICONS.length];
+                            const positions = [
+                                { left: '50%', top: '13%' },
+                                { left: '84%', top: '35%' },
+                                { left: '71%', top: '81%' },
+                                { left: '29%', top: '81%' },
+                                { left: '16%', top: '35%' },
+                            ];
+                            const position = positions[index % positions.length];
+
+                            return (
+                                <article key={step.title} className="absolute z-10 w-[190px] -translate-x-1/2 -translate-y-1/2 rounded-md border p-3 shadow-sm" style={{ ...position, borderColor: 'var(--border)', background: 'var(--bg-page)' }}>
+                                    <div className="mb-2 flex items-center gap-2">
+                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--accent)', color: '#fff' }}>
+                                            <Icon className="h-4 w-4" />
+                                        </span>
+                                        <span className="font-mono text-xs" style={{ color: 'var(--accent)' }}>{String(index + 1).padStart(2, '0')}</span>
+                                    </div>
+                                    <h3 className="mb-1 text-sm font-semibold">{step.title}</h3>
+                                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{step.desc}</p>
+                                </article>
+                            );
+                        })}
+                    </div>
+                </div>
+                <div className="mt-8 space-y-4 md:hidden">
+                    {t.how.steps.map((step, index) => {
+                        const Icon = HOW_ICONS[index % HOW_ICONS.length];
 
                         return (
-                            <div key={s.title}>
-                                <div
-                                    className="mb-3 flex h-10 w-10 items-center justify-center rounded-full"
-                                    style={{
-                                        background: isLast
-                                            ? 'var(--resolved)'
-                                            : 'var(--accent)',
-                                    }}
-                                >
-                                    <Icon
-                                        className="h-4.5 w-4.5"
-                                        style={{ color: '#fff' }}
-                                    />
+                            <article key={step.title} className="flex gap-3 rounded-md border p-4" style={{ borderColor: 'var(--border)', background: 'var(--bg-page)' }}>
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--accent)', color: '#fff' }}><Icon className="h-4 w-4" /></span>
+                                <div>
+                                    <span className="font-mono text-xs" style={{ color: 'var(--accent)' }}>{String(index + 1).padStart(2, '0')}</span>
+                                    <h3 className="font-semibold">{step.title}</h3>
+                                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{step.desc}</p>
                                 </div>
-                                <span
-                                    className="font-mono text-xs"
-                                    style={{ color: 'var(--accent)' }}
-                                >
-                                    {String(i + 1).padStart(2, '0')}
-                                </span>
-                                <h3 className="mt-1 mb-2 font-semibold">
-                                    {s.title}
-                                </h3>
-                                <p
-                                    className="text-sm leading-relaxed"
-                                    style={{ color: 'var(--text-secondary)' }}
-                                >
-                                    {s.desc}
-                                </p>
-                            </div>
+                            </article>
                         );
                     })}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function RoadsSlider() {
+    const [slide, setSlide] = useState(0);
+    const roads = [
+        { image: '/images/roads/lesotho-road-1.jpg', caption: 'Mountain roads of Lesotho' },
+        { image: '/images/roads/lesotho-road-2.jpg', caption: 'Roads connecting communities' },
+        { image: '/images/roads/lesotho-road-3.webp', caption: 'Lesotho road infrastructure' },
+    ];
+
+    return (
+        <section className="mx-auto max-w-6xl px-6 py-12" aria-label="Lesotho roads">
+            <div className="relative overflow-hidden rounded-md border" style={{ borderColor: 'var(--border)' }}>
+                <img src={roads[slide].image} alt={roads[slide].caption} className="h-64 w-full object-cover md:h-80" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/70 to-transparent p-5 text-white">
+                    <p className="font-medium">{roads[slide].caption}</p>
+                    <div className="flex gap-2">
+                        {roads.map((road, index) => <button key={road.image} type="button" onClick={() => setSlide(index)} aria-label={`Show road image ${index + 1}`} aria-current={slide === index} className={`h-2.5 w-2.5 rounded-full border border-white ${slide === index ? 'bg-white' : 'bg-transparent'}`} />)}
+                    </div>
                 </div>
             </div>
         </section>
@@ -990,65 +867,15 @@ function Security() {
     );
 }
 
-function CTA() {
-    const { t } = useI18n();
-
-    return (
-        <section className="relative overflow-hidden">
-            <RoadWatermark />
-            <div className="relative mx-auto max-w-6xl px-6 py-20 text-center">
-                <MessageSquareText
-                    className="mx-auto mb-6 h-8 w-8"
-                    style={{ color: 'var(--accent)' }}
-                />
-                <h2 className="mb-4 font-display text-3xl font-semibold md:text-4xl">
-                    {t.cta.heading}
-                </h2>
-                <p
-                    className="mx-auto mb-8 max-w-md"
-                    style={{ color: 'var(--text-secondary)' }}
-                >
-                    {t.cta.sub}
-                </p>
-                <div className="flex flex-wrap justify-center gap-3">
-                    <Button
-                        asChild
-                        size="lg"
-                        style={{
-                            background: 'var(--accent)',
-                            color: '#FFFFFF',
-                        }}
-                    >
-                        <Link href={FILE_GRIEVANCE_URL}>
-                            {t.cta.button}{' '}
-                            <ArrowRight className="ml-1 h-4 w-4" />
-                        </Link>
-                    </Button>
-                    <Button asChild size="lg" variant="outline">
-                        <Link href={VOICE_GRIEVANCE_URL}>
-                            <Mic className="mr-1 h-4 w-4" />
-                            {t.voicePage.title}
-                        </Link>
-                    </Button>
-                </div>
-            </div>
-        </section>
-    );
-}
-
 function LandingContent() {
     return (
         <>
             <NavBar />
             <main id="main-content" tabIndex={-1}>
                 <Hero />
+                <RoadsSlider />
                 <ResolutionChart />
-                <ProblemSolution />
-                <Features />
                 <HowItWorks />
-                <Audiences />
-                <Security />
-                <CTA />
             </main>
             <Footer />
         </>
