@@ -30,12 +30,12 @@ class UpdateGrievanceWorkflowStepRequest extends FormRequest
                 'investigation',
                 'escalation', 'monitoring',
             ])],
-            'role_name' => ['nullable', 'string', 'max:255', 'required_without:approver_user_id', 'exists:roles,name,guard_name,web'],
-            'approver_user_id' => ['nullable', 'integer', 'exists:users,id', 'required_without:role_name'],
+            'role_name' => ['nullable', 'string', 'max:255', Rule::requiredIf(fn (): bool => ! $this->filled('approver_user_id') && ! in_array($this->input('action_type'), ['prepare_resolution', 'investigation', 'acknowledge'], true)), 'exists:roles,name,guard_name,web'],
+            'approver_user_id' => ['nullable', 'integer', 'exists:users,id', Rule::requiredIf(fn (): bool => ! $this->filled('role_name') && ! in_array($this->input('action_type'), ['prepare_resolution', 'investigation', 'acknowledge'], true))],
             'approval_action' => ['required', Rule::in(['advance', 'resolve'])],
-            'approval_target_step' => ['nullable', 'integer', 'min:1', Rule::exists('grievance_workflow_steps', 'step_number')->where('workflow_key', 'default')],
+            'approval_target_step' => ['nullable', 'integer', 'min:1', Rule::exists('grievance_workflow_steps', 'step_number')->where('workflow_key', 'default')->where('is_active', true)],
             'rejection_action' => ['required', Rule::in(['reject', 'return_to_step'])],
-            'rejection_target_step' => ['nullable', 'integer', 'min:1', 'required_if:rejection_action,return_to_step', Rule::exists('grievance_workflow_steps', 'step_number')->where('workflow_key', 'default')],
+            'rejection_target_step' => ['nullable', 'integer', 'min:1', 'required_if:rejection_action,return_to_step', Rule::exists('grievance_workflow_steps', 'step_number')->where('workflow_key', 'default')->where('is_active', true)],
             'is_final_approval' => ['required', 'boolean'],
             'is_active' => ['required', 'boolean'],
         ];
@@ -48,10 +48,10 @@ class UpdateGrievanceWorkflowStepRequest extends FormRequest
             $isFinalAction = $this->input('action_type') === 'final_approval';
             $resolves = $this->input('approval_action') === 'resolve';
 
-            if ($isFinal !== $isFinalAction || $isFinal !== $resolves) {
+            if (($isFinalAction && (! $isFinal || ! $resolves)) || (! $isFinalAction && $isFinal)) {
                 $validator->errors()->add(
                     'action_type',
-                    'Final approval steps must use the final approval action and resolve the grievance.',
+                    'The final approval flag is only valid on a final approval action, and final approval must resolve the grievance.',
                 );
             }
 

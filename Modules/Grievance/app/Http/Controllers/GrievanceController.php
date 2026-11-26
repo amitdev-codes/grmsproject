@@ -26,6 +26,7 @@ use Modules\Grievance\Services\PendingGrievanceQueueService;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
 use Modules\Master\Models\Section;
+use Modules\UserManagement\Models\Office;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class GrievanceController extends Controller
@@ -164,7 +165,7 @@ class GrievanceController extends Controller
                 $recipients = $usersByRole->get($step->role_name, collect())
                     ->filter(fn (User $user) => match ($step->action_type) {
                         'allocate_section' => $user->division_id === $grievance->division_id,
-                        'assign_officer' => $user->section_id === $grievance->section_id,
+                    'assign_officer' => true,
                         default => true,
                     })
                     ->values();
@@ -179,7 +180,8 @@ class GrievanceController extends Controller
 
     public function create(Request $request): Response
     {
-        return Inertia::render('Grievance::Grievances/GrievanceForm', [
+        return Inertia::render('Grievance::Grievances/Form', [
+//        return Inertia::render('Grievance::Grievances/GrievanceForm', [
             'grievance' => null,
             'channels' => GrievanceChannel::active()->get(['id', 'code', 'name']),
             'categories' => GrievanceCategory::active()->get(['id', 'code', 'name_en']),
@@ -267,7 +269,8 @@ class GrievanceController extends Controller
             'resolutions' => fn ($query) => $query->latest('id')->limit(1),
         ]);
 
-        return Inertia::render('Grievance::Grievances/GrievanceForm', [
+        return Inertia::render('Grievance::Grievances/Form', [
+//        return Inertia::render('Grievance::Grievances/GrievanceForm', [
             'grievance' => new GrievanceResource($grievance),
             'categories' => GrievanceCategory::active()->get(['id', 'code', 'name_en']),
             'channels' => GrievanceChannel::active()->get(['id', 'code', 'name']),
@@ -278,12 +281,20 @@ class GrievanceController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'code', 'name', 'division_id']),
             'officers' => User::query()
-                ->whereHas('roles', fn ($query) => $query->whereIn(
-                    'name',
-                    $grievance->currentWorkflowStep?->action_type === 'screen_allocate'
-                        ? ['Investigator']
-                        : ['Helpdesk Officer', 'Investigator'],
+                ->with(['roles:id,name', 'office:id,name'])
+                ->whereHas('roles', fn ($query) => $query->when(
+                    $grievance->currentWorkflowStep?->action_type === 'screen_allocate',
+                    fn ($roles) => $roles->where('name', 'Investigator'),
+                    fn ($roles) => $roles->when(
+                        $grievance->currentWorkflowStep?->action_type !== 'assign_officer',
+                        fn ($roles) => $roles->whereIn('name', ['Helpdesk Officer', 'Investigator']),
+                    ),
                 ))
+                ->when(
+                    $grievance->currentWorkflowStep?->action_type === 'assign_officer'
+                        && $grievance->currentWorkflowStep?->role_name === 'Communication Officer',
+                    fn ($query) => $query->whereHas('office', fn ($officeQuery) => $officeQuery->where('code', 'CONSULTANT')),
+                )
                 ->where('status', true)
                 ->when(
                     $grievance->currentWorkflowStep?->action_type === 'screen_allocate' && $grievance->division_id,
@@ -292,30 +303,59 @@ class GrievanceController extends Controller
                         ->orWhereNull('division_id')),
                 )
                 ->when(
-                    $grievance->currentWorkflowStep?->action_type !== 'screen_allocate' && $grievance->section_id,
+                    ! in_array($grievance->currentWorkflowStep?->action_type, ['screen_allocate', 'assign_officer'], true) && $grievance->section_id,
                     fn ($query) => $query->where(fn ($officers) => $officers
                         ->where('section_id', $grievance->section_id)
                         ->orWhereNull('section_id')),
                 )
-                ->orderBy('name')->get(['id', 'name', 'district_id', 'division_id', 'section_id']),
+                ->orderBy('name')->get(['id', 'name', 'district_id', 'division_id', 'section_id', 'office_id'])
+                ->map(fn (User $officer): array => [
+                    'id' => $officer->id,
+                    'name' => $officer->name,
+                    'district_id' => $officer->district_id,
+                    'division_id' => $officer->division_id,
+                    'section_id' => $officer->section_id,
+                    'office_id' => $officer->office_id,
+                    'office_name' => $officer->office?->name,
+                    'roles' => $officer->roles->pluck('name')->values(),
+                ])->values(),
+            'offices' => Office::query()->orderBy('name')->get(['id', 'name']),
             'workflowStep' => $grievance->currentWorkflowStep,
-            'workflowActions' => $grievance->workflowActions->map(fn ($action): array => [
-                'id' => $action->id,
-                'decision' => $action->decision,
-                'reason' => $action->reason,
-                'data' => $action->data,
-                'from_step' => $action->fromStep?->name,
-                'to_step' => $action->toStep?->name,
-                'actor' => $action->actor?->name,
-                'created_at' => $action->created_at,
-                'documents' => $action->documents->map(fn ($document): array => [
+            'workflowActions' => $grievance->workflowActions->map(function ($action): array {
+                $documents = $action->documents->map(fn ($document): array => [
                     'id' => $document->id,
                     'document_type' => $document->document_type,
                     'original_name' => $document->original_name,
                     'mime_type' => $document->mime_type,
                     'download_url' => route('grievances.workflow-documents.download', $document),
-                ])->values(),
-            ])->values(),
+                ])->values();
+                $data = $action->data ?? [];
+
+                if (is_array($data['investigation_activities'] ?? null)) {
+                    $data['investigation_activities'] = array_map(function (array $activity) use ($documents): array {
+                        $indexes = $activity['document_indexes'] ?? [];
+                        $activity['supporting_documents'] = collect($indexes)
+                            ->map(fn ($index) => $documents->get((int) $index))
+                            ->filter()
+                            ->values()
+                            ->all();
+
+                        return $activity;
+                    }, $data['investigation_activities']);
+                }
+
+                return [
+                    'id' => $action->id,
+                    'decision' => $action->decision,
+                    'reason' => $action->reason,
+                    'data' => $data,
+                    'from_step' => $action->fromStep?->name,
+                    'to_step' => $action->toStep?->name,
+                    'actor' => $action->actor?->name,
+                    'created_at' => $action->created_at,
+                    'documents' => $documents,
+                ];
+            })->values(),
             'resolutionDraft' => $grievance->resolutions->first(),
         ]);
     }

@@ -307,7 +307,7 @@ return [
         ],
 
         'Community Liaison Officer' => [
-            'grievances.view', 'grievances.close',
+            'grievances.view', 'grievances.close', 'grievances.resolve',
             'grievance_categories.view', 'grievance_channels.view',
         ],
 
@@ -318,7 +318,7 @@ return [
         ],
 
         'Communication Officer' => [
-            'grievances.view', 'grievances.create', 'grievance_messages.view', 'grievance_messages.create',
+            'grievances.view', 'grievances.create', 'grievances.assign', 'grievance_messages.view', 'grievance_messages.create',
             'grievance_categories.view', 'grievance_channels.view',
         ],
 

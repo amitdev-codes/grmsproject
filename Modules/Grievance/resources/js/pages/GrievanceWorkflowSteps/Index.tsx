@@ -1,17 +1,14 @@
 import { DataTable } from '@/components/data-table/data-table';
 import IndexLayout from '@/components/index-layout';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
 import type { DataTableRoutes, PaginationMeta } from '@/types/data-table';
-import { ArrowDown, ArrowDownRight, GitBranch, Route } from 'lucide-react';
-import { useState } from 'react';
+import { GitBranch } from 'lucide-react';
 import { columns } from './columns';
 import type { GrievanceWorkflowStep } from './columns';
 
@@ -33,7 +30,6 @@ export default function GrievanceWorkflowStepIndex({
     workflowSteps,
     meta,
 }: GrievanceWorkflowStepIndexProps) {
-    const [previewOpen, setPreviewOpen] = useState(false);
     const activeSteps = workflowSteps.filter((step) => step.is_active);
 
     return (
@@ -41,16 +37,104 @@ export default function GrievanceWorkflowStepIndex({
             title="Grievance Workflow"
             breadcrumbs={[{ label: 'Grievance Workflow', icon: GitBranch }]}
         >
-            <div className="flex justify-end">
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setPreviewOpen(true)}
-                >
-                    <Route />
-                    Show workflow
-                </Button>
-            </div>
+            <section className="space-y-4 rounded-lg border bg-card p-4 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 className="text-lg font-semibold">Live workflow</h2>
+                        <p className="text-sm text-muted-foreground">
+                            Active levels and their current routing, loaded from
+                            the workflow configuration below.
+                        </p>
+                    </div>
+                    <Badge variant="outline">
+                        {activeSteps.length} active{' '}
+                        {activeSteps.length === 1 ? 'level' : 'levels'}
+                    </Badge>
+                </div>
+                {activeSteps.length === 0 ? (
+                    <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+                        No active workflow levels. Add or reactivate a level
+                        below.
+                    </p>
+                ) : (
+                    <Accordion type="multiple" className="space-y-2">
+                        {activeSteps.map((step, index) => {
+                            const nextStep = activeSteps[index + 1];
+                            const assignedTo =
+                                step.approver_user?.name ??
+                                step.role_name ??
+                                ([
+                                    'investigation',
+                                    'acknowledge',
+                                    'prepare_resolution',
+                                ].includes(step.action_type)
+                                    ? 'User assigned at previous level'
+                                    : 'No role or user assigned');
+                            const approvalRoute =
+                                step.approval_action === 'resolve'
+                                    ? 'Resolves the grievance'
+                                    : step.approval_target_step
+                                      ? `Routes to Level ${step.approval_target_step}`
+                                      : nextStep
+                                        ? `Advances to Level ${nextStep.step_number}`
+                                        : 'No next active level';
+                            const rejectionRoute =
+                                step.rejection_action === 'return_to_step'
+                                    ? `Returns to Level ${step.rejection_target_step}`
+                                    : 'Rejects the grievance';
+
+                            return (
+                                <AccordionItem
+                                    key={step.id}
+                                    value={String(step.id)}
+                                    className="rounded-lg border px-4 last:border-b"
+                                >
+                                    <AccordionTrigger className="gap-3 py-4 text-left hover:no-underline">
+                                        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                                            <Badge variant="outline">
+                                                Level {step.step_number}
+                                            </Badge>
+                                            <span className="font-semibold">
+                                                {step.name}
+                                            </span>
+                                            <Badge variant="secondary">
+                                                {step.action_type.replaceAll(
+                                                    '_',
+                                                    ' ',
+                                                )}
+                                            </Badge>
+                                            <span className="text-sm font-normal text-muted-foreground">
+                                                {assignedTo}
+                                            </span>
+                                        </span>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="pb-4">
+                                        {step.description && (
+                                            <p className="mb-3 text-sm text-muted-foreground">
+                                                {step.description}
+                                            </p>
+                                        )}
+                                        <div className="grid gap-3 rounded-md bg-muted/40 p-3 text-sm sm:grid-cols-2">
+                                            <p>
+                                                <span className="font-medium">
+                                                    On approval:{' '}
+                                                </span>
+                                                {approvalRoute}
+                                            </p>
+                                            <p>
+                                                <span className="font-medium">
+                                                    On rejection:{' '}
+                                                </span>
+                                                {rejectionRoute}
+                                            </p>
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            );
+                        })}
+                    </Accordion>
+                )}
+            </section>
             <DataTable<GrievanceWorkflowStep, unknown>
                 columns={columns}
                 data={data}
@@ -64,84 +148,6 @@ export default function GrievanceWorkflowStepIndex({
                 defaultOrder="asc"
                 getRowLabel={(row) => `Level ${row.step_number}: ${row.name}`}
             />
-            <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-                <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-                    <DialogHeader>
-                        <DialogTitle>Configured grievance redressal flow</DialogTitle>
-                        <DialogDescription>
-                            This view uses the currently saved workflow steps and
-                            routing rules. Inactive steps are omitted.
-                        </DialogDescription>
-                    </DialogHeader>
-                    {activeSteps.length === 0 ? (
-                        <p className="py-8 text-center text-sm text-muted-foreground">
-                            No active workflow steps are configured.
-                        </p>
-                    ) : (
-                        <ol className="space-y-2">
-                            {activeSteps.map((step, index) => {
-                                const nextStep = activeSteps[index + 1];
-                                const approvalRoute = step.approval_action === 'resolve'
-                                    ? 'Resolves the grievance'
-                                    : step.approval_target_step
-                                      ? `Routes to Level ${step.approval_target_step}`
-                                      : nextStep
-                                        ? `Advances to Level ${nextStep.step_number}`
-                                        : 'No next active step configured';
-                                const rejectionRoute = step.rejection_action === 'return_to_step'
-                                    ? `Returns to Level ${step.rejection_target_step}`
-                                    : 'Rejects the grievance';
-
-                                return (
-                                    <li key={step.id} className="relative">
-                                        <div className="rounded-lg border bg-card p-4">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <Badge variant="outline">
-                                                    Level {step.step_number}
-                                                </Badge>
-                                                <h3 className="font-semibold">{step.name}</h3>
-                                                <Badge variant="secondary">
-                                                    {step.action_type.replaceAll('_', ' ')}
-                                                </Badge>
-                                            </div>
-                                            {step.description && (
-                                                <p className="mt-2 text-sm text-muted-foreground">
-                                                    {step.description}
-                                                </p>
-                                            )}
-                                            <p className="mt-2 text-sm">
-                                                <span className="font-medium">Handled by: </span>
-                                                {step.approver_user?.name ?? step.role_name ?? 'Unassigned'}
-                                            </p>
-                                            <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                                                <p>
-                                                    <span className="font-medium">On approval: </span>
-                                                    {approvalRoute}
-                                                </p>
-                                                <p>
-                                                    <span className="font-medium">On rejection: </span>
-                                                    {rejectionRoute}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        {nextStep && (
-                                            <div className="flex h-9 items-center justify-center text-muted-foreground">
-                                                <ArrowDown className="size-4" />
-                                            </div>
-                                        )}
-                                        {step.approval_target_step && (
-                                            <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                                                <ArrowDownRight className="size-4" />
-                                                Configured approval branch to Level {step.approval_target_step}
-                                            </p>
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ol>
-                    )}
-                </DialogContent>
-            </Dialog>
         </IndexLayout>
     );
 }

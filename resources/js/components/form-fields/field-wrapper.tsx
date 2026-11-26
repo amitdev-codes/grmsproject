@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 interface FieldWrapperProps {
     id: string;
-    label: string;
+    label?: string;
     error?: string;
     required?: boolean;
     className?: string;

@@ -1,5 +1,5 @@
 import { UploadCloud, X, FileIcon } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo} from 'react';
 import { useDropzone  } from 'react-dropzone';
 import type {Accept} from 'react-dropzone';
 import { cn } from '@/lib/utils';
@@ -59,20 +59,24 @@ export function FileDropzone({
     helperText,
     className,
 }: FileDropzoneProps) {
-    const [previews, setPreviews] = useState<PreviewItem[]>([]);
-
+    // const [previews, setPreviews] = useState<PreviewItem[]>([]);
+    const previews = useMemo<PreviewItem[]>(
+        () =>
+            value.map((file) => ({
+                file,
+                preview: file.type.startsWith('image/')
+                    ? URL.createObjectURL(file)
+                    : '',
+            })),
+        [value],
+    );
     useEffect(() => {
-        const next = value.map((file) => ({
-            file,
-            preview: file.type.startsWith('image/')
-                ? URL.createObjectURL(file)
-                : '',
-        }));
-        setPreviews(next);
-
-        return () =>
-            next.forEach((p) => p.preview && URL.revokeObjectURL(p.preview));
-    }, [value]);
+        return () => {
+            previews.forEach(
+                (p) => p.preview && URL.revokeObjectURL(p.preview),
+            );
+        };
+    }, [previews]);
 
     const remainingSlots = maxFiles - existingFiles.length - value.length;
 

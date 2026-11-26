@@ -1,0 +1,111 @@
+// components/review/tabs/overview-tab.tsx
+import { FormSection } from '@/components/form-fields/form-section';
+import { InfoItem } from '@/components/layout/info-item';
+import { Panel } from '@/components/layout/panel';
+import { TabsContent } from '@/components/ui/tabs';
+import { useTranslation } from '@/hooks/use-translation';
+import { useWorkflowForm } from '../../../context/workflow-form-context';
+
+export function OverviewTab() {
+    const { t } = useTranslation();
+    const { grievance } = useWorkflowForm();
+
+    const yesNo = (value: boolean | null | undefined) =>
+        value == null ? '' : value ? t('Yes') : t('No');
+
+    return (
+        <TabsContent
+            value="overview"
+            className="mt-4 grid items-start gap-4 lg:grid-cols-2"
+        >
+            <Panel title={t('Original grievance')}>
+                <FormSection title={t('Original description')} columns={false}>
+                    <p className="max-h-60 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap">
+                        {grievance.description}
+                    </p>
+                </FormSection>
+
+                <FormSection title={t('Complainant')}>
+                    <dl className="contents">
+                        <InfoItem label={t('Complainant')}>
+                            {grievance.is_anonymous
+                                ? t('Anonymous')
+                                : grievance.complainant_name}
+                        </InfoItem>
+                        <InfoItem label={t('Phone')}>
+                            {grievance.complainant_phone}
+                        </InfoItem>
+                        <InfoItem label={t('Email')}>
+                            {grievance.complainant_email}
+                        </InfoItem>
+                        <InfoItem label={t('Preferred contact')}>
+                            {grievance.preferred_contact_method}
+                        </InfoItem>
+                        <InfoItem label={t('Postal address')}>
+                            {grievance.complainant_address}
+                        </InfoItem>
+                        <InfoItem label={t('Postcode')}>
+                            {grievance.complainant_postcode}
+                        </InfoItem>
+                    </dl>
+                </FormSection>
+
+                <FormSection title={t('Incident')}>
+                    <dl className="contents">
+                        <InfoItem label={t('Incident date')}>
+                            {grievance.incident_date}
+                        </InfoItem>
+                        <InfoItem label={t('Channel')}>
+                            {grievance.channel?.name}
+                        </InfoItem>
+                        <InfoItem label={t('District')}>
+                            {grievance.district?.name}
+                        </InfoItem>
+                        <InfoItem label={t('Address')}>
+                            {grievance.location_description}
+                        </InfoItem>
+                        <InfoItem label={t('Latitude')}>
+                            {grievance.latitude != null
+                                ? String(grievance.latitude)
+                                : ''}
+                        </InfoItem>
+                        <InfoItem label={t('Longitude')}>
+                            {grievance.longitude != null
+                                ? String(grievance.longitude)
+                                : ''}
+                        </InfoItem>
+                        <InfoItem label={t('Received')}>
+                            {new Date(grievance.created_at).toLocaleString()}
+                        </InfoItem>
+                    </dl>
+                </FormSection>
+            </Panel>
+
+            <Panel title={t('Grievance intake details')}>
+                <dl className="grid gap-4 sm:grid-cols-2">
+                    <InfoItem label={t('Informal resolution attempted')}>
+                        {yesNo(grievance.informal_resolution_attempted)}
+                    </InfoItem>
+                    <InfoItem label={t('Informal resolution details')}>
+                        {grievance.informal_resolution_details}
+                    </InfoItem>
+                    <InfoItem label={t('Previous grievance details')}>
+                        {grievance.previous_grievance_details}
+                    </InfoItem>
+                    <InfoItem label={t('Lodged with another agency')}>
+                        {yesNo(grievance.lodged_with_other_agency)}
+                    </InfoItem>
+                    <InfoItem label={t('Other agency')}>
+                        {grievance.other_agency_name}
+                    </InfoItem>
+                    <InfoItem label={t('People involved')}>
+                        {grievance.people_involved}
+                    </InfoItem>
+                    <InfoItem label={t('Requested resolution')} wide>
+                        {grievance.requested_resolution}
+                    </InfoItem>
+                </dl>
+            </Panel>
+        </TabsContent>
+    );
+}

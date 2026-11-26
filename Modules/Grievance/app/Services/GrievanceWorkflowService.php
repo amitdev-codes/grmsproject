@@ -16,6 +16,7 @@ use Modules\Grievance\Models\GrievanceWorkflowStep;
 use Modules\Grievance\Notifications\GrievanceAssigned;
 use Modules\Grievance\Notifications\GrievanceWorkflowActionRequired;
 use Modules\Master\Models\Section;
+use Modules\UserManagement\Models\Office;
 
 class GrievanceWorkflowService
 {
@@ -104,7 +105,9 @@ class GrievanceWorkflowService
                 } else {
                     [$targetStep, $status, $actionData] = $this->approve($lockedGrievance, $step, $actor, $data);
 
-                    if ($step->action_type === 'screen_allocate' && ! $lockedGrievance->reference_no) {
+                    if (($step->action_type === 'screen_allocate'
+                            || ($step->action_type === 'assign_officer' && $step->role_name === 'Communication Officer'))
+                        && ! $lockedGrievance->reference_no) {
                         $actionData['reference_no'] = $this->grievances->nextReferenceNumber();
                         $actionData['formally_registered_at'] = now();
                         $actionData['formally_registered_by'] = $actor->id;
@@ -139,7 +142,9 @@ class GrievanceWorkflowService
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
-                } elseif (! in_array($decision, ['acknowledge', 'record_finding'], true)) {
+                } elseif (! in_array($decision, ['acknowledge', 'record_finding'], true)
+                    && ! ($step->action_type === 'assign_officer'
+                        && ($data['workflow_data']['registration_outcome'] ?? null) === 'resolved')) {
                     $this->recordAssignment($lockedGrievance, $step, $actor, $data);
                 }
 
@@ -166,7 +171,15 @@ class GrievanceWorkflowService
                     'actor_id' => $actor->id,
                     'decision' => $decision,
                     'reason' => $reason,
-                    'data' => $data['workflow_data'] ?? null,
+                    'data' => [
+                        ...($data['workflow_data'] ?? []),
+                        ...(isset($data['investigation_activities'])
+                            ? ['investigation_activities' => $data['investigation_activities']]
+                            : []),
+                        ...(isset($data['office_id']) ? ['office_id' => $data['office_id']] : []),
+                        ...(isset($data['officer_role']) ? ['officer_role' => $data['officer_role']] : []),
+                        ...(isset($data['officer_id']) ? ['officer_id' => $data['officer_id']] : []),
+                    ],
                 ]);
 
                 $documentsToStore = array_map(
@@ -311,15 +324,29 @@ class GrievanceWorkflowService
                     }
                 }
 
+                $workflowData = $data['workflow_data'] ?? [];
+                if ($step->action_type === 'assign_officer'
+                    && $step->role_name === 'Communication Officer'
+                    && ($workflowData['registration_outcome'] ?? null) === 'resolved') {
+                    $actionData['assigned_officer_id'] = null;
+                    break;
+                }
+
                 $officer = User::query()->whereKey((int) $data['officer_id'])->firstOrFail();
+                $selectedOffice = $step->action_type === 'assign_officer'
+                    ? Office::query()->find((int) $data['office_id'])
+                    : null;
+                $invalidConsultantAssignment = $step->action_type === 'assign_officer'
+                    && ((int) $officer->office_id !== (int) $data['office_id']
+                        || ! $officer->hasRole($data['officer_role'])
+                        || ($step->role_name === 'Communication Officer'
+                            && $selectedOffice?->code !== 'CONSULTANT'));
                 if (! $officer->status
                     || ($step->action_type === 'screen_allocate'
                         ? ! $officer->hasRole('Investigator')
-                        : ! $officer->hasAnyRole(['Helpdesk Officer', 'Investigator']))
-                    || ($step->action_type !== 'screen_allocate'
-                        && $grievance->section_id
-                        && $officer->section_id !== null
-                        && $officer->section_id !== $grievance->section_id)
+                        : ($step->action_type !== 'assign_officer'
+                            && ! $officer->hasAnyRole(['Helpdesk Officer', 'Investigator'])))
+                    || $invalidConsultantAssignment
                     || ($step->action_type === 'screen_allocate'
                         && $officer->division_id !== null
                         && $officer->division_id !== (int) $data['division_id'])
@@ -335,12 +362,14 @@ class GrievanceWorkflowService
                 if (! in_array($grievance->status, ['in_progress', 'escalated'], true)) {
                     throw ValidationException::withMessages(['workflow' => 'Start the investigation before submitting a resolution draft.']);
                 }
-                $this->saveResolutionDraft(
-                    $grievance,
-                    $actor,
-                    $data['resolution_html'],
-                    $data['document_type'] ?? 'report',
-                );
+                $workflowData = $data['workflow_data'] ?? [];
+                $outcome = $workflowData['investigation_outcome'] ?? null;
+                if ($step->action_type === 'prepare_resolution' || $outcome === 'resolved') {
+                    $draftText = $step->action_type === 'investigation'
+                        ? e($workflowData['resolution_description'] ?? '')
+                        : $data['resolution_html'];
+                    $this->saveResolutionDraft($grievance, $actor, $draftText, $data['document_type'] ?? 'report');
+                }
                 break;
             case 'decision_approval':
                 $resolution = $grievance->resolutions()
@@ -413,17 +442,54 @@ class GrievanceWorkflowService
                 throw ValidationException::withMessages(['workflow' => 'The configured workflow action is not supported.']);
         }
 
-        if ($step->approval_action === 'resolve' && $step->action_type !== 'final_approval') {
-            throw ValidationException::withMessages(['workflow' => 'Only a final approval step may resolve a grievance.']);
+        $outcomeRequiresRouting = ($step->action_type === 'investigation'
+                && ($data['workflow_data']['investigation_outcome'] ?? null) !== null)
+            || ($step->action_type === 'assign_officer'
+                && $step->role_name === 'Communication Officer'
+                && ($data['workflow_data']['registration_outcome'] ?? null) !== null);
+
+        if ($step->approval_action === 'resolve'
+            && $step->action_type !== 'final_approval'
+            && ! $outcomeRequiresRouting) {
+            $actionData += [
+                'current_workflow_step_id' => null,
+                'closed_by' => $actor->id,
+                'closed_reason' => $data['reason'] ?? null,
+                'closed_at' => now(),
+            ];
+
+            return [null, 'resolved', $actionData];
         }
 
-        $nextStep = $this->nextStep($step);
+        $investigationOutcome = $step->action_type === 'investigation'
+            ? ($data['workflow_data']['investigation_outcome'] ?? null)
+            : null;
+        $registrationOutcome = $step->action_type === 'assign_officer'
+            ? ($data['workflow_data']['registration_outcome'] ?? null)
+            : null;
+        $routeToLastStep = $investigationOutcome === 'resolved'
+            || ($step->action_type === 'assign_officer'
+                && $step->role_name === 'Communication Officer'
+                && $registrationOutcome === 'resolved');
+        $nextStep = $routeToLastStep
+            ? GrievanceWorkflowStep::query()
+                ->where('workflow_key', 'default')
+                ->where('is_active', true)
+                ->orderByDesc('step_number')
+                ->first()
+            : $this->nextStep($step);
+
+        if (! $nextStep) {
+            throw ValidationException::withMessages(['workflow' => 'There is no active workflow level to receive this grievance.']);
+        }
 
         $targetStep = $rejectedClosure
             ? $this->targetStep($step, (int) $step->rejection_target_step)
-            : ($step->approval_target_step
+            : ($investigationOutcome !== null || $registrationOutcome !== null
+                ? $nextStep
+                : ($step->approval_target_step
                 ? $this->targetStep($step, $step->approval_target_step)
-                : $nextStep);
+                : $nextStep));
         $actionData['current_workflow_step_id'] = $targetStep->id;
 
         $status = match ($step->action_type) {
@@ -432,6 +498,8 @@ class GrievanceWorkflowService
                 ? ($targetStep->action_type === 'escalation' ? 'escalated' : 'in_progress')
                 : 'resolved',
             'escalation' => 'escalated',
+            'investigation' => $investigationOutcome === 'not_resolved' ? 'escalated' : 'in_progress',
+            'assign_officer' => $registrationOutcome === 'resolved' ? 'in_progress' : $this->statusForStep($targetStep),
             default => $this->statusForStep($targetStep),
         };
 
@@ -486,6 +554,36 @@ class GrievanceWorkflowService
                     }
                 }
                 break;
+            case 'assign_officer':
+                if ($step->role_name === 'Communication Officer') {
+                    $values = $this->onlyCaseManagementFields($workflowData, [
+                        'case_received_at', 'lodged_via', 'registered_on_register',
+                        'registration_not_done_reason', 'grievance_type', 'nature_of_grievance',
+                        'nature_other', 'relevant_manager', 'acknowledgement_date',
+                        'proposed_timeframe', 'proposed_resolution_due_date',
+                        'sufficient_information', 'additional_information_required',
+                        'additional_information_requested_at', 'investigation_strategy',
+                        'investigation_strategy_other',
+                    ]);
+                    if (isset($values['acknowledgement_date'])) {
+                        $grievance->update(['acknowledged_at' => $values['acknowledgement_date']]);
+                    }
+                    if (isset($values['proposed_resolution_due_date'])) {
+                        $grievance->update(['resolution_due_at' => $values['proposed_resolution_due_date']]);
+                    }
+                    if ($decision === 'approve') {
+                        $resolvedAtRegistration = ($workflowData['registration_outcome'] ?? null) === 'resolved';
+                        $values['resolution_route'] = $resolvedAtRegistration ? 'informal' : 'formal';
+                        if ($resolvedAtRegistration) {
+                            $values += [
+                                'informal_outcome' => $workflowData['resolution_description'] ?? null,
+                                'informal_resolution_satisfied' => true,
+                                'informal_recorded_at' => now()->toDateString(),
+                            ];
+                        }
+                    }
+                }
+                break;
             case 'screen_allocate':
                 $values = [
                     ...$this->onlyCaseManagementFields($workflowData, [
@@ -522,8 +620,6 @@ class GrievanceWorkflowService
                 break;
             case 'investigation':
                 $values = $this->onlyCaseManagementFields($workflowData, [
-                    'investigation_strategy',
-                    'investigation_strategy_other',
                     'investigation_stages',
                     'recommendations',
                     'recommendation_other',
@@ -701,9 +797,11 @@ class GrievanceWorkflowService
     {
         $isApprover = $step->approver_user_id
             ? $step->approver_user_id === $actor->id
-            : ($step->role_name && $actor->hasRole($step->role_name));
+            : (($step->role_name && $actor->hasRole($step->role_name))
+                || (in_array($step->action_type, ['prepare_resolution', 'investigation', 'acknowledge'], true)
+                    && $grievance->assigned_officer_id === $actor->id));
 
-        $permission = match ($step->action_type) {
+        $permission = $step->approval_action === 'resolve' ? 'grievances.close' : match ($step->action_type) {
             'allocate_division', 'allocate_section', 'screen_allocate' => 'grievances.allocate',
             'assign_officer' => 'grievances.assign',
             'prepare_resolution', 'investigation', 'final_approval', 'acknowledge', 'decision_approval' => 'grievances.resolve',
@@ -716,8 +814,6 @@ class GrievanceWorkflowService
             || ! $actor->can($permission)
             || ($step->action_type === 'allocate_section'
                 && $actor->division_id !== $grievance->division_id)
-            || ($step->action_type === 'assign_officer'
-                && $actor->section_id !== $grievance->section_id)
             || (($step->action_type === 'review' && $step->role_name === 'Helpdesk Officer'
                 || in_array($step->action_type, ['prepare_resolution', 'investigation', 'acknowledge'], true))
                 && $grievance->assigned_officer_id !== $actor->id)) {
@@ -746,8 +842,6 @@ class GrievanceWorkflowService
 
             if ($step->action_type === 'allocate_section') {
                 $approverQuery->where('division_id', $grievance->division_id);
-            } elseif ($step->action_type === 'assign_officer') {
-                $approverQuery->where('section_id', $grievance->section_id);
             }
 
             $approvers = $approverQuery->get();

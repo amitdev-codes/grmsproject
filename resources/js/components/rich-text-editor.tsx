@@ -11,6 +11,7 @@ interface RichTextEditorProps {
     onChange: (value: string) => void;
     disabled?: boolean;
     label: string;
+    error?: string;
 }
 
 export function RichTextEditor({
@@ -19,13 +20,15 @@ export function RichTextEditor({
     onChange,
     disabled = false,
     label,
+    error,
 }: RichTextEditorProps) {
     const editor = useEditor({
         extensions: [StarterKit],
         content: value,
         editable: !disabled,
         immediatelyRender: false,
-        onUpdate: ({ editor: currentEditor }) => onChange(currentEditor.getHTML()),
+        onUpdate: ({ editor: currentEditor }) =>
+            onChange(currentEditor.isEmpty ? '' : currentEditor.getHTML()),
         editorProps: {
             attributes: {
                 id,
@@ -54,33 +57,87 @@ export function RichTextEditor({
     }
 
     const buttons = [
-        { label: 'Bold', icon: Bold, action: () => editor.chain().focus().toggleBold().run(), active: editor.isActive('bold') },
-        { label: 'Italic', icon: Italic, action: () => editor.chain().focus().toggleItalic().run(), active: editor.isActive('italic') },
-        { label: 'Heading', icon: Heading2, action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(), active: editor.isActive('heading', { level: 2 }) },
-        { label: 'Bulleted list', icon: List, action: () => editor.chain().focus().toggleBulletList().run(), active: editor.isActive('bulletList') },
-        { label: 'Numbered list', icon: ListOrdered, action: () => editor.chain().focus().toggleOrderedList().run(), active: editor.isActive('orderedList') },
-        { label: 'Quote', icon: Quote, action: () => editor.chain().focus().toggleBlockquote().run(), active: editor.isActive('blockquote') },
+        {
+            label: 'Bold',
+            icon: Bold,
+            action: () => editor.chain().focus().toggleBold().run(),
+            active: editor.isActive('bold'),
+        },
+        {
+            label: 'Italic',
+            icon: Italic,
+            action: () => editor.chain().focus().toggleItalic().run(),
+            active: editor.isActive('italic'),
+        },
+        {
+            label: 'Heading',
+            icon: Heading2,
+            action: () =>
+                editor.chain().focus().toggleHeading({ level: 2 }).run(),
+            active: editor.isActive('heading', { level: 2 }),
+        },
+        {
+            label: 'Bulleted list',
+            icon: List,
+            action: () => editor.chain().focus().toggleBulletList().run(),
+            active: editor.isActive('bulletList'),
+        },
+        {
+            label: 'Numbered list',
+            icon: ListOrdered,
+            action: () => editor.chain().focus().toggleOrderedList().run(),
+            active: editor.isActive('orderedList'),
+        },
+        {
+            label: 'Quote',
+            icon: Quote,
+            action: () => editor.chain().focus().toggleBlockquote().run(),
+            active: editor.isActive('blockquote'),
+        },
     ];
 
     return (
-        <div className={cn('overflow-hidden rounded-md border bg-background', disabled && 'opacity-70')}>
-            <div className="flex flex-wrap gap-1 border-b p-1" role="toolbar" aria-label={`${label} formatting`}>
-                {buttons.map(({ label: buttonLabel, icon: Icon, action, active }) => (
-                    <Button
-                        key={buttonLabel}
-                        type="button"
-                        size="icon"
-                        variant={active ? 'secondary' : 'ghost'}
-                        disabled={disabled}
-                        aria-label={buttonLabel}
-                        aria-pressed={active}
-                        onClick={action}
-                    >
-                        <Icon className="size-4" />
-                    </Button>
-                ))}
-            </div>
+        <div
+            className={cn(
+                'overflow-hidden rounded-md border bg-background',
+                disabled && 'opacity-70',
+            )}
+        >
+            {!disabled && (
+                <div
+                    className="flex flex-wrap gap-1 border-b p-1"
+                    role="toolbar"
+                    aria-label={`${label} formatting`}
+                >
+                    {buttons.map(
+                        ({
+                            label: buttonLabel,
+                            icon: Icon,
+                            action,
+                            active,
+                        }) => (
+                            <Button
+                                key={buttonLabel}
+                                type="button"
+                                size="icon"
+                                variant={active ? 'secondary' : 'ghost'}
+                                disabled={disabled}
+                                aria-label={buttonLabel}
+                                aria-pressed={active}
+                                onClick={action}
+                            >
+                                <Icon className="size-4" />
+                            </Button>
+                        ),
+                    )}
+                </div>
+            )}
             <EditorContent editor={editor} />
+            {error && (
+                <p role="alert" className="px-3 pb-2 text-sm text-destructive">
+                    {error}
+                </p>
+            )}
         </div>
     );
 }

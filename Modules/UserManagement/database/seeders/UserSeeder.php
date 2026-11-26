@@ -22,7 +22,7 @@ class UserSeeder extends Seeder
         $division = fn (string $code) => Division::where('code', $code)->value('id');
         $section = fn (string $name) => Section::where('name', $name)->value('id');
         $projectId = fn (string $code) => Project::where('code', $code)->value('id');
-        $officeId = fn (string $role) => Office::where('code', match ($role) {
+        $officeId = fn (string $role, ?string $officeCode = null) => Office::where('code', $officeCode ?? match ($role) {
             'Community Liaison Officer', 'RD Consultant', 'Environmental Control Officer' => 'CONSULTANT',
             'Citizen' => 'OTHERS',
             default => 'RD_OFFICE',
@@ -107,6 +107,77 @@ class UserSeeder extends Seeder
                 'username' => 'rd.officer',
                 'email' => 'rd.officer@grms.com',
                 'phone' => '+266 58000008',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Communication Officer',
+                'name' => 'Communication Officer',
+                'username' => 'communication.officer',
+                'email' => 'communication.officer@grms.com',
+                'phone' => '+266 58000020',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Grievance Manager',
+                'name' => 'Grievance Manager',
+                'username' => 'grievance.manager',
+                'email' => 'grievance.manager@grms.com',
+                'phone' => '+266 58000021',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Project Supervisor',
+                'name' => 'Project Supervisor (Consultant)',
+                'username' => 'project.supervisor.consultant',
+                'email' => 'project.supervisor.consultant@grms.com',
+                'phone' => '+266 58000022',
+                'office' => 'CONSULTANT',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Project Supervisor',
+                'name' => 'Project Supervisor (RD)',
+                'username' => 'project.supervisor.rd',
+                'email' => 'project.supervisor.rd@grms.com',
+                'phone' => '+266 58000023',
+                'office' => 'RD_OFFICE',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Regional Manager',
+                'name' => 'Regional Manager (Central Office)',
+                'username' => 'regional.manager.central',
+                'email' => 'regional.manager.central@grms.com',
+                'phone' => '+266 58000024',
+                'office' => 'RD_OFFICE',
+                'division' => 'CR',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Regional Manager',
+                'name' => 'Regional Manager (Southern Office)',
+                'username' => 'regional.manager.southern',
+                'email' => 'regional.manager.southern@grms.com',
+                'phone' => '+266 58000025',
+                'office' => 'RD_OFFICE',
+                'division' => 'SR',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Regional Manager',
+                'name' => 'Regional Manager (Northern Office)',
+                'username' => 'regional.manager.northern',
+                'email' => 'regional.manager.northern@grms.com',
+                'phone' => '+266 58000026',
+                'office' => 'RD_OFFICE',
+                'division' => 'NR',
                 'staff' => true,
                 'mfa' => false,
             ],
@@ -233,7 +304,7 @@ class UserSeeder extends Seeder
                     'phone' => $fixed['phone'] ?? $this->lesothoPhone(),
                     'password' => bcrypt('password'), // ⚠ dev-only
                     'bio' => "Works in {$fixed['role']} at the Roads Directorate.",
-                    'office_id' => $officeId($fixed['role']),
+                    'office_id' => $officeId($fixed['role'], $fixed['office'] ?? null),
                     'urls' => json_encode([]),
                     'language' => 'en',
                     'locale' => 'en',
@@ -263,6 +334,7 @@ class UserSeeder extends Seeder
         foreach ([
             'Community Liaison Officer' => 'clo',
             'RD Consultant' => 'rd.consultant',
+            'Environmental Control Officer' => 'environmental.control.officer',
         ] as $role => $usernamePrefix) {
             for ($number = 1; $number <= 10; $number++) {
                 $project = $projectRecords->get($projectCodes[($number - 1) % count($projectCodes)]);
@@ -395,7 +467,7 @@ class UserSeeder extends Seeder
             }
         }
 
-        $this->command->info("✅ Created/verified {$created} of {$totalPlanned} planned users and 20 project-assigned CLO/RD Consultant users.");
+        $this->command->info("✅ Created/verified {$created} of {$totalPlanned} planned users and 30 project-assigned Consultant staff users.");
     }
 
     private function lesothoPhone(): string

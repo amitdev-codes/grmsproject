@@ -105,7 +105,7 @@ export interface Grievance {
     section?: Section | null;
     assigned_officer_id?: number | null;
     registered_by?: number | null;
-    assigned_officer?: { id: number; name: string } | null;
+    assigned_officer?: { id: number; name: string; designation?: string } | null;
     current_workflow_step?: {
         id: number;
         name: string;

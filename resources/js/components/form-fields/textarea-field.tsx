@@ -7,7 +7,7 @@ interface TextareaFieldProps extends Omit<
     'onChange' | 'value' | 'id'
 > {
     id: string;
-    label: string;
+    label?: string;
     value: string;
     onChange: (value: string) => void;
     error?: string;

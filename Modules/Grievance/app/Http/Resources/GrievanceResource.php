@@ -70,6 +70,7 @@ class GrievanceResource extends JsonResource
             'assigned_officer' => $this->whenLoaded('assignedOfficer', fn () => $this->assignedOfficer ? [
                 'id' => $this->assignedOfficer->id,
                 'name' => $this->assignedOfficer->name,
+                'designation' => $this->assignedOfficer->roles->pluck('name')->join(', '),
             ] : null),
             'current_workflow_step' => $this->whenLoaded('currentWorkflowStep', fn () => $this->currentWorkflowStep ? [
                 'id' => $this->currentWorkflowStep->id,
@@ -84,9 +85,10 @@ class GrievanceResource extends JsonResource
                     ?? match ($this->currentWorkflowStep->action_type) {
                         'allocate_division' => $this->currentWorkflowStep->role_name,
                         'allocate_section' => $this->division?->name ?? $this->currentWorkflowStep->role_name,
-                        'review', 'assign_officer', 'prepare_resolution', 'investigation' => $this->assignedOfficer?->name
+                        'review', 'prepare_resolution', 'investigation' => $this->assignedOfficer?->name
                             ?? $this->section?->name
                             ?? $this->currentWorkflowStep->role_name,
+                        'assign_officer' => $this->assignedOfficer?->name ?? $this->currentWorkflowStep->role_name,
                         'acknowledge' => $this->assignedOfficer?->name
                             ?? $this->currentWorkflowStep->role_name,
                         default => $this->currentWorkflowStep->role_name ?? 'Unassigned',

@@ -20,7 +20,9 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
 
         $isApprover = $step->approver_user_id
             ? $step->approver_user_id === $user->id
-            : ($step->role_name && $user->hasRole($step->role_name));
+            : (($step->role_name && $user->hasRole($step->role_name))
+                || (in_array($step->action_type, ['prepare_resolution', 'investigation', 'acknowledge'], true)
+                    && $this->grievance()?->assigned_officer_id === $user->id));
 
         if (! $isApprover
             || (($step->action_type === 'review' && $step->role_name === 'Helpdesk Officer'
@@ -29,7 +31,7 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
             return false;
         }
 
-        $permission = match ($step->action_type) {
+        $permission = $step->approval_action === 'resolve' ? 'grievances.close' : match ($step->action_type) {
             'allocate_division', 'allocate_section', 'screen_allocate' => 'grievances.allocate',
             'assign_officer' => 'grievances.assign',
             'prepare_resolution', 'investigation', 'final_approval', 'acknowledge', 'decision_approval' => 'grievances.resolve',
@@ -63,19 +65,30 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
                 'exists:sections,id',
             ],
             'officer_id' => [
-                Rule::requiredIf(fn (): bool => $this->input('decision') === 'approve' && in_array($step?->action_type, ['assign_officer', 'screen_allocate'], true)),
+                Rule::requiredIf(fn (): bool => $this->input('decision') === 'approve'
+                    && ($step?->action_type === 'screen_allocate'
+                        || ($step?->action_type === 'assign_officer' && $this->input('workflow_data.registration_outcome') !== 'resolved'))),
                 'nullable',
                 'integer',
                 'exists:users,id',
             ],
+            'office_id' => [
+                Rule::requiredIf(fn (): bool => $this->input('decision') === 'approve' && $step?->action_type === 'assign_officer' && $this->input('workflow_data.registration_outcome') !== 'resolved'),
+                'nullable', 'integer', 'exists:offices,id',
+            ],
+            'officer_role' => [
+                Rule::requiredIf(fn (): bool => $this->input('decision') === 'approve' && $step?->action_type === 'assign_officer' && $this->input('workflow_data.registration_outcome') !== 'resolved'),
+                'nullable', 'string', 'exists:roles,name',
+            ],
             'resolution_html' => [
-                Rule::requiredIf(fn (): bool => $this->input('decision') === 'approve' && in_array($step?->action_type, ['prepare_resolution', 'investigation'], true)),
+                Rule::requiredIf(fn (): bool => $this->input('decision') === 'approve' && $step?->action_type === 'prepare_resolution'),
                 'nullable',
                 'string',
                 'max:50000',
             ],
             'workflow_data' => ['nullable', 'array'],
             'workflow_data.informal_outcome' => ['nullable', 'string', 'max:5000'],
+            'workflow_data.registration_outcome' => ['nullable', Rule::in(['resolved', 'not_resolved'])],
             'workflow_data.severity' => ['nullable', Rule::in(['low', 'medium', 'high'])],
             'workflow_data.repeat_case' => ['nullable', 'boolean'],
             'workflow_data.requested_remedy' => ['nullable', 'string', 'max:5000'],
@@ -89,7 +102,7 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
             'workflow_data.external_review_requested' => ['nullable', 'boolean'],
             'workflow_data.monitoring_notes' => ['nullable', 'string', 'max:5000'],
             'workflow_data.case_received_at' => ['nullable', 'date'],
-            'workflow_data.lodged_via' => ['nullable', Rule::in(['in_person', 'in_writing', 'verbally'])],
+            'workflow_data.lodged_via' => ['nullable', 'string', 'max:30'],
             'workflow_data.registered_on_register' => ['nullable', 'boolean'],
             'workflow_data.registration_not_done_reason' => ['nullable', 'string', 'max:5000'],
             'workflow_data.grievance_type' => ['nullable', Rule::in(['service_delivery', 'staff_conduct'])],
@@ -117,10 +130,22 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
                 'review_available_material',
                 'investigation',
                 'telephone_interview',
+                'interview_relevant_persons',
                 'other',
             ])],
             'workflow_data.investigation_strategy_other' => ['nullable', 'string', 'max:255'],
             'workflow_data.investigation_stages' => ['nullable', 'string', 'max:5000'],
+            'workflow_data.assignment_date' => ['nullable', 'date'],
+            'workflow_data.investigation_outcome' => ['nullable', Rule::in(['resolved', 'not_resolved'])],
+            'workflow_data.resolution_description' => ['nullable', 'string', 'max:5000'],
+            'workflow_data.not_resolved_reason' => ['nullable', 'string', 'max:5000'],
+            'investigation_activities' => ['nullable', 'array', 'max:100'],
+            'investigation_activities.*.description' => ['required', 'string', 'max:5000'],
+            'investigation_activities.*.date' => ['required', 'date'],
+            'investigation_activities.*.persons_involved' => ['nullable', 'string', 'max:2000'],
+            'investigation_activities.*.findings' => ['nullable', 'string', 'max:5000'],
+            'investigation_activities.*.document_indexes' => ['nullable', 'array', 'max:10'],
+            'investigation_activities.*.document_indexes.*' => ['integer', 'min:0', 'max:9'],
             'workflow_data.finding_date' => ['nullable', 'date'],
             'workflow_data.finding' => ['nullable', 'string', 'max:5000'],
             'workflow_data.recommendations' => ['nullable', 'array'],
@@ -145,7 +170,7 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
             'workflow_data.signature_unavailable_reason' => ['nullable', 'string', 'max:5000'],
             'workflow_data.complainant_signature_date' => ['nullable', 'date'],
             'acknowledgement_document' => ['nullable', 'file', 'max:20480', 'mimes:pdf,jpg,jpeg,png,webp'],
-            'documents' => ['nullable', 'array', 'max:5'],
+            'documents' => ['nullable', 'array', 'max:10'],
             'documents.*' => ['file', 'max:20480', 'mimes:pdf,doc,docx,xls,xlsx,csv,jpg,jpeg,png'],
         ];
     }
@@ -156,11 +181,24 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
             $step = $this->grievance()?->currentWorkflowStep;
 
             if ($this->input('decision') === 'record_finding') {
-                if (! $this->filled('workflow_data.finding_date')) {
-                    $validator->errors()->add('workflow_data.finding_date', 'Enter the date of this finding.');
-                }
-                if (! $this->filled('workflow_data.finding')) {
-                    $validator->errors()->add('workflow_data.finding', 'Enter the finding or action taken.');
+                $activities = $this->input('investigation_activities', []);
+                if ($step?->action_type === 'investigation' && is_array($activities) && count($activities) > 0) {
+                    foreach ($activities as $index => $activity) {
+                        if (empty($activity['date'])) {
+                            $validator->errors()->add("investigation_activities.{$index}.date", 'Enter the activity date.');
+                        }
+                        if (! is_string($activity['description'] ?? null)
+                            || ! $this->hasActivityDescription($activity['description'])) {
+                            $validator->errors()->add("investigation_activities.{$index}.description", 'Describe the investigation activity.');
+                        }
+                    }
+                } else {
+                    if (! $this->filled('workflow_data.finding_date')) {
+                        $validator->errors()->add('workflow_data.finding_date', 'Enter the date of this finding.');
+                    }
+                    if (! $this->filled('workflow_data.finding')) {
+                        $validator->errors()->add('workflow_data.finding', 'Enter the finding or action taken.');
+                    }
                 }
 
                 return;
@@ -191,6 +229,82 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
                 if ($this->boolean('workflow_data.signature_available')
                     && ! $this->filled('workflow_data.complainant_signature_date')) {
                     $validator->errors()->add('workflow_data.complainant_signature_date', 'Enter the date of the complainant signature.');
+                }
+            }
+
+            if ($step?->action_type === 'investigation' && $this->input('decision') === 'approve') {
+                foreach ([
+                    'workflow_data.assignment_date' => 'Enter the assignment date.',
+                    'workflow_data.acknowledgement_date' => 'Enter the acknowledgement date.',
+                    'workflow_data.proposed_timeframe' => 'Select the proposed resolution timeframe.',
+                    'workflow_data.proposed_resolution_due_date' => 'Enter the proposed due date.',
+                    'workflow_data.sufficient_information' => 'Record whether sufficient information was provided.',
+                    'workflow_data.investigation_outcome' => 'Select the investigation outcome.',
+                ] as $field => $message) {
+                    if (! $this->filled($field)) {
+                        $validator->errors()->add($field, $message);
+                    }
+                }
+
+                if ($this->input('workflow_data.sufficient_information') === '0'
+                    && (! $this->filled('workflow_data.additional_information_required')
+                        || ! $this->filled('workflow_data.additional_information_requested_at'))) {
+                    $validator->errors()->add('workflow_data.additional_information_required', 'Describe the information required and the date the complainant was notified.');
+                }
+
+                if ($this->input('workflow_data.investigation_outcome') === 'resolved'
+                    && ! $this->filled('workflow_data.resolution_description')) {
+                    $validator->errors()->add('workflow_data.resolution_description', 'Describe how the grievance was resolved.');
+                }
+
+                if ($this->input('workflow_data.investigation_outcome') === 'not_resolved'
+                    && ! $this->filled('workflow_data.not_resolved_reason')) {
+                    $validator->errors()->add('workflow_data.not_resolved_reason', 'Explain why the grievance was not resolved.');
+                }
+
+                $activities = $this->input('investigation_activities', []);
+                $hasSavedActivities = $this->grievance()?->workflowActions()
+                    ->get()
+                    ->contains(fn ($action): bool => is_array($action->data['investigation_activities'] ?? null)
+                        && count($action->data['investigation_activities']) > 0) ?? false;
+                if (is_array($activities)) {
+                    foreach ($activities as $index => $activity) {
+                        $description = $activity['description'] ?? null;
+                        if (is_string($description)
+                            && $description !== ''
+                            && ! $this->hasActivityDescription($description)) {
+                            $validator->errors()->add("investigation_activities.{$index}.description", 'Describe the investigation activity.');
+                        }
+                    }
+                }
+                if ((! is_array($activities) || count($activities) < 1) && ! $hasSavedActivities) {
+                    $validator->errors()->add('investigation_activities', 'Record at least one investigation activity.');
+                }
+            }
+
+            if ($step?->action_type === 'assign_officer' && $step->role_name === 'Communication Officer' && $this->input('decision') === 'approve') {
+                if (! $this->filled('workflow_data.registration_outcome')) {
+                    $validator->errors()->add('workflow_data.registration_outcome', 'Select whether the grievance was resolved at registration.');
+                }
+                if ($this->input('workflow_data.registration_outcome') === 'resolved'
+                    && ! $this->filled('workflow_data.resolution_description')) {
+                    $validator->errors()->add('workflow_data.resolution_description', 'Describe how the grievance was resolved.');
+                }
+                foreach ([
+                    'workflow_data.acknowledgement_date' => 'Enter the acknowledgement date.',
+                    'workflow_data.proposed_timeframe' => 'Select the proposed resolution timeframe.',
+                    'workflow_data.proposed_resolution_due_date' => 'Enter the proposed due date.',
+                    'workflow_data.sufficient_information' => 'Record whether sufficient information was provided.',
+                ] as $field => $message) {
+                    if (! $this->filled($field)) {
+                        $validator->errors()->add($field, $message);
+                    }
+
+                }
+                if ($this->input('workflow_data.sufficient_information') === '0'
+                    && (! $this->filled('workflow_data.additional_information_required')
+                        || ! $this->filled('workflow_data.additional_information_requested_at'))) {
+                    $validator->errors()->add('workflow_data.additional_information_required', 'Describe the missing information and when the complainant was notified.');
                 }
             }
 
@@ -263,5 +377,12 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
         $grievance = $this->route('grievance');
 
         return $grievance instanceof Grievance ? $grievance : null;
+    }
+
+    private function hasActivityDescription(string $description): bool
+    {
+        $plainText = html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(str_replace("\u{00a0}", '', $plainText)) !== '';
     }
 }
