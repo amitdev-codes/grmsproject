@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Frontend\Http\Controllers\DistrictFromCoordinatesController;
-use Modules\Frontend\Http\Controllers\GeminiDictationController;
 use Modules\Frontend\Http\Controllers\SimilarGrievanceController;
 use Modules\Grievance\Http\Controllers\GrievanceCategoryController;
 use Modules\Grievance\Http\Controllers\GrievanceChannelController;
@@ -112,7 +111,6 @@ Route::middleware(['auth', 'verified', 'permission:grievances.view'])
 Route::prefix('grievances')->group(function () {
     Route::get('/captcha', [PublicGrievanceController::class, 'captcha']);
     Route::get('/district-from-location', DistrictFromCoordinatesController::class)->middleware('throttle:10,1');
-    Route::post('/transcribe-dictation', GeminiDictationController::class)->middleware('throttle:10,1');
     Route::post('/check-similar', [SimilarGrievanceController::class, 'check'])->middleware(ProtectPublicGrievanceLodging::class);
     Route::post('/add', [PublicGrievanceController::class, 'store'])->middleware(ProtectPublicGrievanceLodging::class);
     Route::get('/track', [PublicGrievanceController::class, 'track'])

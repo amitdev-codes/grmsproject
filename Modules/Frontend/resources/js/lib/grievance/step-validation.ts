@@ -7,8 +7,7 @@ export interface StepValidationOptions {
 }
 
 const filled = (v: string) => v.trim().length > 0;
-const validLesothoPhone = (v: string) =>
-    /^\+266\s?[0-9]{8}$/.test(v.trim());
+const validLesothoPhone = (value: string) => /^\+266 \d{8}$/.test(value.trim());
 
 export function canProceed(
     step: number,

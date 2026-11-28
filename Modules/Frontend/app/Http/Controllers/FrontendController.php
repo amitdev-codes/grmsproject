@@ -66,11 +66,6 @@ class FrontendController extends Controller
 
         return Inertia::render('Frontend::file-grievance', [
             'initialTab' => $request->query('tab') === 'track' ? 'track' : 'file',
-            'speechToText' => [
-                'enabled' => (bool) config('grievance.speech_to_text.enabled'),
-                'provider' => config('grievance.speech_to_text.provider'),
-                'language' => config('grievance.speech_to_text.language'),
-            ],
         ]);
     }
 

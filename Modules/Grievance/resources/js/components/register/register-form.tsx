@@ -256,7 +256,10 @@ export default function RegisterForm({
                             {...bind('complainant_phone')}
                             label={t('Phone')}
                         />
-                        {text('complainant_mobile_phone', t('Mobile phone'))}
+                        <PhoneField
+                            {...bind('complainant_mobile_phone')}
+                            label={t('Mobile phone')}
+                        />
                         {text('complainant_email', t('Email'))}
                         {text('complainant_address', t('Postal address'))}
                         {text('complainant_postcode', t('Postcode'))}

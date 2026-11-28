@@ -139,27 +139,47 @@ class ReportController extends Controller
                     ->whereNull('resolutions.deleted_at'),
                 'approved_at',
             )
-            ->selectSub(
-                DB::table('resolutions')
-                    ->join('users as approvers', 'resolutions.approved_by', '=', 'approvers.id')
-                    ->select('approvers.name')
-                    ->whereColumn('resolutions.grievance_id', 'grievances.id')
-                    ->whereNotNull('resolutions.approved_at')
-                    ->whereNull('resolutions.rejected_reason')
-                    ->whereNull('resolutions.deleted_at')
-                    ->orderByDesc('resolutions.approved_at')
-                    ->limit(1),
-                'approver',
-            )
+            ->selectSub($this->approvedResolutionApproverQuery('first_name'), 'approver_first_name')
+            ->selectSub($this->approvedResolutionApproverQuery('middle_name'), 'approver_middle_name')
+            ->selectSub($this->approvedResolutionApproverQuery('last_name'), 'approver_last_name')
             ->orderByDesc('grievances.closed_at')
             ->orderByDesc('grievances.created_at')
             ->paginate(25)
             ->withQueryString();
 
+        $grievances->getCollection()->transform(function (object $grievance): object {
+            $grievance->approver = collect([
+                $grievance->approver_first_name,
+                $grievance->approver_middle_name,
+                $grievance->approver_last_name,
+            ])->filter(fn (?string $part): bool => filled($part))->implode(' ');
+
+            unset(
+                $grievance->approver_first_name,
+                $grievance->approver_middle_name,
+                $grievance->approver_last_name,
+            );
+
+            return $grievance;
+        });
+
         return Inertia::render('Report::Reports/Detailed', [
             'grievances' => $grievances,
             ...$this->filterProps($filters),
         ]);
+    }
+
+    private function approvedResolutionApproverQuery(string $nameColumn): Builder
+    {
+        return DB::table('resolutions')
+            ->join('users as approvers', 'resolutions.approved_by', '=', 'approvers.id')
+            ->select("approvers.{$nameColumn}")
+            ->whereColumn('resolutions.grievance_id', 'grievances.id')
+            ->whereNotNull('resolutions.approved_at')
+            ->whereNull('resolutions.rejected_reason')
+            ->whereNull('resolutions.deleted_at')
+            ->orderByDesc('resolutions.approved_at')
+            ->limit(1);
     }
 
     private function categoryCounts(array $filters)

@@ -21,7 +21,6 @@ interface ResolutionIndexProps {
 const routes: DataTableRoutes = {
     index: 'resolutions.index',
     create: 'resolutions.create',
-    edit: 'resolutions.edit',
     destroy: 'resolutions.destroy',
     bulkDestroy: 'resolutions.bulk-destroy',
     export: 'resolutions.export',

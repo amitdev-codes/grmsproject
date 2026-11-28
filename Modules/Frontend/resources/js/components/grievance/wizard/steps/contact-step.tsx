@@ -1,3 +1,4 @@
+import { PhoneField } from '@/components/form-fields/phone-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -8,7 +9,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { EyeOff, Mail, Phone } from 'lucide-react';
+import { EyeOff, Mail } from 'lucide-react';
 import { useGrievanceText } from '@modules/Frontend/hooks/use-grievance-text';
 import type {
     StepProps,
@@ -34,7 +35,8 @@ function TextField({
     return (
         <div>
             <Label htmlFor={id} className="mb-2 block text-sm">
-                {label}{required && <RequiredMark />}
+                {label}
+                {required && <RequiredMark />}
             </Label>
             <Input
                 id={id}
@@ -120,14 +122,16 @@ export function ContactStep({ form, setField }: StepProps) {
                         style={{ borderColor: 'var(--border)' }}
                     >
                         <p className="text-sm font-semibold">
-                            {gp.personalDetails}<RequiredMark />
+                            {gp.personalDetails}
+                            <RequiredMark />
                         </p>
                         <div>
                             <Label
                                 htmlFor="complainantTitle"
                                 className="mb-2 block text-sm"
                             >
-                                {gp.titleLabel}<RequiredMark />
+                                {gp.titleLabel}
+                                <RequiredMark />
                             </Label>
                             <Select
                                 value={form.complainant_title}
@@ -190,72 +194,34 @@ export function ContactStep({ form, setField }: StepProps) {
                         style={{ borderColor: 'var(--border)' }}
                     >
                         <p className="text-sm font-semibold">
-                            {gp.contactDetails}<RequiredMark />
+                            {gp.contactDetails}
+                            <RequiredMark />
                         </p>
                         <p className="text-xs" style={subtle}>
-                            Provide at least one phone number or email address. Lesotho phone numbers use +266 followed by 8 digits.
+                            Choose a country code and enter the phone number.
+                            Lesotho numbers use +266 followed by 8 digits.
                         </p>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="relative">
-                                <Label
-                                    htmlFor="contactPhone"
-                                    className="mb-2 flex items-center gap-1.5 text-sm font-semibold"
-                                >
-                                    <Phone className="h-3.5 w-3.5" />
-                                    {gp.phone}
-                                </Label>
-                                <Input
-                                    id="contactPhone"
-                                    type="tel"
-                                    inputMode="numeric"
-                                    maxLength={8}
-                                    className="pl-14"
-                                    value={form.contact_phone.replace(/^\+266\s?/, '')}
-                                    onChange={(e) =>
-                                        setField(
-                                            'contact_phone',
-                                            e.target.value.replace(/\D/g, '').slice(0, 8)
-                                                ? `+266 ${e.target.value.replace(/\D/g, '').slice(0, 8)}`
-                                                : '',
-                                        )
-                                    }
-                                    placeholder="58123456"
-                                    aria-label={`${gp.phone} +266`}
-                                    aria-required="false"
-                                />
-                                <span className="pointer-events-none absolute top-[2.4rem] left-3 text-sm text-muted-foreground">
-                                    +266
-                                </span>
-                            </div>
-                            <div className="relative">
-                                <Label
-                                    htmlFor="complainantMobilePhone"
-                                    className="mb-2 block text-sm font-semibold"
-                                >
-                                    {gp.mobile}
-                                </Label>
-                                <Input
-                                    id="complainantMobilePhone"
-                                    type="tel"
-                                    inputMode="numeric"
-                                    maxLength={8}
-                                    className="pl-14"
-                                    value={form.complainant_mobile_phone.replace(/^\+266\s?/, '')}
-                                    onChange={(e) =>
-                                        setField(
-                                            'complainant_mobile_phone',
-                                            e.target.value.replace(/\D/g, '').slice(0, 8)
-                                                ? `+266 ${e.target.value.replace(/\D/g, '').slice(0, 8)}`
-                                                : '',
-                                        )
-                                    }
-                                    placeholder="58123456"
-                                    aria-label={`${gp.mobile} +266`}
-                                />
-                                <span className="pointer-events-none absolute top-[2.4rem] left-3 text-sm text-muted-foreground">
-                                    +266
-                                </span>
-                            </div>
+                            <PhoneField
+                                id="contactPhone"
+                                label={gp.phone}
+                                value={form.contact_phone}
+                                onChange={(value) =>
+                                    setField('contact_phone', value)
+                                }
+                                countryLocked
+                                maxDigits={8}
+                            />
+                            <PhoneField
+                                id="complainantMobilePhone"
+                                label={gp.mobile}
+                                value={form.complainant_mobile_phone}
+                                onChange={(value) =>
+                                    setField('complainant_mobile_phone', value)
+                                }
+                                countryLocked
+                                maxDigits={8}
+                            />
                             <div>
                                 <Label
                                     htmlFor="contactEmail"

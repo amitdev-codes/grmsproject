@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Modules\Grievance\Datatable\GrievanceStatusHistoryDataTable;
+use Modules\Grievance\Enums\GrievanceStatus;
 use Modules\Grievance\Models\Grievance;
 use Modules\Grievance\Models\GrievanceStatusHistory;
 use Modules\Grievance\Repositories\GrievanceStatusHistoryRepository;
@@ -20,7 +21,15 @@ class GrievanceStatusHistoryService
 
     public function table(Request $request): array
     {
-        return $this->dataTable->toArray($request);
+        return [
+            ...$this->dataTable->toArray($request),
+            'statusOptions' => collect(GrievanceStatus::cases())
+                ->map(fn (GrievanceStatus $status): array => [
+                    'value' => $status->value,
+                    'label' => $status->label(),
+                ])
+                ->all(),
+        ];
     }
 
     public function forCreate(): array
@@ -50,8 +59,8 @@ class GrievanceStatusHistoryService
     protected function grievanceOptions(): Collection
     {
         return Grievance::query()
-            ->select(['id', 'reference_number'])
-            ->orderBy('reference_number')
+            ->select(['id', 'reference_no'])
+            ->orderBy('reference_no')
             ->get();
     }
 

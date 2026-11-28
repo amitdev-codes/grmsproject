@@ -1,7 +1,6 @@
 // steps/approval-stages.tsx
 import { FormSection } from '@/components/form-fields/form-section';
 import { SelectField } from '@/components/form-fields/select-field';
-import { RichTextEditor } from '@/components/rich-text-editor';
 import { useTranslation } from '@/hooks/use-translation';
 import { useWorkflowForm } from '../../../context/workflow-form-context';
 import { useGrievanceOptions } from '../../../hooks/use-grievance-options';
@@ -15,38 +14,11 @@ export function ApprovalStages() {
 
     return (
         <>
-            <ResolutionPreview />
             {actionType === 'decision_approval' && <DecisionApprovalStep />}
             {actionType === 'closure' && approving && <ClosureStep />}
             {actionType === 'escalation' && approving && <EscalationStep />}
             {actionType === 'monitoring' && approving && <MonitoringStep />}
         </>
-    );
-}
-
-function ResolutionPreview() {
-    const { t } = useTranslation();
-    const { resolutionDraft } = useWorkflowForm();
-
-    return (
-        <FormSection
-            title={t('Resolution draft submitted for approval')}
-            columns={false}
-        >
-            {resolutionDraft ? (
-                <RichTextEditor
-                    id="resolution_draft_preview"
-                    label={t('Resolution draft submitted for approval')}
-                    value={resolutionDraft.resolution_text}
-                    onChange={() => undefined}
-                    disabled
-                />
-            ) : (
-                <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
-                    {t('No resolution draft has been submitted yet.')}
-                </p>
-            )}
-        </FormSection>
     );
 }
 

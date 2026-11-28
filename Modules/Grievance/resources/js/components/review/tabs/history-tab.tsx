@@ -23,9 +23,10 @@ export function HistoryTab() {
     const hasDocs = workflowActions.some((a) => (a.documents ?? []).length > 0);
 
     return (
-        <TabsContent value="history" className="mt-4">
+        <TabsContent value="history" className="mt-3">
             <Panel
                 title={t('Workflow history and staff documents')}
+                compact
                 description={
                     hasDocs
                         ? t(
@@ -41,7 +42,7 @@ export function HistoryTab() {
                         )}
                     </p>
                 ) : (
-                    <Accordion type="multiple" className="space-y-2">
+                    <Accordion type="multiple" className="space-y-1.5">
                         {workflowActions.map((action) => {
                             const documents = action.documents ?? [];
                             const activities = Array.isArray(
@@ -58,7 +59,7 @@ export function HistoryTab() {
                                     value={String(action.id)}
                                     className="rounded-md border px-3 last:border-b"
                                 >
-                                    <AccordionTrigger className="gap-3 py-3 text-left hover:no-underline">
+                                    <AccordionTrigger className="gap-3 py-2 text-left hover:no-underline">
                                         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
                                             <span className="min-w-0">
                                                 <span className="block truncate font-medium">
@@ -105,7 +106,7 @@ export function HistoryTab() {
                                             )}
 
                                         {action.handover && (
-                                            <div className="grid gap-2 rounded-md bg-muted/40 p-3 text-sm sm:grid-cols-3">
+                                            <div className="grid gap-2 rounded-md bg-muted/40 p-2.5 text-sm sm:grid-cols-3">
                                                 <p>
                                                     <span className="font-medium">
                                                         {t('Sent to')}:
@@ -233,7 +234,7 @@ export function HistoryTab() {
                                                             }
                                                             target="_blank"
                                                             rel="noreferrer"
-                                                            className="flex min-w-0 items-center justify-between gap-3 rounded-md border p-3 hover:bg-muted/40"
+                                                            className="flex min-w-0 items-center justify-between gap-3 rounded-md border p-2.5 hover:bg-muted/40"
                                                         >
                                                             <span className="min-w-0">
                                                                 <span className="block truncate text-sm font-medium">

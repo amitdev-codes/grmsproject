@@ -78,6 +78,24 @@ it('shows summary totals and grouped reports', function () {
 });
 
 it('shows annex category totals and only finalized grievances in detailed report', function () {
+    $approver = User::factory()->create([
+        'first_name' => 'Report',
+        'middle_name' => 'Review',
+        'last_name' => 'Officer',
+    ]);
+    $resolvedGrievanceId = DB::table('grievances')
+        ->where('reference_no', 'RPT-002')
+        ->value('id');
+    DB::table('resolutions')->insert([
+        'ulid' => (string) Str::ulid(),
+        'grievance_id' => $resolvedGrievanceId,
+        'approved_by' => $approver->id,
+        'resolution_text' => 'Approved report resolution',
+        'approved_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
     $this->get('/reports/annex', ['X-Inertia' => 'true'])
         ->assertOk()
         ->assertJsonPath('component', 'Report::Reports/Annex')
@@ -89,7 +107,8 @@ it('shows annex category totals and only finalized grievances in detailed report
         ->assertOk()
         ->assertJsonPath('component', 'Report::Reports/Detailed')
         ->assertJsonPath('props.grievances.total', 1)
-        ->assertJsonPath('props.grievances.data.0.reference_no', 'RPT-002');
+        ->assertJsonPath('props.grievances.data.0.reference_no', 'RPT-002')
+        ->assertJsonPath('props.grievances.data.0.approver', $approver->name);
 
     $this->get('/reports/detailed?status=resolved', ['X-Inertia' => 'true'])
         ->assertOk()
@@ -149,7 +168,7 @@ it('supports create, view, edit and delete for Appendix 6 investigation reports'
         'grievance_id' => $grievanceId,
         'investigating_officer_name' => 'Investigator One',
         'report_date' => now()->toDateString(),
-        'grievance_details' => 'Summary of the complaint',
+        'grievance_details' => '<p><strong>Summary</strong> of the complaint</p><script>alert(1)</script><ul><li>Road damage</li></ul>',
         'investigation_process' => 'Reviewed documents and interviewed the parties.',
         'review_details' => 'The evidence supports the complaint.',
         'finding' => 'upheld',
@@ -172,7 +191,14 @@ it('supports create, view, edit and delete for Appendix 6 investigation reports'
     $this->get("/investigation-reports/{$reportId}", ['X-Inertia' => 'true'])
         ->assertOk()
         ->assertJsonPath('component', 'Report::InvestigationReports/Show')
-        ->assertJsonPath('props.report.reference_no', 'RPT-001');
+        ->assertJsonPath('props.report.reference_no', 'RPT-001')
+        ->assertJsonPath('props.report.grievance_details', '<p><strong>Summary</strong> of the complaint</p><ul><li>Road damage</li></ul>');
+
+    $this->get("/investigation-reports/{$reportId}/edit", ['X-Inertia' => 'true'])
+        ->assertOk()
+        ->assertJsonPath('component', 'Report::InvestigationReports/Form')
+        ->assertJsonPath('props.report.id', $reportId)
+        ->assertJsonPath('props.grievances.0.reference_no', 'RPT-001');
 
     $payload['review_details'] = 'The review was updated with additional evidence.';
     $this->put("/investigation-reports/{$reportId}", $payload)

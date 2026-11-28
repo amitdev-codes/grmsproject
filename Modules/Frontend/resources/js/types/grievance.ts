@@ -98,16 +98,6 @@ export interface PendingFile {
     error: string | null;
 }
 
-export interface SpeechToTextSettings {
-    enabled: boolean;
-    provider: string;
-    language: string;
-}
-
-export interface FileGrievancePageProps {
-    speechToText?: SpeechToTextSettings;
-}
-
 export interface StatusVisual {
     color: string;
     bg: string;

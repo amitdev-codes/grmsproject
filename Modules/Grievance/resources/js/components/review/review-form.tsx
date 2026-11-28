@@ -20,6 +20,7 @@ import { DocumentsTab } from './tabs/documents-tab';
 import { HistoryTab } from './tabs/history-tab';
 import { InvestigationTab } from './tabs/investigation-tab';
 import { OverviewTab } from './tabs/overview-tab';
+import { ResolutionTab } from './tabs/resolution-tab';
 
 export default function ReviewForm({
     grievance,
@@ -101,9 +102,11 @@ export default function ReviewForm({
     const defaultTab =
         !readOnly && actionType === 'investigation'
             ? 'investigation'
-            : canSubmitWorkflow
-              ? 'action'
-              : 'overview';
+            : canSubmitWorkflow && actionType === 'prepare_resolution'
+              ? 'resolution'
+              : canSubmitWorkflow
+                ? 'action'
+                : 'overview';
 
     return (
         <WorkflowFormContext.Provider value={ctx}>
@@ -133,11 +136,11 @@ export default function ReviewForm({
                 hideFooter
                 contentClassName="grid-cols-1"
             >
-                <div className="col-span-full space-y-4">
+                <div className="col-span-full space-y-3">
                     <ReviewHeader />
 
                     <Tabs defaultValue={defaultTab} className="w-full">
-                        <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-md border bg-background p-1">
+                        <TabsList className="h-10 w-full justify-start gap-1 overflow-x-auto rounded-lg border bg-muted/40 p-1">
                             {[
                                 ['overview', t('Overview')],
                                 ['documents', t('Documents')],
@@ -145,12 +148,13 @@ export default function ReviewForm({
                                 ...(!readOnly
                                     ? [['investigation', t('Investigation')]]
                                     : []),
-                                ['action', t('Resolution & action')],
+                                ['resolution', t('Resolution')],
+                                ['action', t('Action')],
                             ].map(([value, label]) => (
                                 <TabsTrigger
                                     key={value}
                                     value={value}
-                                    className="shrink-0"
+                                    className="h-8 shrink-0 px-3 text-xs data-[state=active]:shadow-sm sm:text-sm"
                                 >
                                     {label}
                                 </TabsTrigger>
@@ -161,6 +165,7 @@ export default function ReviewForm({
                         <DocumentsTab />
                         <HistoryTab />
                         {!readOnly && <InvestigationTab />}
+                        <ResolutionTab />
                         <ActionTab />
                     </Tabs>
                 </div>
@@ -174,31 +179,38 @@ function ReviewHeader() {
     const { grievance, workflowStep } = useWorkflowForm();
 
     return (
-        <div className="flex flex-wrap items-center gap-2 border-b pb-3">
-            <div className="mr-auto min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5 border-b pb-2">
+            <div className="mr-auto min-w-0 pr-2">
                 <p className="text-xs font-medium text-muted-foreground">
                     {t('Grievance reference')}
                 </p>
-                <h2 className="font-mono text-lg font-semibold">
+                <h2 className="font-mono text-base font-semibold">
                     {grievance.reference_no}
                 </h2>
             </div>
-            <Badge variant={statusVariant(grievance.status)}>
+            <Badge className="h-6" variant={statusVariant(grievance.status)}>
                 {statusLabel(grievance.status)}
             </Badge>
-            <Badge variant="outline">
+            <Badge className="h-6" variant="outline">
                 {t(workflowStep?.name ?? 'Workflow step unavailable')}
             </Badge>
             {grievance.category?.name_en && (
-                <Badge variant="secondary">{grievance.category.name_en}</Badge>
+                <Badge className="h-6" variant="secondary">
+                    {grievance.category.name_en}
+                </Badge>
             )}
             {grievance.division?.name && (
-                <Badge variant="outline">{grievance.division.name}</Badge>
+                <Badge className="h-6" variant="outline">
+                    {grievance.division.name}
+                </Badge>
             )}
             {grievance.section?.name && (
-                <Badge variant="outline">{grievance.section.name}</Badge>
+                <Badge className="h-6" variant="outline">
+                    {grievance.section.name}
+                </Badge>
             )}
             <Badge
+                className="h-6"
                 variant={
                     grievance.priority === 'high' ? 'destructive' : 'secondary'
                 }

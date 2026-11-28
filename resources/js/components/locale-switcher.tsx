@@ -4,52 +4,51 @@ import { cn } from '@/lib/utils';
 export function LocaleSwitcher() {
     const { locale } = useTranslation();
 
-    const toggleLocale = () => {
-        const nextLocale = locale === 'en' ? 'st' : 'en';
+    const switchLocale = (nextLocale: string) => {
+        if (nextLocale === locale) {
+            return;
+        }
 
         window.location.assign(`/lang/${nextLocale}`);
     };
 
     return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={locale === 'st'}
-            aria-label={
-                locale === 'en'
-                    ? 'Switch language to Sesotho'
-                    : 'Switch language to English'
-            }
-            onClick={toggleLocale}
-            className="relative flex h-9 w-17 items-center rounded-full border border-white/30 bg-white/15 px-0.75 transition-colors hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:outline-none"
+        <div
+            role="group"
+            aria-label="Language"
+            className="flex h-9 items-center rounded-full border border-white/30 p-0.5"
         >
-            <span className="pointer-events-none absolute inset-0 flex items-center justify-between px-2 text-[10px] font-semibold tracking-wide text-white">
-                <span
-                    className={cn(
-                        'transition-opacity',
-                        locale === 'en' ? 'opacity-100' : 'opacity-40',
-                    )}
-                >
-                    EN
-                </span>
-                <span
-                    className={cn(
-                        'transition-opacity',
-                        locale === 'st' ? 'opacity-100' : 'opacity-40',
-                    )}
-                >
-                    ST
-                </span>
-            </span>
-
-            <span
+            <button
+                type="button"
+                aria-label="Switch language to English"
+                aria-pressed={locale === 'en'}
+                onClick={() => switchLocale('en')}
                 className={cn(
-                    'z-10 flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm shadow-sm transition-transform duration-200 ease-out',
-                    locale === 'st' ? 'translate-x-8' : 'translate-x-0',
+                    'h-full rounded-full px-2 text-[11px] font-semibold tracking-wide transition-colors',
+                    locale === 'en'
+                        ? 'bg-white text-primary'
+                        : 'text-white hover:bg-white/15',
                 )}
             >
-                <span aria-hidden="true">{locale === 'en' ? '🇬🇧' : '🇱🇸'}</span>
+                EN
+            </button>
+            <span aria-hidden="true" className="px-1 text-xs text-white/60">
+                |
             </span>
-        </button>
+            <button
+                type="button"
+                aria-label="Switch language to Sesotho"
+                aria-pressed={locale === 'st'}
+                onClick={() => switchLocale('st')}
+                className={cn(
+                    'h-full rounded-full px-2 text-[11px] font-semibold tracking-wide transition-colors',
+                    locale === 'st'
+                        ? 'bg-white text-primary'
+                        : 'text-white hover:bg-white/15',
+                )}
+            >
+                LS
+            </button>
+        </div>
     );
 }

@@ -351,7 +351,6 @@ export interface Translations {
         dictate: string;
         stopDictation: string;
         speechListening: string;
-        speechTranscribing: string;
         speechHint: string;
         speechUnsupported: string;
         speechError: string;
@@ -365,7 +364,6 @@ export interface Translations {
         fullName: string;
         yourName: string;
         phone: string;
-        phonePlaceholder: string;
         email: string;
         emailPlaceholder: string;
         reviewTitle: string;
@@ -769,14 +767,14 @@ export const translations: Record<Lang, Translations> = {
             happened: 'Tell us what happened',
             dictate: 'Dictate',
             stopDictation: 'Stop dictation',
-            speechListening: 'Recording... Stop when you are done speaking.',
-            speechTranscribing: 'Converting speech to text...',
+            speechListening:
+                'Listening... Speak naturally; your words will appear as text.',
             speechHint:
-                'Record your description; the text will be added when you stop recording.',
+                'Tap Dictate and speak to add words to your description.',
             speechUnsupported:
                 'Audio dictation is not supported in this browser.',
             speechError:
-                'Speech input failed. Check microphone permission and your connection.',
+                'Speech input failed. Check microphone permission and try again.',
             locationLabel: 'Location / address description',
             gisCoordinates: 'GIS coordinates',
             currentLocation: 'Get Current Location',
@@ -787,7 +785,6 @@ export const translations: Record<Lang, Translations> = {
             fullName: 'Full name',
             yourName: 'Your name',
             phone: 'Phone',
-            phonePlaceholder: '8 digits after +266',
             email: 'Email',
             emailPlaceholder: 'e.g. name@example.com',
             reviewTitle: 'Review',
@@ -1221,13 +1218,13 @@ export const translations: Record<Lang, Translations> = {
             happened: 'Re bolelle se etsahetseng',
             dictate: 'Bua',
             stopDictation: 'Emisa ho ngola ka lentsoe',
-            speechListening: 'Re rekota... Emisa ha u qetile ho bua.',
-            speechTranscribing: 'Puo e fetoleloa mongolong...',
+            speechListening:
+                'Re mametse... Bua ka tlhaho; mantsoe a hau a tla hlaha.',
             speechHint:
-                'Rekota tlhaloso ea hau; mongolo o tla hlaha ha u emisa ho rekota.',
+                'Tobetsa Bua ebe u bua ho kenya mantsoe tlhalosong ea hau.',
             speechUnsupported: 'Ho rekota puo ha ho tšehetsoe ho sebatli sena.',
             speechError:
-                'Ho bua ha hoa atleha. Hlahloba tumello ea maekrofono le khokahanyo ea hau.',
+                'Ho bua ha hoa atleha. Hlahloba tumello ea maekrofono ebe u leka hape.',
             locationLabel: 'Sebaka / tlhaloso ea aterese',
             gisCoordinates: 'Likhokahanyo tsa GIS',
             currentLocation: 'Fumana sebaka sa hona joale',
@@ -1238,7 +1235,6 @@ export const translations: Record<Lang, Translations> = {
             fullName: 'Lebitso le felletseng',
             yourName: 'Lebitso la hao',
             phone: 'Mohala',
-            phonePlaceholder: 'mohl. +266 5900 1234',
             email: 'Imeile',
             emailPlaceholder: 'mohl. lebitso@example.com',
             reviewTitle: 'Tlhahlobo',
@@ -1642,7 +1638,7 @@ export function LanguageToggle() {
                     color: lang === 'st' ? '#fff' : 'var(--text-secondary)',
                 }}
             >
-                ST
+                LS
             </button>
         </div>
     );

@@ -2,12 +2,13 @@
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
 import { DateCell } from '@/components/data-table/date-cell';
 import { Badge } from '@/components/ui/badge';
-import { statusLabel } from '@/types/grievance-status';
+import { statusLabel, statusVariant } from '@/types/grievance-status';
 import type { ColumnDef } from '@tanstack/react-table';
 
 export interface Grievance {
     id: number;
-    reference_number: string;
+    reference_no: string;
+    status_histories?: GrievanceStatusHistory[];
 }
 export interface User {
     id: number;
@@ -18,8 +19,9 @@ export interface GrievanceStatusHistory {
     grievance_id: number;
     from_status: string | null;
     to_status: string;
-    changed_by: number | null;
-    note: string | null;
+    actor_id: number | null;
+    actor_role: string | null;
+    reason: string | null;
     grievance?: Grievance | null;
     changedBy?: User | null;
     created_at: string;
@@ -34,7 +36,17 @@ export const columns: ColumnDef<GrievanceStatusHistory>[] = [
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Grievance" />
         ),
-        cell: ({ row }) => row.original.grievance?.reference_number ?? '—',
+        cell: ({ row }) => {
+            const reference = row.original.grievance?.reference_no;
+
+            return reference ? (
+                <Badge variant="outline" className="font-mono font-medium">
+                    {reference}
+                </Badge>
+            ) : (
+                <span className="text-muted-foreground">—</span>
+            );
+        },
         enableSorting: false,
     },
     {
@@ -46,13 +58,21 @@ export const columns: ColumnDef<GrievanceStatusHistory>[] = [
             <div className="flex items-center gap-1.5 text-sm">
                 {row.original.from_status ? (
                     <>
-                        <Badge variant="outline">{statusLabel(row.original.from_status)}</Badge>
+                        <Badge
+                            variant={statusVariant(row.original.from_status)}
+                        >
+                            {statusLabel(row.original.from_status)}
+                        </Badge>
                         <span className="text-muted-foreground">→</span>
                     </>
                 ) : (
-                    <span className="text-xs text-muted-foreground">{'(initial)'}</span>
+                    <span className="text-xs text-muted-foreground">
+                        {'(initial)'}
+                    </span>
                 )}
-                <Badge>{statusLabel(row.original.to_status)}</Badge>
+                <Badge variant={statusVariant(row.original.to_status)}>
+                    {statusLabel(row.original.to_status)}
+                </Badge>
             </div>
         ),
         enableSorting: false,
@@ -62,17 +82,26 @@ export const columns: ColumnDef<GrievanceStatusHistory>[] = [
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Changed By" />
         ),
-        cell: ({ row }) => row.original.changedBy?.name ?? 'System',
+        cell: ({ row }) => (
+            <div className="flex flex-col">
+                <span>{row.original.changedBy?.name ?? 'System'}</span>
+                {row.original.actor_role && (
+                    <span className="text-xs text-muted-foreground">
+                        {row.original.actor_role}
+                    </span>
+                )}
+            </div>
+        ),
         enableSorting: false,
     },
     {
-        accessorKey: 'note',
+        accessorKey: 'reason',
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Note" />
         ),
         cell: ({ row }) =>
-            row.original.note ? (
-                <span className="text-sm">{truncate(row.original.note)}</span>
+            row.original.reason ? (
+                <span className="text-sm">{truncate(row.original.reason)}</span>
             ) : (
                 <span className="text-sm text-muted-foreground">—</span>
             ),

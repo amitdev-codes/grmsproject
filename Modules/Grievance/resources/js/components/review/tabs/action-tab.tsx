@@ -3,7 +3,6 @@ import { FileDropzone } from '@/components/file-dropzone';
 import { FormSection } from '@/components/form-fields/form-section';
 import { TextareaField } from '@/components/form-fields/textarea-field';
 import { Panel } from '@/components/layout/panel';
-import { RichTextEditor } from '@/components/rich-text-editor';
 import { Button } from '@/components/ui/button';
 import { TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
@@ -11,10 +10,6 @@ import { usePage } from '@inertiajs/react';
 import { WORKFLOW_FILE_ACCEPT } from '@modules/Grievance/constants/workflow';
 import { useWorkflowForm } from '../../../context/workflow-form-context';
 import type { WorkflowDecision } from '../../../types/grievance';
-import {
-    InvestigationOutcomeFields,
-    ResolutionDraftProposal,
-} from '../investigation-editor';
 import { NextActionSelect } from '../next-action-select';
 import { NextLevelAssignmentFields } from '../steps/next-level-assignment-fields';
 import { StepFields } from '../steps/step-fields';
@@ -22,29 +17,22 @@ import { StepFields } from '../steps/step-fields';
 export function ActionTab() {
     const { t } = useTranslation();
     const page = usePage();
-    const {
-        workflowStep,
-        canSubmitWorkflow,
-        resolutionDraft,
-        form,
-        submitAction,
-        submitting,
-    } = useWorkflowForm();
+    const { workflowStep, canSubmitWorkflow, form, submitAction, submitting } =
+        useWorkflowForm();
     const { data, setData, errors, processing } = form;
     const isReject = data.workflow_decision === 'reject';
     const busy = processing || submitting;
     const readOnly = Boolean((page.props as { readOnly?: boolean }).readOnly);
 
     return (
-        <TabsContent value="action" className="mt-4">
+        <TabsContent value="action" className="mt-3">
             <Panel
-                title={t('Resolution, next action, and handover')}
+                title={t('Workflow action')}
                 description={
                     workflowStep?.description ??
-                    t(
-                        'Choose what should happen next and add any supporting remarks or documents.',
-                    )
+                    t('Review the workflow record and action history.')
                 }
+                compact
             >
                 {page.props.errors?.workflow && (
                     <p role="alert" className="text-sm text-destructive">
@@ -52,20 +40,7 @@ export function ActionTab() {
                     </p>
                 )}
 
-                {readOnly && resolutionDraft ? (
-                    <FormSection
-                        title={t('Approved resolution proposal')}
-                        columns={false}
-                    >
-                        <RichTextEditor
-                            id="read_only_resolution"
-                            label={t('Approved resolution proposal')}
-                            value={resolutionDraft.resolution_text}
-                            onChange={() => undefined}
-                            disabled
-                        />
-                    </FormSection>
-                ) : !canSubmitWorkflow ? (
+                {!canSubmitWorkflow ? (
                     <p className="rounded-md bg-muted/40 p-3 text-sm text-muted-foreground">
                         {t(
                             readOnly
@@ -78,18 +53,14 @@ export function ActionTab() {
                         <StepFields />
 
                         {workflowStep?.action_type === 'investigation' && (
-                            <>
-                                <InvestigationOutcomeFields />
-                                <NextLevelAssignmentFields />
-                                <ResolutionDraftProposal />
-                            </>
+                            <NextLevelAssignmentFields />
                         )}
 
                         {workflowStep?.action_type !== 'investigation' && (
                             <FormSection title={t('Remarks')} columns={false}>
                                 <TextareaField
                                     id="remarks"
-                                    rows={5}
+                                    rows={3}
                                     maxLength={5000}
                                     required={isReject}
                                     value={data.remarks}
@@ -144,7 +115,7 @@ export function ActionTab() {
                             />
                         </FormSection>
 
-                        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur">
+                        <div className="sticky bottom-0 z-10 -mx-3 -mb-3 flex flex-wrap justify-end gap-2 border-t bg-background/95 px-3 py-2 backdrop-blur">
                             <Button
                                 type="button"
                                 variant="outline"

@@ -158,6 +158,7 @@ const priorityVariant = (
 
 export function useGrievanceColumns(
     showWorkflowRouting = false,
+    showSlaDue = true,
 ): ColumnDef<Grievance>[] {
     const { t } = useTranslation();
 
@@ -322,18 +323,27 @@ export function useGrievanceColumns(
                   } satisfies ColumnDef<Grievance>,
               ]
             : []),
-        {
-            accessorKey: 'sla_due_at',
-            header: ({ column }) => (
-                <DataTableColumnHeader column={column} title={t('SLA Due')} />
-            ),
-            cell: ({ row }) =>
-                row.original.sla_due_at ? (
-                    <DateCell value={row.original.sla_due_at} />
-                ) : (
-                    <span className="text-xs text-muted-foreground">—</span>
-                ),
-        },
+        ...(showSlaDue
+            ? [
+                  {
+                      accessorKey: 'sla_due_at',
+                      header: ({ column }) => (
+                          <DataTableColumnHeader
+                              column={column}
+                              title={t('SLA Due')}
+                          />
+                      ),
+                      cell: ({ row }) =>
+                          row.original.sla_due_at ? (
+                              <DateCell value={row.original.sla_due_at} />
+                          ) : (
+                              <span className="text-xs text-muted-foreground">
+                                  —
+                              </span>
+                          ),
+                  } satisfies ColumnDef<Grievance>,
+              ]
+            : []),
         {
             accessorKey: 'created_at',
             header: ({ column }) => (

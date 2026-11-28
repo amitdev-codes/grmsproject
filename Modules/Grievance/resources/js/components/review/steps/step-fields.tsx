@@ -9,7 +9,6 @@ import { FindingFields } from './finding-fields';
 import { HelpdeskReviewStep } from './helpdesk-review-step';
 import { InformalResolutionStep } from './informal-resolution-step';
 import { OfficerAssignStep } from './officer-assign-step';
-import { PrepareResolutionStep } from './prepare-resolution-step';
 import { ScreenAllocateStep } from './screen-allocate-step';
 
 const APPROVAL_STAGE_TYPES = [
@@ -49,7 +48,6 @@ export function StepFields() {
                 ['approve', 'acknowledge'].includes(decision) && (
                     <AcknowledgeStep />
                 )}
-            {actionType === 'prepare_resolution' && <PrepareResolutionStep />}
             {APPROVAL_STAGE_TYPES.includes(actionType) && <ApprovalStages />}
         </>
     );

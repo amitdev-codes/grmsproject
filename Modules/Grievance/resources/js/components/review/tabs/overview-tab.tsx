@@ -16,16 +16,20 @@ export function OverviewTab() {
     return (
         <TabsContent
             value="overview"
-            className="mt-4 grid items-start gap-4 lg:grid-cols-2"
+            className="mt-3 grid items-start gap-3 lg:grid-cols-2"
         >
-            <Panel title={t('Original grievance')}>
-                <FormSection title={t('Original description')} columns={false}>
-                    <p className="max-h-60 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap">
+            <Panel title={t('Original grievance')} compact>
+                <FormSection
+                    title={t('Original description')}
+                    columns={false}
+                    compact
+                >
+                    <p className="max-h-40 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap">
                         {grievance.description}
                     </p>
                 </FormSection>
 
-                <FormSection title={t('Complainant')}>
+                <FormSection title={t('Complainant')} compact>
                     <dl className="contents">
                         <InfoItem label={t('Complainant')}>
                             {grievance.is_anonymous
@@ -50,7 +54,7 @@ export function OverviewTab() {
                     </dl>
                 </FormSection>
 
-                <FormSection title={t('Incident')}>
+                <FormSection title={t('Incident')} compact>
                     <dl className="contents">
                         <InfoItem label={t('Incident date')}>
                             {grievance.incident_date}
@@ -88,14 +92,14 @@ export function OverviewTab() {
                 grievance.longitude != null &&
                 Number.isFinite(Number(grievance.latitude)) &&
                 Number.isFinite(Number(grievance.longitude)) && (
-                    <Panel title={t('Incident location snapshot')}>
+                    <Panel title={t('Incident location snapshot')} compact>
                         <iframe
                             title={t('Map showing the incident location')}
                             src={openStreetMapEmbedUrl(
                                 Number(grievance.latitude),
                                 Number(grievance.longitude),
                             )}
-                            className="h-64 w-full rounded-md border"
+                            className="h-48 w-full rounded-md border"
                             loading="lazy"
                             referrerPolicy="no-referrer"
                         />
@@ -105,8 +109,8 @@ export function OverviewTab() {
                     </Panel>
                 )}
 
-            <Panel title={t('Grievance intake details')}>
-                <dl className="grid gap-4 sm:grid-cols-2">
+            <Panel title={t('Grievance intake details')} compact>
+                <dl className="grid gap-2.5 sm:grid-cols-2">
                     <InfoItem label={t('Informal resolution attempted')}>
                         {yesNo(grievance.informal_resolution_attempted)}
                     </InfoItem>

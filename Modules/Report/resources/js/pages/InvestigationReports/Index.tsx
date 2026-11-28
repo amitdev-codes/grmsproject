@@ -170,19 +170,23 @@ export default function InvestigationReportIndex({
                         <ReportDetail
                             label={t('Details of grievance')}
                             value={row.grievance_details}
+                            richText
                         />
                         <ReportDetail
                             label={t('Investigation process')}
                             value={row.investigation_process}
+                            richText
                         />
                         <ReportDetail
                             label={t('Review details')}
                             value={row.review_details}
+                            richText
                         />
                         {row.proposed_resolution && (
                             <ReportDetail
                                 label={t('Proposed resolution')}
                                 value={row.proposed_resolution}
+                                richText
                             />
                         )}
                     </div>
@@ -205,13 +209,30 @@ export default function InvestigationReportIndex({
     );
 }
 
-function ReportDetail({ label, value }: { label: string; value: string }) {
+function ReportDetail({
+    label,
+    value,
+    richText = false,
+}: {
+    label: string;
+    value: string;
+    richText?: boolean;
+}) {
     return (
         <div>
             <p className="text-xs font-medium text-muted-foreground uppercase">
                 {label}
             </p>
-            <p className="mt-1 text-sm whitespace-pre-wrap">{value || '—'}</p>
+            {richText && value ? (
+                <div
+                    className="mt-1 text-sm whitespace-pre-wrap [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6"
+                    dangerouslySetInnerHTML={{ __html: value }}
+                />
+            ) : (
+                <p className="mt-1 text-sm whitespace-pre-wrap">
+                    {value || '—'}
+                </p>
+            )}
         </div>
     );
 }

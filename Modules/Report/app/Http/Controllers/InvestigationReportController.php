@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Grievance\Models\Grievance;
+use Modules\Grievance\Services\ResolutionDraftSanitizer;
 use Modules\Report\Http\Requests\InvestigationReportRequest;
 use Modules\Report\Models\InvestigationReport;
 
@@ -148,22 +149,29 @@ class InvestigationReportController extends Controller
             'investigating_officer_name' => $investigator?->name ?? '—',
             'report_date' => $reportDate?->format('Y-m-d'),
             'finding' => $finding,
-            'grievance_details' => $grievance->description,
-            'investigation_process' => $investigationActions
+            'grievance_details' => $this->sanitizeReportContent($grievance->description),
+            'investigation_process' => $this->sanitizeReportContent($investigationActions
                 ->flatMap(fn ($action) => $action->data['investigation_activities'] ?? [])
                 ->pluck('description')
                 ->filter()
-                ->implode("\n"),
-            'review_details' => $investigationActions
+                ->implode("\n")),
+            'review_details' => $this->sanitizeReportContent($investigationActions
                 ->flatMap(fn ($action) => $action->data['investigation_activities'] ?? [])
                 ->pluck('findings')
                 ->filter()
-                ->implode("\n"),
+                ->implode("\n")),
             'proposed_resolution' => $resolution
-                ? trim(html_entity_decode(strip_tags($resolution->resolution_text), ENT_QUOTES | ENT_HTML5))
+                ? $this->sanitizeReportContent($resolution->resolution_text)
                 : null,
             'updated_by' => null,
         ];
+    }
+
+    private function sanitizeReportContent(?string $content): ?string
+    {
+        return $content === null
+            ? null
+            : app(ResolutionDraftSanitizer::class)->sanitize($content);
     }
 
     /**
@@ -269,7 +277,10 @@ class InvestigationReportController extends Controller
     {
         $grievances = Grievance::query()
             ->whereNotNull('reference_no')
-            ->with(['assignedOfficer:id,name', 'caseManagement.allocatedInvestigator:id,name'])
+            ->with([
+                'assignedOfficer:id,first_name,middle_name,last_name',
+                'caseManagement.allocatedInvestigator:id,first_name,middle_name,last_name',
+            ])
             ->latest('created_at')
             ->get(['id', 'reference_no', 'complainant_name', 'description', 'assigned_officer_id'])
             ->map(fn (Grievance $grievance): array => [

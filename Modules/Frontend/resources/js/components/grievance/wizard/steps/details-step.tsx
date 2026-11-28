@@ -3,15 +3,13 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { usePage } from '@inertiajs/react';
 import { Mic, MicOff } from 'lucide-react';
 import { DANGER } from '@modules/Frontend/constants/grievance';
 import { useGrievanceMeta } from '@modules/Frontend/context/grievance-meta';
-import { useGeminiDictation } from '@modules/Frontend/hooks/use-gemini-dictation';
 import { useGrievanceText } from '@modules/Frontend/hooks/use-grievance-text';
+import { useSpeechToText } from '@modules/Frontend/hooks/use-speech-to-text';
 import { MIN_DESCRIPTION_LENGTH } from '@modules/Frontend/lib/grievance/step-validation';
 import { useI18n } from '@modules/Frontend/pages/site-shared';
-import type { FileGrievancePageProps } from '@modules/Frontend/types/grievance';
 import type { StepProps } from '@modules/Frontend/types/grievance-form';
 import { RequiredMark } from './required-mark';
 
@@ -22,13 +20,10 @@ export function DetailsStep({
 }: StepProps & { setMetadata: (key: string, value: string) => void }) {
     const gp = useGrievanceText();
     const { categories } = useGrievanceMeta();
-    const page = usePage();
-    const { speechToText } = page.props as typeof page.props &
-        FileGrievancePageProps;
     const { lang } = useI18n();
 
-    const speech = useGeminiDictation(
-        lang === 'st' ? 'Sesotho' : (speechToText?.language ?? 'English'),
+    const speech = useSpeechToText(
+        lang === 'st' ? 'st-LS' : 'en-ZA',
         (transcript) => {
             const existing = form.description.trimEnd();
             setField(
@@ -37,8 +32,6 @@ export function DetailsStep({
             );
         },
     );
-    const voiceAvailable = speechToText?.enabled !== false;
-
     const category = categories.find((c) => c.id === form.category_id) ?? null;
     const remaining = MIN_DESCRIPTION_LENGTH - form.description.trim().length;
 
@@ -60,7 +53,8 @@ export function DetailsStep({
 
             <div>
                 <Label className="mb-2 block text-sm font-semibold">
-                    {gp.happened}<RequiredMark />
+                    {gp.happened}
+                    <RequiredMark />
                 </Label>
 
                 <div
@@ -74,29 +68,27 @@ export function DetailsStep({
                         type="button"
                         variant="outline"
                         size="sm"
-                        disabled={!voiceAvailable || speech.transcribing}
-                        aria-pressed={speech.recording}
-                        onClick={speech.recording ? speech.stop : speech.start}
+                        disabled={!speech.supported}
+                        aria-pressed={speech.listening}
+                        onClick={speech.listening ? speech.stop : speech.start}
                         className="gap-1.5"
                     >
-                        {speech.recording ? (
+                        {speech.listening ? (
                             <MicOff className="h-4 w-4" />
                         ) : (
                             <Mic className="h-4 w-4" />
                         )}
-                        {speech.recording ? gp.stopDictation : gp.dictate}
+                        {speech.listening ? gp.stopDictation : gp.dictate}
                     </Button>
                     <span
                         className="text-xs"
                         style={{ color: 'var(--text-secondary)' }}
                     >
-                        {!voiceAvailable
-                              ? gp.speechError
-                              : speech.transcribing
-                                ? gp.speechTranscribing
-                                : speech.recording
-                                ? gp.speechListening
-                                : gp.speechHint}
+                        {!speech.supported
+                            ? gp.speechUnsupported
+                            : speech.listening
+                              ? gp.speechListening
+                              : gp.speechHint}
                     </span>
                     {speech.error && (
                         <span
@@ -104,7 +96,7 @@ export function DetailsStep({
                             className="w-full text-xs"
                             style={{ color: DANGER }}
                         >
-                            {speech.error || gp.speechError}
+                            {gp.speechError}
                         </span>
                     )}
                 </div>
