@@ -8,20 +8,72 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { WORKFLOW_FILE_ACCEPT } from '@modules/Grievance/constants/workflow';
 import { useWorkflowForm } from '../../context/workflow-form-context';
-import { useGrievanceOptions } from '../../hooks/use-grievance-options';
 import type { InvestigationActivity } from '../../types/grievance';
 import { todayIso } from '../../utils/dates';
-import { WfCheckbox, WfRadio, WfText, WfTextarea } from './wf-fields';
+import { WfText, WfTextarea } from './wf-fields';
 
-/** Everything shown in the Investigation tab while the officer is working the case. */
+/** Investigation activities and their audit history. */
 export function InvestigationEditor() {
     return (
         <>
             <InvestigatorSection />
             <ActivitiesSection />
-            <OutcomeSection />
-            <RecommendationSection />
         </>
+    );
+}
+
+export function InvestigationOutcomeFields() {
+    const { t } = useTranslation();
+    const { form } = useWorkflowForm();
+    const outcome = form.data.workflow_data.investigation_outcome ?? '';
+
+    return (
+        <FormSection title={t('Investigation outcome')} columns={false}>
+            <div className="space-y-2">
+                <label
+                    htmlFor="investigation_outcome"
+                    className="text-sm font-medium"
+                >
+                    {t('Is the grievance resolved?')}
+                </label>
+                <select
+                    id="investigation_outcome"
+                    required
+                    value={outcome}
+                    onChange={(event) =>
+                        form.setData((current) => ({
+                            ...current,
+                            officer_id: '',
+                            officer_role: '',
+                            office_id: '',
+                            workflow_data: {
+                                ...current.workflow_data,
+                                investigation_outcome: event.target.value,
+                                not_resolved_reason: '',
+                            },
+                        }))
+                    }
+                    className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                >
+                    <option value="">{t('Select outcome')}</option>
+                    <option value="resolved">{t('Resolved')}</option>
+                    <option value="not_resolved">{t('Not resolved')}</option>
+                </select>
+                {form.errors['workflow_data.investigation_outcome'] && (
+                    <p className="text-sm text-destructive">
+                        {form.errors['workflow_data.investigation_outcome']}
+                    </p>
+                )}
+            </div>
+            {outcome === 'not_resolved' && (
+                <WfTextarea
+                    name="not_resolved_reason"
+                    rows={4}
+                    required
+                    label={t('Why is it not resolved?')}
+                />
+            )}
+        </FormSection>
     );
 }
 
@@ -50,7 +102,7 @@ function InvestigatorSection() {
 
 export function ActivitiesSection() {
     const { t } = useTranslation();
-    const { form } = useWorkflowForm();
+    const { form, saveInvestigationActivities, submitting } = useWorkflowForm();
     const { data, errors, setData } = form;
     const activities = data.investigation_activities;
 
@@ -69,38 +121,44 @@ export function ActivitiesSection() {
     const remainingSlots = Math.max(0, 10 - data.documents.length - uploaded);
 
     return (
-        <FormSection
-            title={t('Key investigation activities')}
-            columns={false}
-            compact
-        >
-            <div className="flex justify-end">
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                        setData('investigation_activities', [
-                            ...activities,
-                            {
-                                description: '',
-                                date: todayIso(),
-                                persons_involved: '',
-                                findings: '',
-                                document_indexes: [],
-                                supporting_files: [],
-                            },
-                        ])
-                    }
-                >
-                    {t('Add activity')}
-                </Button>
+        <section className="space-y-3 rounded-lg border border-sky-200 bg-sky-50/60 p-3 dark:border-sky-900 dark:bg-sky-950/20">
+            <div className="flex items-center justify-between gap-3">
+                <div>
+                    <h3 className="text-sm font-semibold">
+                        {t('Key investigation activities')}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                        {t('Record dated activities and supporting evidence.')}
+                    </p>
+                </div>
+                <div className="flex justify-end">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                            setData('investigation_activities', [
+                                ...activities,
+                                {
+                                    description: '',
+                                    date: todayIso(),
+                                    persons_involved: '',
+                                    findings: '',
+                                    document_indexes: [],
+                                    supporting_files: [],
+                                },
+                            ])
+                        }
+                    >
+                        {t('Add activity')}
+                    </Button>
+                </div>
             </div>
 
             {activities.map((activity, index) => (
                 <article
                     key={index}
-                    className="grid gap-2 rounded-md bg-muted/30 p-2 sm:grid-cols-2"
+                    className="grid gap-2 rounded-md border border-sky-200/80 bg-background p-3 shadow-sm sm:grid-cols-2 dark:border-sky-900"
                 >
                     <div className="col-span-full flex items-center justify-between">
                         <span className="text-sm font-medium">
@@ -193,73 +251,49 @@ export function ActivitiesSection() {
                     {errors.documents}
                 </p>
             )}
-        </FormSection>
+            {errors.investigation_activities && (
+                <p role="alert" className="text-sm text-destructive">
+                    {errors.investigation_activities}
+                </p>
+            )}
+            <div className="flex justify-end">
+                <Button
+                    type="button"
+                    disabled={submitting || activities.length === 0}
+                    onClick={saveInvestigationActivities}
+                >
+                    {submitting
+                        ? t('Saving…')
+                        : t('Save investigation activities')}
+                </Button>
+            </div>
+        </section>
     );
 }
 
-function OutcomeSection() {
+export function ResolutionDraftProposal() {
     const { t } = useTranslation();
-    const { wd, form } = useWorkflowForm();
+    const { form, workflowStep } = useWorkflowForm();
 
-    // Outcome is only asked when finishing the level, not when saving a dated finding.
-    if (form.data.workflow_decision !== 'approve') return null;
+    if (
+        (workflowStep?.step_number !== 4 &&
+            form.data.workflow_data.investigation_outcome !== 'resolved') ||
+        form.data.workflow_decision !== 'approve'
+    ) {
+        return null;
+    }
 
     return (
-        <FormSection title={t('Investigation outcome')} columns={false}>
-            <WfRadio
-                name="investigation_outcome"
-                legend={t('Investigation outcome')}
-                options={[
-                    { value: 'resolved', label: t('Resolved') },
-                    {
-                        value: 'not_resolved',
-                        label: t(
-                            'Not resolved — escalate to next workflow level',
-                        ),
-                    },
-                ]}
-            />
-            {wd.investigation_outcome === 'resolved' && (
-                <WfTextarea
-                    name="resolution_description"
-                    rows={4}
-                    label={t('Resolution description')}
-                />
-            )}
-            {wd.investigation_outcome === 'not_resolved' && (
-                <WfTextarea
-                    name="not_resolved_reason"
-                    rows={4}
-                    label={t(
-                        'Reason for not resolving — this will be escalated',
-                    )}
-                />
-            )}
-        </FormSection>
-    );
-}
-
-function RecommendationSection() {
-    const { t } = useTranslation();
-    const { wd } = useWorkflowForm();
-    const { recommendation } = useGrievanceOptions();
-
-    return (
-        <FormSection title={t('Recommendation')}>
-            <WfCheckbox
-                name="recommendations"
-                legend={t('Recommendation (select all that apply)')}
-                options={recommendation}
-            />
-            {wd.recommendations.split(',').includes('other') && (
-                <WfText
-                    name="recommendation_other"
-                    label={t('Specify other recommendation')}
-                />
-            )}
-            <WfTextarea
-                name="recommendation_description"
-                label={t('Description of recommendation')}
+        <FormSection
+            title={t('Resolution proposal for Grievance Manager')}
+            columns={false}
+        >
+            <RichTextEditor
+                id="resolution_html"
+                label={t('Proposed resolution and action')}
+                value={form.data.resolution_html}
+                onChange={(value) => form.setData('resolution_html', value)}
+                error={form.errors.resolution_html}
             />
         </FormSection>
     );

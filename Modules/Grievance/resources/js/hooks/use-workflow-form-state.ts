@@ -3,9 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
 import type { Grievance } from '@modules/Grievance/pages/Grievances/columns';
-import type {
-    LookupOption,
-} from '../Lookup/lookup';
+import type { LookupOption } from '../Lookup/lookup';
 import type {
     InvestigationActivity,
     ResolutionDraft,
@@ -13,7 +11,6 @@ import type {
     WorkflowFormValues,
     WorkflowStep,
 } from '../types/grievance';
-
 
 import { makeCaseValue } from '../utils/case-value';
 import { buildWorkflowData, initialDecision } from '../utils/initial-values';
@@ -49,6 +46,7 @@ export function useWorkflowFormState({
         ),
         officer_role: '',
         officer_id: '',
+        project_id: grievance.project?.id ? String(grievance.project.id) : '',
         remarks: grievance.remarks ?? '',
         documents: [],
         acknowledgement_document: null,
@@ -70,6 +68,62 @@ export function useWorkflowFormState({
             ...current,
             workflow_data: { ...current.workflow_data, [field]: value },
         }));
+
+    const saveInvestigationActivities = () => {
+        const { data } = form;
+        form.clearErrors();
+
+        if (!workflowStep || workflowStep.action_type !== 'investigation') {
+            form.setError(
+                'investigation_activities',
+                'Investigation activities can only be saved at an investigation level.',
+            );
+
+            return;
+        }
+
+        if (data.investigation_activities.length === 0) {
+            form.setError(
+                'investigation_activities',
+                'Add at least one investigation activity before saving.',
+            );
+
+            return;
+        }
+
+        const activityFiles = data.investigation_activities.flatMap(
+            (activity) => activity.supporting_files ?? [],
+        );
+        let documentIndex = 0;
+        const investigation_activities = data.investigation_activities.map(
+            ({ supporting_files = [], ...activity }) => ({
+                ...activity,
+                document_indexes: supporting_files.map(() => documentIndex++),
+            }),
+        );
+
+        router.post(
+            route('grievances.workflow-action', grievance.id),
+            {
+                decision: 'record_finding',
+                reason: null,
+                workflow_data: buildWorkflowPayload({}),
+                documents: activityFiles,
+                investigation_activities,
+            },
+            {
+                preserveScroll: true,
+                forceFormData: true,
+                onStart: () => setSubmitting(true),
+                onFinish: () => setSubmitting(false),
+                onSuccess: () => form.setData('investigation_activities', []),
+                onError: (errs: Record<string, string>) =>
+                    form.setError(
+                        errs as Record<keyof WorkflowFormValues, string>,
+                    ),
+            },
+        );
+    };
 
     const submitAction = () => {
         const { data } = form;
@@ -94,12 +148,14 @@ export function useWorkflowFormState({
 
         if (data.workflow_decision === 'reject' && !data.remarks.trim()) {
             form.setError('remarks', 'Rejection remarks are required.');
+
             return;
         }
 
         // reject and acknowledge send the same payload
         if (['reject', 'acknowledge'].includes(data.workflow_decision)) {
             router.post(url, base, options);
+
             return;
         }
 
@@ -108,6 +164,7 @@ export function useWorkflowFormState({
                 'remarks',
                 'There is no active configured workflow step.',
             );
+
             return;
         }
 
@@ -131,6 +188,7 @@ export function useWorkflowFormState({
                 office_id: data.office_id,
                 officer_role: data.officer_role,
                 officer_id: data.officer_id,
+                project_id: data.project_id,
                 resolution_html: data.resolution_html,
                 documents: [...data.documents, ...activityFiles],
                 investigation_activities,
@@ -139,24 +197,31 @@ export function useWorkflowFormState({
         );
     };
 
-    const savedActivities = workflowActions.flatMap((action) => {
-        const list = action.data?.investigation_activities;
+    const savedActivities = workflowActions
+        .filter(
+            (action) =>
+                action.from_step_number === workflowStep?.step_number &&
+                action.actor_id === grievance.assigned_officer_id,
+        )
+        .flatMap((action) => {
+            const list = action.data?.investigation_activities;
 
-        return Array.isArray(list)
-            ? list.map((activity, index) => ({
-                  ...(activity as InvestigationActivity),
-                  saved_by: action.actor,
-                  saved_at: action.created_at,
-                  key: `${action.id}-${index}`,
-              }))
-            : [];
-    });
+            return Array.isArray(list)
+                ? list.map((activity, index) => ({
+                      ...(activity as InvestigationActivity),
+                      saved_by: action.actor,
+                      saved_at: action.created_at,
+                      key: `${action.id}-${index}`,
+                  }))
+                : [];
+        });
 
     return {
         form,
         caseValue,
         setWd,
         submitAction,
+        saveInvestigationActivities,
         submitting,
         savedActivities,
     };

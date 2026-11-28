@@ -11,16 +11,20 @@ type ResolutionState = 'proposed' | 'approved' | 'confirmed' | 'rejected';
 
 const resolveState = (r: Resolution): ResolutionState => {
     if (r.rejected_reason) {
-return 'rejected';
-}
+        return 'rejected';
+    }
 
-    if (r.complainant_confirmed_at) {
-return 'confirmed';
-}
+    if (
+        r.complainant_confirmed_at ||
+        (r.grievance?.complainant_satisfaction === 'satisfied' &&
+            r.grievance.complainant_satisfaction_at)
+    ) {
+        return 'confirmed';
+    }
 
     if (r.approved_at) {
-return 'approved';
-}
+        return 'approved';
+    }
 
     return 'proposed';
 };
@@ -66,6 +70,11 @@ export function ResolutionViewContent({
     resolution: r,
 }: ResolutionViewContentProps) {
     const state = resolveState(r);
+    const confirmedAt =
+        r.complainant_confirmed_at ??
+        (r.grievance?.complainant_satisfaction === 'satisfied'
+            ? (r.grievance.complainant_satisfaction_at ?? null)
+            : null);
 
     return (
         <div className="space-y-5">
@@ -76,9 +85,7 @@ export function ResolutionViewContent({
             <div className="grid grid-cols-2 gap-4">
                 <Field
                     label="Grievance"
-                    value={
-                        r.grievance?.reference_no ?? `#${r.grievance_id}`
-                    }
+                    value={r.grievance?.reference_no ?? `#${r.grievance_id}`}
                 />
                 <Field
                     label="Proposed By"
@@ -91,9 +98,12 @@ export function ResolutionViewContent({
             <Field
                 label="Resolution"
                 value={
-                    <p className="rounded-md border bg-muted/30 p-3 whitespace-pre-wrap">
-                        {r.resolution_text}
-                    </p>
+                    <div
+                        className="rounded-md border bg-muted/30 p-3"
+                        dangerouslySetInnerHTML={{
+                            __html: r.resolution_text,
+                        }}
+                    />
                 }
             />
 
@@ -129,10 +139,8 @@ export function ResolutionViewContent({
                 <Field
                     label="Complainant Confirmed At"
                     value={
-                        r.complainant_confirmed_at
-                            ? new Date(
-                                  r.complainant_confirmed_at,
-                              ).toLocaleString()
+                        confirmedAt
+                            ? new Date(confirmedAt).toLocaleString()
                             : '—'
                     }
                 />

@@ -125,6 +125,7 @@ class GrievanceRegistrationService
                 'preferred_language' => $data->preferredLanguage,
                 'metadata' => $data->metadata,
                 'public_duplicate_fingerprint' => $this->publicDuplicateFingerprint($data),
+                'possible_duplicate_ids' => $data->possibleDuplicateIds ?: null,
                 'ai_suggested_category_id' => null,
                 'ai_confidence' => null,
             ]);
@@ -290,6 +291,7 @@ class GrievanceRegistrationService
                 'location_accuracy_meters' => $data->locationAccuracyMeters,
                 'preferred_language' => $data->preferredLanguage,
                 'metadata' => $data->metadata,
+                'possible_duplicate_ids' => $data->possibleDuplicateIds ?: null,
                 'ai_suggested_category_id' => null,
                 'ai_confidence' => null,
             ]);
@@ -611,7 +613,7 @@ class GrievanceRegistrationService
 
     public function track(string $referenceNo, ?string $contact): ?Grievance
     {
-        return $this->grievances->findForTracking($referenceNo, $contact);
+        return $this->grievances->findForPublicTracking($referenceNo);
     }
 
     public function addCitizenMessage(Grievance $grievance, string $contact, string $body): ?GrievanceMessage

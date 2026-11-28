@@ -19,8 +19,8 @@ use Laravel\Sanctum\HasApiTokens;
 use Modules\Grievance\Models\Grievance;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
-use Modules\Master\Models\Section;
 use Modules\Master\Models\Project;
+use Modules\Master\Models\Section;
 use Modules\UserManagement\Models\Office;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -39,7 +39,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'username', 'email', 'phone', 'bio', 'status',
+#[Fillable(['name', 'first_name', 'middle_name', 'last_name', 'username', 'email', 'phone', 'bio', 'status',
     'office_id', 'district_id', 'division_id', 'section_id', 'project_id',
     'language', 'locale', 'password',
 ])]
@@ -73,7 +73,29 @@ class User extends Authenticatable implements HasMedia
         ];
     }
 
-    protected $appends = ['role_names', 'avatar_url'];
+    protected $appends = ['name', 'full_name', 'role_names', 'avatar_url'];
+
+    public function getNameAttribute(): string
+    {
+        return $this->getFullNameAttribute();
+    }
+
+    public function setNameAttribute(?string $name): void
+    {
+        $parts = preg_split('/\s+/', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $this->attributes['first_name'] = array_shift($parts) ?? '';
+        $this->attributes['last_name'] = count($parts) > 0 ? array_pop($parts) : '';
+        $this->attributes['middle_name'] = $parts === [] ? null : implode(' ', $parts);
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return collect([
+            $this->attributes['first_name'] ?? null,
+            $this->attributes['middle_name'] ?? null,
+            $this->attributes['last_name'] ?? null,
+        ])->filter(fn (?string $part): bool => filled($part))->implode(' ');
+    }
 
     public function getRoleNamesAttribute(): string
     {

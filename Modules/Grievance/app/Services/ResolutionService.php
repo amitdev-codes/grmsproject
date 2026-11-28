@@ -65,8 +65,8 @@ class ResolutionService
     protected function userOptions(): Collection
     {
         return User::query()
-            ->select(['id', 'name'])
-            ->orderBy('name')
+            ->select(['id', 'first_name', 'middle_name', 'last_name'])
+            ->orderBy('first_name')
             ->get();
     }
 
@@ -85,6 +85,17 @@ class ResolutionService
 
     public function update(Resolution $resolution, array $data): Resolution
     {
+        if (array_key_exists('resolution_text', $data)) {
+            $data['resolution_text'] = app(ResolutionDraftSanitizer::class)
+                ->sanitize($data['resolution_text']);
+
+            if (trim(strip_tags($data['resolution_text'])) === '') {
+                throw ValidationException::withMessages([
+                    'resolution_text' => 'Enter resolution details before saving.',
+                ]);
+            }
+        }
+
         $this->repository->update($resolution, $data);
 
         return $resolution->refresh();

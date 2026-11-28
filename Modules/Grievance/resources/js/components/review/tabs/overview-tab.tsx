@@ -61,6 +61,9 @@ export function OverviewTab() {
                         <InfoItem label={t('District')}>
                             {grievance.district?.name}
                         </InfoItem>
+                        <InfoItem label={t('Region')}>
+                            {grievance.division?.name}
+                        </InfoItem>
                         <InfoItem label={t('Address')}>
                             {grievance.location_description}
                         </InfoItem>
@@ -80,6 +83,27 @@ export function OverviewTab() {
                     </dl>
                 </FormSection>
             </Panel>
+
+            {grievance.latitude != null &&
+                grievance.longitude != null &&
+                Number.isFinite(Number(grievance.latitude)) &&
+                Number.isFinite(Number(grievance.longitude)) && (
+                    <Panel title={t('Incident location snapshot')}>
+                        <iframe
+                            title={t('Map showing the incident location')}
+                            src={openStreetMapEmbedUrl(
+                                Number(grievance.latitude),
+                                Number(grievance.longitude),
+                            )}
+                            className="h-64 w-full rounded-md border"
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                        />
+                        <p className="mt-2 text-xs text-muted-foreground">
+                            {grievance.latitude}, {grievance.longitude}
+                        </p>
+                    </Panel>
+                )}
 
             <Panel title={t('Grievance intake details')}>
                 <dl className="grid gap-4 sm:grid-cols-2">
@@ -108,4 +132,16 @@ export function OverviewTab() {
             </Panel>
         </TabsContent>
     );
+}
+
+function openStreetMapEmbedUrl(latitude: number, longitude: number): string {
+    const offset = 0.008;
+    const bounds = [
+        longitude - offset,
+        latitude - offset,
+        longitude + offset,
+        latitude + offset,
+    ].join(',');
+
+    return `https://www.openstreetmap.org/export/embed.html?bbox=${bounds}&layer=mapnik&marker=${latitude}%2C${longitude}`;
 }

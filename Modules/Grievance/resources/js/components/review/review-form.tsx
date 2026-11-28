@@ -10,7 +10,7 @@ import {
     WorkflowFormContext,
     useWorkflowForm,
 } from '../../context/workflow-form-context';
-import type {WorkflowFormContextValue} from '../../context/workflow-form-context';
+import type { WorkflowFormContextValue } from '../../context/workflow-form-context';
 import { useAssignmentOptions } from '../../hooks/use-assignment-options';
 import { useWorkflowFormState } from '../../hooks/use-workflow-form-state';
 import { useWorkflowPermissions } from '../../hooks/use-workflow-permissions';
@@ -24,6 +24,9 @@ import { OverviewTab } from './tabs/overview-tab';
 export default function ReviewForm({
     grievance,
     channels,
+    projectTypes = [],
+    projects = [],
+    roleOptions = [],
     divisions,
     sections,
     offices = [],
@@ -31,6 +34,7 @@ export default function ReviewForm({
     workflowStep = null,
     workflowActions = [],
     resolutionDraft = null,
+    readOnly = false,
 }: ReviewFormProps) {
     const { t } = useTranslation();
     const { canOperateWorkflow } = useWorkflowPermissions(
@@ -42,6 +46,7 @@ export default function ReviewForm({
         caseValue,
         setWd,
         submitAction,
+        saveInvestigationActivities,
         submitting,
         savedActivities,
     } = useWorkflowFormState({
@@ -61,11 +66,16 @@ export default function ReviewForm({
     });
 
     const actionType = workflowStep?.action_type ?? '';
-    const canSubmitWorkflow = canOperateWorkflow && !!workflowStep;
+    const canSubmitWorkflow = !readOnly && canOperateWorkflow && !!workflowStep;
 
     const ctx: WorkflowFormContextValue = {
         grievance,
         channels,
+        offices,
+        officers,
+        projectTypes,
+        projects,
+        roleOptions,
         workflowStep,
         workflowActions,
         resolutionDraft,
@@ -84,11 +94,12 @@ export default function ReviewForm({
                 actionType === 'prepare_resolution'),
         options,
         submitAction,
+        saveInvestigationActivities,
         submitting,
     };
 
     const defaultTab =
-        actionType === 'investigation'
+        !readOnly && actionType === 'investigation'
             ? 'investigation'
             : canSubmitWorkflow
               ? 'action'
@@ -97,9 +108,11 @@ export default function ReviewForm({
     return (
         <WorkflowFormContext.Provider value={ctx}>
             <FormLayout
-                title={t('Review grievance')}
+                title={t(readOnly ? 'Grievance details' : 'Review grievance')}
                 description={t(
-                    'Case :ref · original intake details are read-only.',
+                    readOnly
+                        ? 'Full record and workflow history for case :ref.'
+                        : 'Case :ref · original intake details are read-only.',
                     {
                         ref: grievance.reference_no ?? '',
                     },
@@ -110,7 +123,11 @@ export default function ReviewForm({
                         icon: FileWarning,
                         href: route('grievances.index'),
                     },
-                    { label: t('Review grievance') },
+                    {
+                        label: t(
+                            readOnly ? 'Grievance details' : 'Review grievance',
+                        ),
+                    },
                 ]}
                 onSubmit={(e) => e.preventDefault()}
                 hideFooter
@@ -125,7 +142,9 @@ export default function ReviewForm({
                                 ['overview', t('Overview')],
                                 ['documents', t('Documents')],
                                 ['history', t('History')],
-                                ['investigation', t('Investigation')],
+                                ...(!readOnly
+                                    ? [['investigation', t('Investigation')]]
+                                    : []),
                                 ['action', t('Resolution & action')],
                             ].map(([value, label]) => (
                                 <TabsTrigger
@@ -141,7 +160,7 @@ export default function ReviewForm({
                         <OverviewTab />
                         <DocumentsTab />
                         <HistoryTab />
-                        <InvestigationTab />
+                        {!readOnly && <InvestigationTab />}
                         <ActionTab />
                     </Tabs>
                 </div>

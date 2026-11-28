@@ -134,7 +134,7 @@
             @endforelse
             <div class="callout" style="margin-top:16px">New grievances begin at the first active configured level. Decisions advance, return, or route cases according to each step's settings. The default workflow includes intake, formal submission, screening and allocation, acknowledgement, investigation, decision, closure, escalation, and case-level monitoring/reporting. Staff can attach private workflow documents. Digital signatures are not yet integrated; approved resolutions are not digitally signed.</div>
             <div class="callout" style="margin-top:12px">Workflow configuration is maintained from <strong>Grievances → Workflow</strong> and drives case routing and approval behavior.</div>
-            <div class="callout" style="margin-top:12px">AI is not used to classify grievances or make workflow decisions. When enabled, AI is used only to summarize aggregate dashboard and report statistics.</div>
+            <div class="callout" style="margin-top:12px">When enabled, AI classifies public grievances into an active category. Duplicate checks use the grievance system's internal fingerprinting and do not send grievance details to an AI provider.</div>
         </section>
         <section id="roles">
             <h2>Roles and access</h2>

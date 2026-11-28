@@ -115,7 +115,7 @@ export default function ErrorPage({ status }: Props) {
                                 className="size-3.5"
                                 aria-hidden="true"
                             />
-                            Roads Directorate · Government of Lesotho
+                            Roads Directorate
                         </p>
                     </section>
                 </main>

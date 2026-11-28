@@ -86,7 +86,12 @@ class GrievanceRepository implements GrievanceRepositoryInterface
     {
         return Grievance::query()
             ->with(['category', 'channel', 'district'])
+            ->when($filters['channel_id'] ?? null, fn ($q, $v) => $q->where('channel_id', $v))
             ->when($filters['channel'] ?? null, fn ($q, $v) => $q->whereHas('channel', fn ($q2) => $q2->where('code', $v)))
+            ->when($filters['priority'] ?? null, fn ($q, $v) => $v === 'medium'
+                ? $q->whereIn('priority', ['medium', 'normal'])
+                : $q->where('priority', $v))
+            ->when($filters['project_id'] ?? null, fn ($q, $v) => $q->where('project_id', $v))
             ->when($filters['status'] ?? null, fn ($q, $v) => is_array($v) ? $q->whereIn('status', $v) : $q->where('status', $v))
             ->when($filters['exclude_statuses'] ?? null, fn ($q, $statuses) => $q->whereNotIn('status', $statuses))
             ->when($filters['resolution_approved_by'] ?? null, fn ($q, $userId) => $q->whereHas(
@@ -98,8 +103,14 @@ class GrievanceRepository implements GrievanceRepositoryInterface
             ->when($filters['workflow_actionable_by'] ?? null, fn ($q, $user) => app(PendingGrievanceQueueService::class)
                 ->constrain($q, $user))
             ->when($filters['category_id'] ?? null, fn ($q, $v) => $q->where('grievance_category_id', $v))
-            ->when($filters['district_id'] ?? null, fn ($q, $v) => $q->where('district_id', $v))
-            ->when($filters['division_id'] ?? null, fn ($q, $v) => $q->where('division_id', $v))
+            ->when($filters['district_id'] ?? null, fn ($q, $v) => $q->where(function ($query) use ($v) {
+                $query->where('district_id', $v)
+                    ->orWhereHas('project', fn ($project) => $project->where('district_id', $v));
+            }))
+            ->when($filters['division_id'] ?? null, fn ($q, $v) => $q->where(function ($query) use ($v) {
+                $query->where('division_id', $v)
+                    ->orWhereHas('project', fn ($project) => $project->where('division_id', $v));
+            }))
             ->when($filters['section_id'] ?? null, fn ($q, $v) => $q->where('section_id', $v))
             ->when($filters['assigned_officer_id'] ?? null, fn ($q, $v) => $q->where('assigned_officer_id', $v))
             ->when($filters['workflow_forwarded_by_user_id'] ?? null, fn ($q, $userId) => $q->whereHas(
@@ -192,29 +203,83 @@ class GrievanceRepository implements GrievanceRepositoryInterface
     public function findForTracking(string $referenceNo, ?string $contact): ?Grievance
     {
         $referenceNo = strtoupper(trim($referenceNo));
-        $grievance = Grievance::with(['category', 'channel', 'district', 'statusHistories', 'messages', 'resolutions'])
+        $grievance = $this->findByPublicIdentifier($referenceNo);
+
+        if ($grievance) {
+            if ($grievance->is_anonymous) {
+                return $grievance;
+            }
+
+            return $contact && $this->contactMatchesGrievance($grievance, $contact)
+                ? $grievance
+                : null;
+        }
+
+        $contactLookup = trim($referenceNo);
+        $contactQuery = Grievance::query()->where('is_anonymous', false);
+
+        if (str_contains($contactLookup, '@')) {
+            $contactQuery->whereRaw('LOWER(complainant_email) = ?', [strtolower($contactLookup)]);
+        } else {
+            $normalizedPhone = $this->normalizePhone($contactLookup);
+
+            if (strlen($normalizedPhone) < 8) {
+                return null;
+            }
+
+            $phoneSuffix = substr($normalizedPhone, -4);
+            $contactQuery->where(function ($query) use ($phoneSuffix) {
+                $query->where('complainant_phone', 'like', "%{$phoneSuffix}%")
+                    ->orWhere('complainant_mobile_phone', 'like', "%{$phoneSuffix}%");
+            });
+        }
+
+        $matches = $contactQuery->get()
+            ->filter(fn (Grievance $candidate) => $this->contactMatchesGrievance($candidate, $contactLookup));
+
+        if ($matches->count() !== 1) {
+            return null;
+        }
+
+        return $this->findByPublicIdentifier((string) $matches->first()->tracking_no);
+    }
+
+    public function findForPublicTracking(string $lookup): ?Grievance
+    {
+        return $this->findByPublicIdentifier($lookup)
+            ?? $this->findForTracking($lookup, null);
+    }
+
+    protected function findByPublicIdentifier(string $identifier): ?Grievance
+    {
+        return Grievance::with(['category', 'channel', 'district', 'statusHistories', 'messages', 'resolutions'])
             ->where(fn ($query) => $query
-                ->whereRaw('UPPER(tracking_no) = ?', [$referenceNo])
-                ->orWhereRaw('UPPER(reference_no) = ?', [$referenceNo]))
+                ->whereRaw('UPPER(tracking_no) = ?', [strtoupper(trim($identifier))])
+                ->orWhereRaw('UPPER(reference_no) = ?', [strtoupper(trim($identifier))]))
             ->first();
+    }
 
-        if (! $grievance) {
-            return null;
-        }
-
-        if ($grievance->is_anonymous) {
-            return $grievance; // reference number is the only credential by design
-        }
-
-        if (! $contact) {
-            return null;
-        }
-
+    protected function contactMatchesGrievance(Grievance $grievance, string $contact): bool
+    {
         $contact = trim($contact);
-        $matchesPhone = $grievance->complainant_phone && $this->normalizePhone($grievance->complainant_phone) === $this->normalizePhone($contact);
-        $matchesEmail = $grievance->complainant_email && strcasecmp($grievance->complainant_email, $contact) === 0;
+        $matchesPhone = $grievance->complainant_phone
+            && $this->phoneNumbersMatch($grievance->complainant_phone, $contact);
+        $matchesMobile = $grievance->complainant_mobile_phone
+            && $this->phoneNumbersMatch($grievance->complainant_mobile_phone, $contact);
+        $matchesEmail = $grievance->complainant_email
+            && strcasecmp($grievance->complainant_email, $contact) === 0;
 
-        return ($matchesPhone || $matchesEmail) ? $grievance : null;
+        return (bool) ($matchesPhone || $matchesMobile || $matchesEmail);
+    }
+
+    protected function phoneNumbersMatch(string $stored, string $provided): bool
+    {
+        $storedDigits = $this->normalizePhone($stored);
+        $providedDigits = $this->normalizePhone($provided);
+
+        return strlen($storedDigits) >= 8
+            && strlen($providedDigits) >= 8
+            && substr($storedDigits, -8) === substr($providedDigits, -8);
     }
 
     protected function normalizePhone(string $phone): string
@@ -236,13 +301,26 @@ class GrievanceRepository implements GrievanceRepositoryInterface
 
     public function recordComplainantSatisfaction(Grievance $grievance, string $satisfaction): bool
     {
-        return Grievance::query()
-            ->whereKey($grievance->getKey())
-            ->whereNull('complainant_satisfaction')
-            ->update([
-                'complainant_satisfaction' => $satisfaction,
-                'complainant_satisfaction_at' => now(),
-            ]) === 1;
+        return DB::transaction(function () use ($grievance, $satisfaction): bool {
+            $recordedAt = now();
+            $updated = Grievance::query()
+                ->whereKey($grievance->getKey())
+                ->whereNull('complainant_satisfaction')
+                ->update([
+                    'complainant_satisfaction' => $satisfaction,
+                    'complainant_satisfaction_at' => $recordedAt,
+                ]) === 1;
+
+            if ($updated && $satisfaction === 'satisfied') {
+                $grievance->resolutions()
+                    ->whereNotNull('approved_at')
+                    ->latest('approved_at')
+                    ->first()
+                    ?->update(['complainant_confirmed_at' => $recordedAt]);
+            }
+
+            return $updated;
+        });
     }
     // EloquentGrievanceRepository
 

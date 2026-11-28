@@ -10,6 +10,7 @@ use Modules\Master\Models\Division;
 use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
 use Modules\UserManagement\Models\Office;
+use Modules\UserManagement\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 class UserSeeder extends Seeder
@@ -299,7 +300,7 @@ class UserSeeder extends Seeder
             $user = User::updateOrCreate(
                 ['email' => $fixed['email']],
                 [
-                    'name' => $fixed['name'],
+                    ...$this->nameFields($fixed['name']),
                     'username' => $fixed['username'],
                     'phone' => $fixed['phone'] ?? $this->lesothoPhone(),
                     'password' => bcrypt('password'), // ⚠ dev-only
@@ -352,7 +353,7 @@ class UserSeeder extends Seeder
                 $user = User::updateOrCreate(
                     ['email' => $email],
                     [
-                        'name' => "{$role} {$number}",
+                        ...$this->nameFields("{$role} {$number}"),
                         'username' => $username,
                         'phone' => $this->lesothoPhone(),
                         'password' => bcrypt('password'), // ⚠ dev-only
@@ -370,6 +371,57 @@ class UserSeeder extends Seeder
                 );
 
                 $user->syncRoles([$role]);
+            }
+        }
+
+        foreach (Project::query()->with('projectType')->get() as $project) {
+            $projectType = $project->projectType;
+            if (! $projectType) {
+                continue;
+            }
+
+            $office = Office::query()->where('code', $projectType->office)->first();
+            if (! $office) {
+                throw new \RuntimeException("Office {$projectType->office} must exist before project staff are seeded.");
+            }
+
+            $workflowRoleCodes = array_unique([
+                ...($projectType->assigned_role ?? []),
+                'PROJECT_SUPERVISOR',
+                'REGIONAL_MANAGER',
+            ]);
+
+            foreach ($workflowRoleCodes as $roleCode) {
+                $role = Role::query()->where('code', $roleCode)->first();
+                if (! $role) {
+                    throw new \RuntimeException("Role {$roleCode} must exist before project staff are seeded.");
+                }
+
+                $workflowOfficeId = in_array($roleCode, $projectType->assigned_role ?? [], true)
+                    ? $office->id
+                    : Office::query()->where('code', 'RD_OFFICE')->value('id');
+
+                $user = User::updateOrCreate(
+                    ['email' => "workflow.{$project->id}.{$roleCode}@roads.gov.ls"],
+                    [
+                        ...$this->nameFields("{$role->name} — {$project->code}"),
+                        'username' => "workflow.{$project->id}.".strtolower($roleCode),
+                        'phone' => $this->lesothoPhone(),
+                        'password' => bcrypt('password'), // ⚠ dev-only
+                        'bio' => "Assigned to {$project->title}.",
+                        'office_id' => $workflowOfficeId,
+                        'district_id' => $project->district_id,
+                        'division_id' => $project->division_id,
+                        'section_id' => null,
+                        'project_id' => $project->id,
+                        'mfa_enabled' => false,
+                        'mfa_secret' => null,
+                        'status' => true,
+                        'email_verified_at' => now(),
+                    ],
+                );
+
+                $user->syncRoles([$role->name]);
             }
         }
 
@@ -434,7 +486,7 @@ class UserSeeder extends Seeder
                 $user = User::firstOrCreate(
                     ['email' => Str::slug($name, '.').'@'.($group['staff'] ? 'roads.gov.ls' : 'example.com')],
                     [
-                        'name' => $name,
+                        ...$this->nameFields($name),
                         'username' => fake()->unique()->userName(),
                         'phone' => $this->lesothoPhone(),
                         'password' => bcrypt('password'), // ⚠ dev-only
@@ -476,6 +528,22 @@ class UserSeeder extends Seeder
         $prefix = fake()->randomElement(['5', '6']);
 
         return '+266 '.$prefix.fake()->numerify('#######');
+    }
+
+    /**
+     * @return array{first_name: string, middle_name: ?string, last_name: string}
+     */
+    private function nameFields(string $name): array
+    {
+        $parts = preg_split('/\s+/', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $firstName = array_shift($parts) ?? '';
+        $lastName = count($parts) > 0 ? array_pop($parts) : '';
+
+        return [
+            'first_name' => $firstName,
+            'middle_name' => $parts === [] ? null : implode(' ', $parts),
+            'last_name' => $lastName,
+        ];
     }
 
     private function sampleUrls(): array

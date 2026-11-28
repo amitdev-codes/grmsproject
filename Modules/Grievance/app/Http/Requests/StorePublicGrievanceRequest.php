@@ -15,8 +15,8 @@ class StorePublicGrievanceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['nullable', 'integer', 'exists:grievance_categories,id'],
-            'district_id' => ['nullable', 'exists:districts,id'],
+            'category_id' => ['required', 'integer', 'exists:grievance_categories,id'],
+            'district_id' => ['required', 'exists:districts,id'],
             'division_id' => ['nullable', 'exists:divisions,id'],
             'project_id' => ['nullable', 'exists:projects,id'],
             'source_grievance_reference' => ['nullable', 'string', 'max:20', 'exists:grievances,reference_no'],
@@ -53,17 +53,19 @@ class StorePublicGrievanceRequest extends FormRequest
             'preferred_language' => ['nullable', 'in:en,st'],
             'is_anonymous' => ['required', 'boolean'],
             'complainant_acknowledged' => ['required', 'accepted'],
+            'ai_duplicate_check_consent' => ['sometimes', 'boolean'],
+            'similar_grievance_confirmed' => ['sometimes', 'boolean'],
             'complainant_signature_name' => ['nullable', 'string', 'max:255'],
             'complainant_signature_date' => ['required', 'date'],
             'contact_name' => ['nullable', 'string', 'max:255'],
-            'contact_phone' => ['nullable', 'string', 'max:20'],
+            'contact_phone' => ['exclude_if:is_anonymous,1', 'nullable', 'string', 'max:20', 'regex:/^\+266\s?[0-9]{8}$/'],
             'contact_email' => ['nullable', 'email', 'max:150'],
-            'complainant_title' => ['nullable', 'string', 'max:30'],
+            'complainant_title' => ['nullable', 'string', 'in:Mr,Mrs,Ms,Miss,Other', 'max:30'],
             'complainant_first_name' => ['nullable', 'string', 'max:100'],
             'complainant_surname' => ['nullable', 'string', 'max:100'],
             'complainant_address' => ['nullable', 'string', 'max:2000'],
             'complainant_postcode' => ['nullable', 'string', 'max:20'],
-            'complainant_mobile_phone' => ['nullable', 'string', 'max:30'],
+            'complainant_mobile_phone' => ['exclude_if:is_anonymous,1', 'nullable', 'string', 'max:30', 'regex:/^\+266\s?[0-9]{8}$/'],
             'preferred_contact_method' => ['nullable', 'in:mobile,phone,letter,email'],
             'metadata' => ['nullable', 'array'],
             'metadata.*' => ['nullable', 'string', 'max:255'],
@@ -78,6 +80,18 @@ class StorePublicGrievanceRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $v) {
+            if (! $this->boolean('is_anonymous')) {
+                foreach ([
+                    'complainant_title' => 'Select a title.',
+                    'complainant_first_name' => 'Enter your first name.',
+                    'complainant_address' => 'Enter your address.',
+                ] as $field => $message) {
+                    if (! $this->filled($field) && ! $v->errors()->has($field)) {
+                        $v->errors()->add($field, $message);
+                    }
+                }
+            }
+
             if (! $this->boolean('is_anonymous')
                 && ! $this->filled('contact_phone')
                 && ! $this->filled('complainant_mobile_phone')

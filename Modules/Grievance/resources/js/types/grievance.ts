@@ -1,5 +1,11 @@
-import type { CategoryOption,ChannelOption,DistrictOption,LookupOption,
-SectionOption,OfficerOption } from '@modules/Grievance/Lookup/lookup';
+import type {
+    CategoryOption,
+    ChannelOption,
+    DistrictOption,
+    LookupOption,
+    SectionOption,
+    OfficerOption,
+} from '@modules/Grievance/Lookup/lookup';
 import type { Grievance } from '@modules/Grievance/pages/Grievances/columns';
 
 export interface InvestigationActivity {
@@ -24,13 +30,46 @@ export interface GrievanceFormProps {
     sections: SectionOption[];
     offices?: LookupOption[];
     officers?: OfficerOption[];
+    projectTypes?: ProjectTypeOption[];
+    projects?: ProjectOption[];
+    roleOptions?: RoleOption[];
     workflowStep?: WorkflowStep | null;
     workflowActions?: WorkflowAction[];
     resolutionDraft?: ResolutionDraft | null;
+    readOnly?: boolean;
+}
+
+export interface ProjectTypeOption {
+    id: number;
+    code: string;
+    name: string;
+    category: string;
+    assigned_role: string[];
+    office: string;
+}
+
+export interface ProjectOption {
+    id: number;
+    code: string;
+    title: string;
+    status: string;
+    project_type_id: number;
+    project_type: ProjectTypeOption;
+    district_id: number;
+    district_name: string;
+    division_id: number;
+    division_name: string;
+}
+
+export interface RoleOption {
+    id: number;
+    name: string;
+    code: string;
 }
 
 export interface WorkflowStep {
     id: number;
+    step_number: number;
     name: string;
     description: string | null;
     action_type: string;
@@ -55,8 +94,15 @@ export interface WorkflowAction {
     reason: string | null;
     data: Record<string, unknown> | null;
     from_step: string | null;
+    from_step_number: number | null;
     to_step: string | null;
     actor: string | null;
+    actor_id: number | null;
+    handover?: {
+        user: string;
+        role: string;
+        project: string | null;
+    } | null;
     created_at: string;
     documents: WorkflowDocument[];
 }
@@ -172,6 +218,7 @@ export interface WorkflowFormValues {
     office_id: string;
     officer_role: string;
     officer_id: string;
+    project_id: string;
     remarks: string;
     documents: File[];
     acknowledgement_document: File | null;

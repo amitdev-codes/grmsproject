@@ -21,6 +21,7 @@ export interface District {
     id: number;
     code?: string;
     name: string;
+    division_id?: number | null;
 }
 
 export interface Division {
@@ -73,7 +74,7 @@ export interface Grievance {
     remarks?: string | null;
     status: string;
     // Not yet present on GrievanceResource — add it server-side to populate this column.
-    priority?: 'low' | 'normal' | 'high';
+    priority?: 'low' | 'normal' | 'medium' | 'high' | 'sensitive';
     is_anonymous: boolean | number | string;
     complainant_name: string | null;
     complainant_phone: string | null;
@@ -103,9 +104,24 @@ export interface Grievance {
     // Not yet present on GrievanceResource — add once the movement/routing module lands.
     division?: Division | null;
     section?: Section | null;
+    project?: {
+        id: number;
+        title: string;
+        district_id: number;
+        division_id: number;
+        project_type: {
+            category: string;
+            assigned_role: string[];
+            office: string;
+        } | null;
+    } | null;
     assigned_officer_id?: number | null;
     registered_by?: number | null;
-    assigned_officer?: { id: number; name: string; designation?: string } | null;
+    assigned_officer?: {
+        id: number;
+        name: string;
+        designation?: string;
+    } | null;
     current_workflow_step?: {
         id: number;
         name: string;
@@ -131,6 +147,7 @@ const priorityVariant = (
 ): 'default' | 'secondary' | 'outline' | 'destructive' => {
     switch (priority) {
         case 'high':
+        case 'sensitive':
             return 'destructive';
         case 'low':
             return 'outline';
@@ -148,10 +165,10 @@ export function useGrievanceColumns(
         {
             accessorKey: 'reference_no',
             header: ({ column }) => (
-                    <DataTableColumnHeader
-                        column={column}
-                        title={t('Formal reference / Tracking no.')}
-                    />
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('Formal reference / Tracking no.')}
+                />
             ),
             cell: ({ row }) => (
                 <span className="font-mono text-xs font-medium">
@@ -215,7 +232,14 @@ export function useGrievanceColumns(
             ),
             cell: ({ row }) => (
                 <Badge variant={priorityVariant(row.original.priority)}>
-                    {t(row.original.priority ?? 'normal')}
+                    {t(
+                        row.original.priority === 'normal' ||
+                            row.original.priority === 'medium'
+                            ? 'Medium'
+                            : row.original.priority === 'sensitive'
+                              ? 'Sensitive'
+                              : (row.original.priority ?? 'Medium'),
+                    )}
                 </Badge>
             ),
         },
@@ -229,6 +253,35 @@ export function useGrievanceColumns(
                     {statusLabel(row.original.status)}
                 </Badge>
             ),
+        },
+        {
+            id: 'complainant_action',
+            header: ({ column }) => (
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('Action accepted by complainant')}
+                />
+            ),
+            cell: ({ row }) => {
+                const satisfaction = row.original.complainant_satisfaction;
+                const badgeStyle =
+                    satisfaction === 'satisfied'
+                        ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300'
+                        : satisfaction === 'not_satisfied'
+                          ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300'
+                          : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300';
+
+                return (
+                    <Badge variant="outline" className={badgeStyle}>
+                        {satisfaction === 'satisfied'
+                            ? t('Satisfied')
+                            : satisfaction === 'not_satisfied'
+                              ? t('Not satisfied')
+                              : t('Not screened by complainant')}
+                    </Badge>
+                );
+            },
+            enableSorting: false,
         },
         ...(showWorkflowRouting
             ? [

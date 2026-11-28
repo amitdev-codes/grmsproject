@@ -36,6 +36,22 @@ export function ProjectTypeViewContent({ projectType }: ProjectTypeViewContentPr
                     <p className="text-sm">{projectType.name_st ?? '—'}</p>
                 </div>
                 <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('Category')}</p>
+                    <p className="text-sm">{projectType.category}</p>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('Assigned Roles')}</p>
+                    <p className="text-sm">
+                        {projectType.assigned_role
+                            .map((role) => role.replaceAll('_', ' '))
+                            .join(', ')}
+                    </p>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('Office')}</p>
+                    <p className="text-sm">{projectType.office}</p>
+                </div>
+                <div>
                     <p className="text-xs font-medium text-muted-foreground">{t('Sort Order')}</p>
                     <p className="text-sm">{projectType.sort_order}</p>
                 </div>

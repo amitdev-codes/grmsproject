@@ -9,9 +9,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
+use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
 use OwenIt\Auditing\Auditable as AuditableTrait;
 use OwenIt\Auditing\Contracts\Auditable;
@@ -19,6 +21,15 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
+/**
+ * @property string $description
+ * @property string|null $location_description
+ * @property Carbon|null $incident_date
+ * @property float|string|null $latitude
+ * @property float|string|null $longitude
+ * @property float|null $distance_m
+ * @property list<int>|null $possible_duplicate_ids
+ */
 class Grievance extends Model implements Auditable, HasMedia
 {
     use AuditableTrait;
@@ -69,6 +80,7 @@ class Grievance extends Model implements Auditable, HasMedia
         'closed_by', 'closed_reason', 'closed_at', 'tracking_access_expires_at', 'tracking_access_revoked_at',
         'ai_suggested_category_id', 'ai_confidence',
         'public_duplicate_fingerprint',
+        'possible_duplicate_ids',
     ];
 
     protected function casts(): array
@@ -81,6 +93,7 @@ class Grievance extends Model implements Auditable, HasMedia
             'is_previously_lodged' => 'boolean',
             'incident_date' => 'date:Y-m-d',
             'metadata' => 'array',
+            'possible_duplicate_ids' => 'array',
             'raw_payload' => 'array',
             'acknowledged_at' => 'datetime',
             'complainant_acknowledged' => 'boolean',
@@ -127,6 +140,7 @@ class Grievance extends Model implements Auditable, HasMedia
             ->nonQueued();
     }
 
+    /** @return BelongsTo<GrievanceCategory, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(GrievanceCategory::class, 'grievance_category_id');
@@ -137,6 +151,7 @@ class Grievance extends Model implements Auditable, HasMedia
         return $this->belongsTo(GrievanceChannel::class);
     }
 
+    /** @return BelongsTo<District, $this> */
     public function district(): BelongsTo
     {
         return $this->belongsTo(District::class);
@@ -150,6 +165,11 @@ class Grievance extends Model implements Auditable, HasMedia
     public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function assignedOfficer(): BelongsTo

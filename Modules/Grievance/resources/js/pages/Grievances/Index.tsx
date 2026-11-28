@@ -9,12 +9,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
-import type {
-    DataTableFilterField,
-    DataTableRoutes,
-    PaginationMeta,
-} from '@/types/data-table';
-import { GRIEVANCE_STATUS_OPTIONS } from '@/types/grievance-status';
+import type { DataTableRoutes, PaginationMeta } from '@/types/data-table';
 import { router, usePage } from '@inertiajs/react';
 import { FileWarning } from 'lucide-react';
 import { useState } from 'react';
@@ -28,7 +23,15 @@ import type {
     Division,
     Section,
 } from './columns';
+import { GrievanceIndexFilters } from './GrievanceIndexFilters';
 import { GrievanceViewContent } from './GrievanceViewContent';
+
+interface ProjectFilterOption {
+    id: number;
+    title: string;
+    district_id: number | null;
+    division_id: number | null;
+}
 
 interface GrievanceIndexProps {
     data: Grievance[];
@@ -38,26 +41,24 @@ interface GrievanceIndexProps {
     isPendingQueue?: boolean;
     canManageDelay?: boolean;
     categories: Category[];
+    channels: { id: number; code: string; name: string }[];
     districts: District[];
     divisions: Division[];
+    projects: ProjectFilterOption[];
     sections: Section[];
     officers: { id: number; name: string; section_id: number | null }[];
+    filters: Record<string, unknown>;
 }
 
 const routes: DataTableRoutes = {
     index: 'grievances.index',
     create: 'grievances.create',
+    view: 'grievances.show',
     edit: 'grievances.edit',
     destroy: 'grievances.destroy',
     bulkDestroy: 'grievances.bulk-destroy',
     export: 'grievances.export',
 };
-
-const PRIORITY_OPTIONS = [
-    { label: 'Low', value: 'low' },
-    { label: 'Normal', value: 'normal' },
-    { label: 'High', value: 'high' },
-];
 
 export default function GrievanceIndex({
     data,
@@ -67,10 +68,13 @@ export default function GrievanceIndex({
     isPendingQueue = false,
     canManageDelay = false,
     categories,
+    channels,
     districts,
     divisions,
+    projects,
     sections,
     officers,
+    filters,
 }: GrievanceIndexProps) {
     const { t } = useTranslation();
     const columns = useGrievanceColumns(
@@ -80,7 +84,7 @@ export default function GrievanceIndex({
     const auth = page.props.auth as
         | {
               user?: {
-                id?: number;
+                  id?: number;
                   role_names?: string;
                   division_id?: number | null;
                   section_id?: number | null;
@@ -90,14 +94,17 @@ export default function GrievanceIndex({
         | undefined;
     const user = auth?.user;
     const roles =
-        auth?.user?.role_names
-            ?.split(',')
-            .map((role) => role.trim()) ?? [];
+        auth?.user?.role_names?.split(',').map((role) => role.trim()) ?? [];
     const isAdminReadOnly = roles.some((role) =>
         ['Admin', 'Super Admin'].includes(role),
     );
     const isWorkflowOfficer = roles.some((role) =>
-        ['Director', 'Division Director', 'Section Manager', 'Helpdesk Officer'].includes(role),
+        [
+            'Director',
+            'Division Director',
+            'Section Manager',
+            'Helpdesk Officer',
+        ].includes(role),
     );
     const canCreateGrievance =
         !isWorkflowOfficer &&
@@ -105,11 +112,19 @@ export default function GrievanceIndex({
     const canDeleteGrievance =
         auth?.user?.permissions?.includes('grievances.delete') ?? false;
     const canDeleteAllGrievances =
-        canDeleteGrievance && roles.some((role) => ['Admin', 'Super Admin'].includes(role));
+        canDeleteGrievance &&
+        roles.some((role) => ['Admin', 'Super Admin'].includes(role));
     const tableRoutes: DataTableRoutes = {
         ...routes,
-        edit: isAdminReadOnly ? undefined : routes.edit,
-        create: canCreateGrievance ? routes.create : undefined,
+        view: listType === 'resolved' ? routes.view : undefined,
+        edit:
+            isAdminReadOnly || listType === 'resolved'
+                ? undefined
+                : routes.edit,
+        create:
+            canCreateGrievance && listType !== 'resolved'
+                ? routes.create
+                : undefined,
         bulkDestroy: canDeleteAllGrievances ? routes.bulkDestroy : undefined,
     };
     const [forwarding, setForwarding] = useState<Grievance | null>(null);
@@ -221,47 +236,6 @@ export default function GrievanceIndex({
         );
     };
 
-    const filterFields: DataTableFilterField[] = [
-        { id: 'status', title: t('Status'), options: GRIEVANCE_STATUS_OPTIONS },
-        {
-            id: 'priority',
-            title: t('Priority'),
-            options: PRIORITY_OPTIONS.map((o) => ({ ...o, label: t(o.label) })),
-        },
-        {
-            id: 'category_id',
-            title: t('Category'),
-            options: categories.map((c) => ({
-                label: c.name_en,
-                value: String(c.id),
-            })),
-        },
-        {
-            id: 'district_id',
-            title: t('District'),
-            options: districts.map((d) => ({
-                label: d.name,
-                value: String(d.id),
-            })),
-        },
-        {
-            id: 'division_id',
-            title: t('Division'),
-            options: divisions.map((d) => ({
-                label: d.name,
-                value: String(d.id),
-            })),
-        },
-        {
-            id: 'section_id',
-            title: t('Section'),
-            options: sections.map((s) => ({
-                label: s.name,
-                value: String(s.id),
-            })),
-        },
-    ];
-
     return (
         <IndexLayout
             title={t(listTitle)}
@@ -270,15 +244,27 @@ export default function GrievanceIndex({
             <div>
                 {isPendingQueue && (
                     <div className="mb-4 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-950 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-100">
-                        Public grievance form submissions appear in this queue automatically after lodging. The tracking number is available immediately; a formal reference number is assigned after screening.
+                        Public grievance form submissions appear in this queue
+                        automatically after lodging. The tracking number is
+                        available immediately; a formal reference number is
+                        assigned after screening.
                     </div>
                 )}
+                <GrievanceIndexFilters
+                    listType={listType}
+                    isPendingQueue={isPendingQueue}
+                    categories={categories}
+                    channels={channels}
+                    districts={districts}
+                    divisions={divisions}
+                    projects={projects}
+                    filters={filters}
+                />
                 <DataTable<Grievance, unknown>
                     columns={columns}
                     data={data}
                     meta={meta}
                     routes={tableRoutes}
-                    filterFields={filterFields}
                     title={t(listTitle)}
                     searchPlaceholder={t(
                         'Search by tracking number, reference, complainant…',
@@ -287,16 +273,18 @@ export default function GrievanceIndex({
                     defaultSort="created_at"
                     defaultOrder="desc"
                     getRowLabel={(row) => row.reference_no ?? row.tracking_no}
-                    viewContent={(row) => (
-                        <GrievanceViewContent
-                            grievance={row}
-                            canManageDelay={canManageDelay}
-                        />
-                    )}
-                    canDelete={(row) =>
-                        canDeleteGrievance &&
-                        (canDeleteAllGrievances ||
-                            row.registered_by === user?.id)
+                    viewContent={
+                        listType === 'resolved'
+                            ? undefined
+                            : (row) => (
+                                  <GrievanceViewContent
+                                      grievance={row}
+                                      canManageDelay={canManageDelay}
+                                  />
+                              )
+                    }
+                    canDelete={() =>
+                        canDeleteAllGrievances && canDeleteGrievance
                     }
                     rowActions={workflowActions}
                 />
@@ -309,7 +297,8 @@ export default function GrievanceIndex({
                     <DialogHeader>
                         <DialogTitle>{t('Forward grievance')}</DialogTitle>
                         <DialogDescription>
-                            {forwarding?.reference_no ?? forwarding?.tracking_no}{' '}
+                            {forwarding?.reference_no ??
+                                forwarding?.tracking_no}{' '}
                             {t('will leave your queue after submission.')}
                         </DialogDescription>
                     </DialogHeader>

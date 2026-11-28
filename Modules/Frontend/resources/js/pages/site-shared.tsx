@@ -1,17 +1,21 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Sun, Moon, Link2, ChevronDown, Check, Home as HomeIcon, FilePlus2, CircleHelp, Mail } from 'lucide-react';
+import {
+    Sun,
+    Moon,
+    Link2,
+    Home as HomeIcon,
+    FilePlus2,
+    CircleHelp,
+    Mail,
+    Search,
+} from 'lucide-react';
 import React, {
     createContext,
     useContext,
     useEffect,
+    useMemo,
     useState,
 } from 'react';
 import { FaFacebook, FaLinkedin, FaInstagram, FaYoutube } from 'react-icons/fa';
@@ -22,7 +26,7 @@ export { AppLogoIcon };
 export const PRODUCT_NAME = 'GRMS';
 export const SYSTEM_FULL_NAME_EN = 'Grievance Redressal Management System';
 export const SYSTEM_FULL_NAME_ST = 'Tsamaiso ea ho Rarolla Litletlebo';
-export const AUTHORITY = 'Roads Directorate · Government of Lesotho';
+export const AUTHORITY = 'Roads Directorate';
 
 function splitProjectTitle(projectName: string) {
     const match = /^(.*?)\s+(Management System)$/i.exec(projectName.trim());
@@ -112,6 +116,7 @@ export function useLandingStats(): LandingStats | undefined {
 // Routes — point these at your real Laravel routes.
 export const LOGIN_URL = route('login');
 export const FILE_GRIEVANCE_URL = route('file-grievance');
+export const TRACK_GRIEVANCE_URL = `${FILE_GRIEVANCE_URL}?tab=track`;
 export const VOICE_GRIEVANCE_URL = route('voice-grievance.create');
 export const HOME_URL = route('home');
 export const FAQ_URL = route('faq');
@@ -211,6 +216,7 @@ export interface Translations {
         contact: string;
         signIn: string;
         fileGrievance: string;
+        trackGrievance: string;
     };
     hero: {
         eyebrow: string;
@@ -334,13 +340,10 @@ export interface Translations {
         steps: string[];
         category: string;
         selectAbout: string;
-        aiCategoryHelp: string;
-        manualCategoryHelp: string;
         sensitive: string;
-        sensitiveCase: string;
-        selectedCategory: string;
         where: string;
         district: string;
+        region: string;
         divisionOptional: string;
         loadingDivisions: string;
         chooseDistrict: string;
@@ -348,6 +351,7 @@ export interface Translations {
         dictate: string;
         stopDictation: string;
         speechListening: string;
+        speechTranscribing: string;
         speechHint: string;
         speechUnsupported: string;
         speechError: string;
@@ -413,6 +417,10 @@ export interface Translations {
         requestedResolutionPlaceholder: string;
         privacyNoticeTitle: string;
         privacyNotice: string;
+        similarGrievanceTitle: string;
+        similarGrievanceDescription: string;
+        submitAnyway: string;
+        cancelSimilarSubmission: string;
         whatHappensNextTitle: string;
         whatHappensNext: string;
         acknowledgment: string;
@@ -423,8 +431,6 @@ export interface Translations {
         targetResponseBy: string;
         trackThisGrievance: string;
         fileAnother: string;
-        trackingContactLabel: string;
-        trackingContactHelp: string;
     };
     voicePage: {
         title: string;
@@ -470,6 +476,7 @@ export const translations: Record<Lang, Translations> = {
             contact: 'Contact us',
             signIn: 'Sign in',
             fileGrievance: 'File a grievance',
+            trackGrievance: 'Track a grievance',
         },
         hero: {
             eyebrow: 'Roads Directorate · Grievance Redress Management System',
@@ -743,7 +750,7 @@ export const translations: Record<Lang, Translations> = {
             title: 'File a grievance',
             sub: 'If possible, try to resolve your concern informally first. If it remains unresolved, submit it here through the helpdesk.',
             steps: [
-                'Category',
+                'Category & place',
                 'Details',
                 'Prior actions',
                 'Attachments',
@@ -752,24 +759,24 @@ export const translations: Record<Lang, Translations> = {
             ],
             category: 'What is this about?',
             selectAbout: 'Select what your grievance is about...',
-            aiCategoryHelp:
-                'Leave the category blank and AI will suggest one from your description when you submit.',
-            manualCategoryHelp: 'Choose a category for your grievance.',
             sensitive: 'Sensitive',
-            sensitiveCase: 'Sensitive case',
-            selectedCategory: 'Selected category:',
             where: 'Where did this happen?',
             district: 'District',
+            region: 'Region',
             divisionOptional: 'Division (optional)',
             loadingDivisions: 'Loading divisions...',
             chooseDistrict: 'Choose a district first to show divisions.',
             happened: 'Tell us what happened',
             dictate: 'Dictate',
             stopDictation: 'Stop dictation',
-            speechListening: 'Listening... Speak clearly; your words will appear here.',
-            speechHint: 'Use your microphone to dictate. Your browser may process the audio; review the text before submitting.',
-            speechUnsupported: 'Speech recognition is not supported in this browser.',
-            speechError: 'Speech input failed. Check microphone permission and your connection.',
+            speechListening: 'Recording... Stop when you are done speaking.',
+            speechTranscribing: 'Converting speech to text...',
+            speechHint:
+                'Record your description; the text will be added when you stop recording.',
+            speechUnsupported:
+                'Audio dictation is not supported in this browser.',
+            speechError:
+                'Speech input failed. Check microphone permission and your connection.',
             locationLabel: 'Location / address description',
             gisCoordinates: 'GIS coordinates',
             currentLocation: 'Get Current Location',
@@ -780,20 +787,22 @@ export const translations: Record<Lang, Translations> = {
             fullName: 'Full name',
             yourName: 'Your name',
             phone: 'Phone',
-            phonePlaceholder: 'e.g. +266 5900 1234',
+            phonePlaceholder: '8 digits after +266',
             email: 'Email',
             emailPlaceholder: 'e.g. name@example.com',
             reviewTitle: 'Review',
             security: 'Security verification',
             securityReminder: 'Security reminder',
-            securityReminderDetail: 'Only share what is necessary. We do not ask for sensitive personal details beyond the information needed to review your case.',
+            securityReminderDetail:
+                'Only share what is necessary. We do not ask for sensitive personal details beyond the information needed to review your case.',
             back: 'Back',
             continue: 'Continue',
             submit: 'Submit grievance',
             submitting: 'Submitting...',
             received: 'Grievance received',
             track: 'Track',
-            describePlaceholder: 'Describe what happened, when, and who or what was involved. The more detail, the faster we can act.',
+            describePlaceholder:
+                'Describe what happened, when, and who or what was involved. The more detail, the faster we can act.',
             moreCharsNeeded: '{count} more characters needed',
             detailsReady: 'Looks good',
             locationManual: 'Location / Address Description (Manual)',
@@ -802,25 +811,31 @@ export const translations: Record<Lang, Translations> = {
             longitude: 'Longitude',
             gisPicker: 'Interactive GIS Map Picker (Click map to set pin)',
             earlierGrievance: 'Is this related to an earlier grievance?',
-            earlierReferencePlaceholder: 'Earlier reference number, if known (e.g. GRM-2026-000001)',
-            personalDetails: 'Personal details (optional)',
-            contactDetails: 'Contact details (optional)',
+            earlierReferencePlaceholder:
+                'Earlier reference number, if known (e.g. GRM-2026-000001)',
+            personalDetails: 'Personal details (required for named grievances)',
+            contactDetails: 'Contact details (required for named grievances)',
             titleLabel: 'Title',
             firstName: 'First name',
             surname: 'Surname',
             address: 'Address',
             postcode: 'Postcode',
-            mobile: 'Mobile phone number',
+            mobile: 'Mobile phone number (+266, 8 digits)',
             preferredContactMethod: 'Preferred contact method',
             selectContactMethod: 'Select a contact method',
             letter: 'Letter',
-            informalResolutionQuestion: 'Have you attempted to resolve the grievance informally?',
-            informalResolutionDetails: 'If yes, provide details (e.g. when and with whom)',
+            informalResolutionQuestion:
+                'Have you attempted to resolve the grievance informally?',
+            informalResolutionDetails:
+                'If yes, provide details (e.g. when and with whom)',
             informalDetailsPlaceholder: 'When did you speak, and with whom?',
-            previousGrievanceQuestion: 'Have you lodged a grievance about this issue before?',
+            previousGrievanceQuestion:
+                'Have you lodged a grievance about this issue before?',
             previousGrievanceDetails: 'If yes, when?',
-            previousDetailsPlaceholder: 'When was it lodged? Include a reference number if known.',
-            otherAgencyQuestion: 'Have you lodged your grievance with any other agency?',
+            previousDetailsPlaceholder:
+                'When was it lodged? Include a reference number if known.',
+            otherAgencyQuestion:
+                'Have you lodged your grievance with any other agency?',
             otherAgencyDetails: 'If yes, to whom?',
             otherAgencyPlaceholder: 'Name of the other agency',
             yes: 'Yes',
@@ -828,27 +843,41 @@ export const translations: Record<Lang, Translations> = {
             whenHappened: 'When it happened',
             whoInvolved: 'Who was involved?',
             peopleInvolvedPlaceholder: 'Names or roles, if known',
-            requestedResolution: 'What would you like to happen to resolve this?',
-            requestedResolutionPlaceholder: 'Describe the action or outcome you are seeking',
+            requestedResolution:
+                'What would you like to happen to resolve this?',
+            requestedResolutionPlaceholder:
+                'Describe the action or outcome you are seeking',
             privacyNoticeTitle: 'Privacy notice',
-            privacyNotice: 'The personal information and documents you provide will be used only to assist with your grievance and will be stored securely.',
+            privacyNotice:
+                'The personal information and documents you provide will be used only to assist with your grievance and will be stored securely.',
+            similarGrievanceTitle: 'Similar grievance found',
+            similarGrievanceDescription:
+                'A recent grievance with matching details may already have been submitted. Do you still want to lodge this grievance?',
+            submitAnyway: 'Yes, submit anyway',
+            cancelSimilarSubmission: 'No, cancel',
             whatHappensNextTitle: 'What happens next',
-            whatHappensNext: 'Your grievance will be allocated to an investigating officer, acknowledged within six working days, and you will be advised of the outcome in writing.',
-            acknowledgment: 'I confirm that the information in this grievance is true and correct to the best of my knowledge.',
-            followUpContact: "An officer can follow up and you'll get updates as your case moves.",
-            noFollowUp: 'No follow-up messages, but your reference number still lets you check status.',
-            contactInfoHelp: 'Provide a phone number, mobile number or email so an officer can reach you.',
-            keepReference: "Keep this reference number safe. You'll need it to check the status of your case.",
+            whatHappensNext:
+                'Your grievance will be allocated to an investigating officer, acknowledged within six working days, and you will be advised of the outcome in writing.',
+            acknowledgment:
+                'I confirm that the information in this grievance is true and correct to the best of my knowledge.',
+            followUpContact:
+                "An officer can follow up and you'll get updates as your case moves.",
+            noFollowUp:
+                'No follow-up messages, but your reference number still lets you check status.',
+            contactInfoHelp:
+                'Provide a phone number, mobile number or email so an officer can reach you.',
+            keepReference:
+                "Keep this reference number safe. You'll need it to check the status of your case.",
             targetResponseBy: 'Target response by {date}.',
             trackThisGrievance: 'Track this grievance',
             fileAnother: 'File another',
-            trackingContactLabel: 'Phone or email (named grievances only)',
-            trackingContactHelp: 'For an anonymous grievance, leave this blank; your tracking number is enough. For a named grievance, enter the phone number or email used when filing.',
         },
         voicePage: {
             title: 'Lodge a grievance by voice',
-            description: 'Record your concern in the language you are most comfortable speaking. A helpdesk officer will listen and help record it as a grievance.',
-            instructions: 'Press Start recording, speak clearly, then press Stop recording. You can listen to your recording before sending it.',
+            description:
+                'Record your concern in the language you are most comfortable speaking. A helpdesk officer will listen and help record it as a grievance.',
+            instructions:
+                'Press Start recording, speak clearly, then press Stop recording. You can listen to your recording before sending it.',
             language: 'Language spoken',
             startRecording: 'Start recording',
             stopRecording: 'Stop recording',
@@ -856,11 +885,13 @@ export const translations: Record<Lang, Translations> = {
             chooseAudio: 'Or choose an audio recording',
             selectedAudio: 'Recording selected',
             phone: 'Phone number (optional)',
-            phoneHelp: 'Share a number only if you would like an officer to call you.',
+            phoneHelp:
+                'Share a number only if you would like an officer to call you.',
             submit: 'Send my recording',
             submitting: 'Sending recording...',
             recording: 'Recording in progress',
-            microphoneError: 'The microphone could not be started. Allow microphone access or choose an audio recording.',
+            microphoneError:
+                'The microphone could not be started. Allow microphone access or choose an audio recording.',
             fileError: 'Choose a supported audio file no larger than 20 MB.',
             languageEnglish: 'English',
             languageSesotho: 'Sesotho',
@@ -868,11 +899,14 @@ export const translations: Record<Lang, Translations> = {
             languageXhosa: 'isiXhosa',
             languageOther: 'Another language',
             receivedTitle: 'Your voice grievance has been received',
-            receivedDescription: 'A helpdesk officer will listen to your recording and prepare an English version before filing the grievance.',
+            receivedDescription:
+                'A helpdesk officer will listen to your recording and prepare an English version before filing the grievance.',
             reference: 'Your reference number',
-            keepReference: 'Keep this number so you can refer to this recording if you contact the helpdesk.',
+            keepReference:
+                'Keep this number so you can refer to this recording if you contact the helpdesk.',
             backHome: 'Return to home',
-            privacy: 'Your audio is stored privately and is only available to authorized helpdesk staff.',
+            privacy:
+                'Your audio is stored privately and is only available to authorized helpdesk staff.',
         },
     },
     st: {
@@ -887,6 +921,7 @@ export const translations: Record<Lang, Translations> = {
             contact: 'Ikopanye le rona',
             signIn: 'Kena',
             fileGrievance: 'Ngola tletlebo',
+            trackGrievance: 'Latela tletlebo',
         },
         hero: {
             eyebrow: 'Roads Directorate · Tsamaiso ea ho Rarolla Litletlebo',
@@ -1117,7 +1152,7 @@ export const translations: Record<Lang, Translations> = {
             fields: {
                 name: 'Lebitso le felletseng',
                 email: 'Aterese ea imeile',
-                mobile: 'Nomoro ea mohala',
+                mobile: 'Nomoro ea mohala (+266, linomoro tse 8)',
                 subject: 'Sehlooho',
                 message: 'Molaetsa',
             },
@@ -1167,7 +1202,7 @@ export const translations: Record<Lang, Translations> = {
             title: 'Ngola tletlebo',
             sub: 'Haeba ho khoneha, leka ho rarolla taba ka mokhoa o sa reroang pele. Haeba e sa rarolloe, e romele mona ka helpdesk.',
             steps: [
-                'Sehlopha',
+                'Sehlopha le sebaka',
                 'Lintlha',
                 'Mehato e fetileng',
                 'Lifaele',
@@ -1176,24 +1211,23 @@ export const translations: Record<Lang, Translations> = {
             ],
             category: 'Taba ke efe?',
             selectAbout: 'Khetha hore tletlebo ea hau e mabapi le eng...',
-            aiCategoryHelp:
-                'Tlohela sehlopha se se na letho, AI e tla fana ka tlhahiso ho latela tlhaloso ha u romela.',
-            manualCategoryHelp: 'Khetha sehlopha sa tletlebo ea hau.',
             sensitive: 'E hlokolosi',
-            sensitiveCase: 'Nyeoe e hlokolosi',
-            selectedCategory: 'Sehlopha se khethiloeng:',
             where: 'Sena se etsahetse hokae?',
             district: 'Setereke',
+            region: 'Lebatooa',
             divisionOptional: 'Karolo (boikhethelo)',
             loadingDivisions: 'Ho kenya likarolo...',
             chooseDistrict: 'Khetha setereke pele ho bontša likarolo.',
             happened: 'Re bolelle se etsahetseng',
             dictate: 'Bua',
             stopDictation: 'Emisa ho ngola ka lentsoe',
-            speechListening: 'Re mametse... Bua ka ho hlaka; mantsoe a tla hlaha mona.',
-            speechHint: 'Sebelisa maekrofono ho bua. Sebatli sa hau se ka sebetsa ka molumo; hlahloba mantsoe pele u romela.',
-            speechUnsupported: 'Ho ngola ka lentsoe ha ho tšehetsoe ho sebatli sena.',
-            speechError: 'Ho bua ha hoa atleha. Hlahloba tumello ea maekrofono le khokahanyo ea hau.',
+            speechListening: 'Re rekota... Emisa ha u qetile ho bua.',
+            speechTranscribing: 'Puo e fetoleloa mongolong...',
+            speechHint:
+                'Rekota tlhaloso ea hau; mongolo o tla hlaha ha u emisa ho rekota.',
+            speechUnsupported: 'Ho rekota puo ha ho tšehetsoe ho sebatli sena.',
+            speechError:
+                'Ho bua ha hoa atleha. Hlahloba tumello ea maekrofono le khokahanyo ea hau.',
             locationLabel: 'Sebaka / tlhaloso ea aterese',
             gisCoordinates: 'Likhokahanyo tsa GIS',
             currentLocation: 'Fumana sebaka sa hona joale',
@@ -1210,14 +1244,16 @@ export const translations: Record<Lang, Translations> = {
             reviewTitle: 'Tlhahlobo',
             security: "Netefatso ea ts'ireletso",
             securityReminder: 'Khopotso ea tsireletso',
-            securityReminderDetail: 'Arolelana feela seo re se hlokang. Ha re kope lintlha tse tebileng tsa botho ho feta tse hlokahalang ho hlahloba nyeoe ea hau.',
+            securityReminderDetail:
+                'Arolelana feela seo re se hlokang. Ha re kope lintlha tse tebileng tsa botho ho feta tse hlokahalang ho hlahloba nyeoe ea hau.',
             back: 'Morao',
             continue: 'Tsoela pele',
             submit: 'Romela tletlebo',
             submitting: 'E romeloa...',
             received: 'Tletlebo e amohetsoe',
             track: 'Latela',
-            describePlaceholder: 'Hlalosa se etsahetseng, neng, le hore na ke mang kapa eng e amehang. Ha ho na lintlha tse ngata, re ka sebetsa kapele.',
+            describePlaceholder:
+                'Hlalosa se etsahetseng, neng, le hore na ke mang kapa eng e amehang. Ha ho na lintlha tse ngata, re ka sebetsa kapele.',
             moreCharsNeeded: 'Likarolo tse {count} li hlokeha hape',
             detailsReady: 'Ho looks good',
             locationManual: 'Sebaka / Tlhaloso ea Aterese (Ka letsoho)',
@@ -1226,7 +1262,8 @@ export const translations: Record<Lang, Translations> = {
             longitude: 'Longitude',
             gisPicker: 'Khetha Sebaka ka GIS (Tobetsa mmap ho beha pin)',
             earlierGrievance: 'Na ena e amana le tletlebo ea pele?',
-            earlierReferencePlaceholder: 'Nomoro ea tšupiso ea pejana, haeba e tsejoa (mohl. GRM-2026-000001)',
+            earlierReferencePlaceholder:
+                'Nomoro ea tšupiso ea pejana, haeba e tsejoa (mohl. GRM-2026-000001)',
             personalDetails: 'Lintlha tsa botho (ha li tlamehe)',
             contactDetails: 'Lintlha tsa puisano (ha li tlamehe)',
             titleLabel: 'Sehlooho',
@@ -1238,12 +1275,16 @@ export const translations: Record<Lang, Translations> = {
             preferredContactMethod: 'Mokhoa oo u o ratang oa puisano',
             selectContactMethod: 'Khetha mokhoa oa puisano',
             letter: 'Lengolo',
-            informalResolutionQuestion: 'Na u lekile ho rarolla tletlebo ka mokhoa o sa reroang?',
-            informalResolutionDetails: 'Haeba ho joalo, fana ka lintlha (mohlala, neng le mang)',
+            informalResolutionQuestion:
+                'Na u lekile ho rarolla tletlebo ka mokhoa o sa reroang?',
+            informalResolutionDetails:
+                'Haeba ho joalo, fana ka lintlha (mohlala, neng le mang)',
             informalDetailsPlaceholder: 'U buile le mang, hona neng?',
-            previousGrievanceQuestion: 'Na u kile ua kenya tletlebo ka taba ee pele?',
+            previousGrievanceQuestion:
+                'Na u kile ua kenya tletlebo ka taba ee pele?',
             previousGrievanceDetails: 'Haeba ho joalo, neng?',
-            previousDetailsPlaceholder: 'E kentsoe neng? Kenya nomoro ea tšupiso haeba e tsejoa.',
+            previousDetailsPlaceholder:
+                'E kentsoe neng? Kenya nomoro ea tšupiso haeba e tsejoa.',
             otherAgencyQuestion: 'Na u kentse tletlebo ena setsing se seng?',
             otherAgencyDetails: 'Haeba ho joalo, ke setsi sefe?',
             otherAgencyPlaceholder: 'Lebitso la setsi se seng',
@@ -1251,28 +1292,43 @@ export const translations: Record<Lang, Translations> = {
             no: 'Che',
             whenHappened: 'Nako eo e etsahetseng ka eona',
             whoInvolved: 'Ke mang ea neng a ameha?',
-            peopleInvolvedPlaceholder: 'Mabitso kapa mesebetsi, haeba li tsejoa',
-            requestedResolution: 'U ka rata hore ho etsoe eng ho rarolla taba ee?',
-            requestedResolutionPlaceholder: 'Hlalosa ketso kapa sephetho seo u se batlang',
+            peopleInvolvedPlaceholder:
+                'Mabitso kapa mesebetsi, haeba li tsejoa',
+            requestedResolution:
+                'U ka rata hore ho etsoe eng ho rarolla taba ee?',
+            requestedResolutionPlaceholder:
+                'Hlalosa ketso kapa sephetho seo u se batlang',
             privacyNoticeTitle: 'Tsebiso ea lekunutu',
-            privacyNotice: 'Lintlha tsa botho le litokomane tseo u fanang ka tsona li tla sebelisoa feela ho u thusa ka tletlebo ea hau ’me li tla bolokoa ka tšireletso.',
+            privacyNotice:
+                'Lintlha tsa botho le litokomane tseo u fanang ka tsona li tla sebelisoa feela ho u thusa ka tletlebo ea hau ’me li tla bolokoa ka tšireletso.',
+            similarGrievanceTitle: 'Tletlebo e tšoanang e fumanoe',
+            similarGrievanceDescription:
+                'Tletlebo ea morao tjena e nang le lintlha tse tšoanang e ka ’na eaba e se e rometsoe. Na u ntse u batla ho romela tletlebo ee?',
+            submitAnyway: 'E, romela leha ho le joalo',
+            cancelSimilarSubmission: 'Che, hlakola',
             whatHappensNextTitle: 'Ho tla etsahala eng kamora moo',
-            whatHappensNext: 'Tletlebo ea hau e tla fuoa ofisiri ea lipatlisiso, e amoheloe nakong ea matsatsi a tšeletseng a mosebetsi, ’me u tla tsebisoa ka sephetho ka lengolo.',
-            acknowledgment: 'Ke tiisa hore lintlha tse fanoeng tletlebong ena ke ’nete ho latela tsebo ea ka.',
-            followUpContact: 'Ofisiri e ka u lata mme u tla fumana liphatlalatso ha nyeoe ea hau e ntse e tsamaea.',
-            noFollowUp: 'Ha ho melaetsa ea ho latela, empa nomoro ea hau ea tšupiso e ntse e u lumella ho sheba boemo.',
-            contactInfoHelp: 'Fana ka nomoro ea mohala, selefouno kapa imeile e le hore ofisiri e ka u fihla.',
-            keepReference: 'Boloka nomoro ena ea tšupiso ka bolokolohi. U tla e hloka ho sheba boemo ba nyeoe ea hau.',
+            whatHappensNext:
+                'Tletlebo ea hau e tla fuoa ofisiri ea lipatlisiso, e amoheloe nakong ea matsatsi a tšeletseng a mosebetsi, ’me u tla tsebisoa ka sephetho ka lengolo.',
+            acknowledgment:
+                'Ke tiisa hore lintlha tse fanoeng tletlebong ena ke ’nete ho latela tsebo ea ka.',
+            followUpContact:
+                'Ofisiri e ka u lata mme u tla fumana liphatlalatso ha nyeoe ea hau e ntse e tsamaea.',
+            noFollowUp:
+                'Ha ho melaetsa ea ho latela, empa nomoro ea hau ea tšupiso e ntse e u lumella ho sheba boemo.',
+            contactInfoHelp:
+                'Fana ka nomoro ea mohala, selefouno kapa imeile e le hore ofisiri e ka u fihla.',
+            keepReference:
+                'Boloka nomoro ena ea tšupiso ka bolokolohi. U tla e hloka ho sheba boemo ba nyeoe ea hau.',
             targetResponseBy: 'Karabo e lebisitsoeng ka {date}.',
             trackThisGrievance: 'Latela tletlebo ena',
             fileAnother: 'Ngola e ngoe',
-            trackingContactLabel: 'Mohala kapa imeile (litletlebo tse nang le lebitso feela)',
-            trackingContactHelp: 'Bakeng sa tletlebo e sa boleleng lebitso, siea sena se se na letho; nomoro ea tšupiso e lekane. Bakeng sa tletlebo e nang le lebitso, kenya mohala kapa imeile e sebelisitsoeng ha ho ne ho romeloa tletlebo.',
         },
         voicePage: {
             title: 'Kenya tletlebo ka lentsoe',
-            description: 'Rekota tletlebo ea hau ka puo eo u phutholohileng ho e bua. Ofisiri ea helpdesk e tla mamela le ho u thusa ho e ngolisa.',
-            instructions: 'Tobetsa Qala ho rekota, bua ka ho hlaka, ebe u tobetsa Emisa ho rekota. U ka mamela rekoto ea hau pele u e romela.',
+            description:
+                'Rekota tletlebo ea hau ka puo eo u phutholohileng ho e bua. Ofisiri ea helpdesk e tla mamela le ho u thusa ho e ngolisa.',
+            instructions:
+                'Tobetsa Qala ho rekota, bua ka ho hlaka, ebe u tobetsa Emisa ho rekota. U ka mamela rekoto ea hau pele u e romela.',
             language: 'Puo eo u tla e bua',
             startRecording: 'Qala ho rekota',
             stopRecording: 'Emisa ho rekota',
@@ -1280,23 +1336,29 @@ export const translations: Record<Lang, Translations> = {
             chooseAudio: 'Kapa khetha rekoto ea molumo',
             selectedAudio: 'Rekoto e khethiloe',
             phone: 'Nomoro ea mohala (ha e tlamehe)',
-            phoneHelp: 'Fana ka nomoro feela haeba u batla hore ofisiri e u letsetse.',
+            phoneHelp:
+                'Fana ka nomoro feela haeba u batla hore ofisiri e u letsetse.',
             submit: 'Romela rekoto ea ka',
             submitting: 'Re romela rekoto...',
             recording: 'Re ntse re rekota',
-            microphoneError: 'Microphone ha ea qala. Lumella phihlello ea microphone kapa khetha rekoto ea molumo.',
-            fileError: 'Khetha faele ea molumo e tšehetsoeng e sa feteng 20 MB.',
+            microphoneError:
+                'Microphone ha ea qala. Lumella phihlello ea microphone kapa khetha rekoto ea molumo.',
+            fileError:
+                'Khetha faele ea molumo e tšehetsoeng e sa feteng 20 MB.',
             languageEnglish: 'Senyesemane',
             languageSesotho: 'Sesotho',
             languageZulu: 'isiZulu',
             languageXhosa: 'isiXhosa',
-            languageOther: 'Puo e \'ngoe',
+            languageOther: "Puo e 'ngoe",
             receivedTitle: 'Tletlebo ea hau ea lentsoe e amohetsoe',
-            receivedDescription: 'Ofisiri ea helpdesk e tla mamela rekoto ea hau le ho lokisa phetolelo ea Senyesemane pele e ngolisa tletlebo.',
+            receivedDescription:
+                'Ofisiri ea helpdesk e tla mamela rekoto ea hau le ho lokisa phetolelo ea Senyesemane pele e ngolisa tletlebo.',
             reference: 'Nomoro ea hau ea referense',
-            keepReference: 'Boloka nomoro ena hore u tle u e sebelise ha u ikopanya le helpdesk.',
+            keepReference:
+                'Boloka nomoro ena hore u tle u e sebelise ha u ikopanya le helpdesk.',
             backHome: 'Khutlela leqepheng la qalo',
-            privacy: 'Rekoto ea hau e bolokoa ka lekunutu, ’me e fumaneha feela ho basebetsi ba helpdesk ba lumelletsoeng.',
+            privacy:
+                'Rekoto ea hau e bolokoa ka lekunutu, ’me e fumaneha feela ho basebetsi ba helpdesk ba lumelletsoeng.',
         },
     },
 };
@@ -1547,28 +1609,42 @@ export function LanguageToggle() {
     const { lang, toggle, t } = useI18n();
 
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button
-                    type="button"
-                    variant="outline"
-                    className="h-8 gap-1 px-2 text-xs sm:h-9"
-                    style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
-                    aria-label="Select language"
-                >
-                    {lang === 'en' ? '🇬🇧 EN' : '🇱🇸 ST'}
-                    <ChevronDown className="h-3 w-3" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => lang !== 'en' && toggle()}>
-                    English {lang === 'en' && <Check className="ml-auto h-4 w-4" />}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => lang !== 'st' && toggle()}>
-                    Sesotho {lang === 'st' && <Check className="ml-auto h-4 w-4" />}
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <div
+            role="group"
+            aria-label="Language"
+            className="flex h-8 items-center rounded-full border p-0.5 sm:h-9"
+            style={{ borderColor: 'var(--border)' }}
+        >
+            <button
+                type="button"
+                aria-label="English"
+                aria-pressed={lang === 'en'}
+                onClick={() => lang !== 'en' && toggle()}
+                className="h-full rounded-full px-2 text-[11px] font-semibold transition-colors"
+                style={{
+                    background: lang === 'en' ? 'var(--accent)' : 'transparent',
+                    color: lang === 'en' ? '#fff' : 'var(--text-secondary)',
+                }}
+            >
+                EN
+            </button>
+            <span aria-hidden="true" className="text-xs text-muted-foreground">
+                |
+            </span>
+            <button
+                type="button"
+                aria-label={t.voicePage.languageSesotho}
+                aria-pressed={lang === 'st'}
+                onClick={() => lang !== 'st' && toggle()}
+                className="h-full rounded-full px-2 text-[11px] font-semibold transition-colors"
+                style={{
+                    background: lang === 'st' ? 'var(--accent)' : 'transparent',
+                    color: lang === 'st' ? '#fff' : 'var(--text-secondary)',
+                }}
+            >
+                ST
+            </button>
+        </div>
     );
 }
 
@@ -1598,20 +1674,45 @@ export function NavBar() {
     const [activeHref, setActiveHref] = useState('');
     const { t } = useI18n();
     const settings = useApplicationSettings();
-    const links = [
-        { label: t.nav.product, href: HOME_URL, Icon: HomeIcon },
-        { label: t.nav.fileGrievance, href: FILE_GRIEVANCE_URL, Icon: FilePlus2 },
-        { label: t.nav.faqs, href: FAQ_URL, Icon: CircleHelp },
-        { label: t.nav.contact, href: CONTACT_URL, Icon: Mail },
-    ];
+    const links = useMemo(
+        () => [
+            { label: t.nav.product, href: HOME_URL, Icon: HomeIcon },
+            {
+                label: t.nav.fileGrievance,
+                href: FILE_GRIEVANCE_URL,
+                Icon: FilePlus2,
+            },
+            {
+                label: t.nav.trackGrievance,
+                href: TRACK_GRIEVANCE_URL,
+                Icon: Search,
+            },
+            { label: t.nav.faqs, href: FAQ_URL, Icon: CircleHelp },
+            { label: t.nav.contact, href: CONTACT_URL, Icon: Mail },
+        ],
+        [
+            t.nav.contact,
+            t.nav.faqs,
+            t.nav.fileGrievance,
+            t.nav.product,
+            t.nav.trackGrievance,
+        ],
+    );
 
     useEffect(() => {
         const syncLocation = () => {
-            const currentLink = links.find(
-                (link) =>
-                    new URL(link.href, window.location.origin).pathname ===
-                    window.location.pathname,
-            );
+            const currentUrl = new URL(window.location.href);
+            const currentLink = links.find((link) => {
+                const linkUrl = new URL(link.href, window.location.origin);
+                const isTrackingLink = link.href === TRACK_GRIEVANCE_URL;
+
+                return (
+                    linkUrl.pathname === currentUrl.pathname &&
+                    (isTrackingLink
+                        ? currentUrl.searchParams.get('tab') === 'track'
+                        : currentUrl.searchParams.get('tab') !== 'track')
+                );
+            });
             setActiveHref(currentLink?.href ?? '');
         };
 
@@ -1623,7 +1724,7 @@ export function NavBar() {
             window.removeEventListener('popstate', syncLocation);
             window.removeEventListener('hashchange', syncLocation);
         };
-    }, []);
+    }, [links]);
 
     const configuredProjectName = settings.project_name?.trim();
     const projectTitle =
@@ -1646,15 +1747,18 @@ export function NavBar() {
             }}
         >
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-                <Link href={HOME_URL} className="flex min-w-0 items-center gap-2.5">
+                <Link
+                    href={HOME_URL}
+                    className="flex min-w-0 items-center gap-2.5"
+                >
                     <img
                         src={settings.logo_url ?? '/logo.png'}
                         alt={projectTitle}
-                        className="size-10 shrink-0 rounded-sm object-contain"
+                        className="h-12 w-12 shrink-0 rounded-sm object-contain sm:h-16 sm:w-16"
                     />
                     <div className="min-w-0 leading-tight">
                         <div className="text-[9px] font-semibold tracking-[0.08em] text-[var(--text-secondary)] uppercase sm:text-[10px]">
-                            Government of Lesotho
+                            Roads Directorate
                         </div>
                         <div className="font-display text-[11px] font-semibold tracking-tight sm:text-[15px]">
                             <span className="block whitespace-nowrap">
@@ -1687,26 +1791,41 @@ export function NavBar() {
                 </div>
             </div>
 
-            <nav className="border-t" style={{ borderColor: 'var(--border)' }} aria-label="Main navigation">
+            <nav
+                className="border-t"
+                style={{ borderColor: 'var(--border)' }}
+                aria-label="Main navigation"
+            >
                 <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6">
                     <div className="flex w-full items-center justify-between gap-4">
-                        {[links.slice(0, 2), links.slice(2)].map((group, index) => (
-                            <div key={index} className="flex items-center gap-3 sm:gap-6">
-                                {group.map((link) => (
-                                    <Link
-                                        key={link.href}
-                                        href={link.href}
-                                        className="flex items-center gap-1 border-b-2 py-1 text-[10px] font-medium transition-colors sm:gap-1.5 sm:text-sm"
-                                        style={navLinkStyle(link.href)}
-                                        aria-current={activeHref === link.href ? 'page' : undefined}
-                                        onClick={() => setActiveHref(link.href)}
-                                    >
-                                        <link.Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                                        {link.label}
-                                    </Link>
-                                ))}
-                            </div>
-                        ))}
+                        {[links.slice(0, 3), links.slice(3)].map(
+                            (group, index) => (
+                                <div
+                                    key={index}
+                                    className="flex items-center gap-3 sm:gap-6"
+                                >
+                                    {group.map((link) => (
+                                        <Link
+                                            key={link.href}
+                                            href={link.href}
+                                            className="flex items-center gap-1 border-b-2 py-1 text-[10px] font-medium transition-colors sm:gap-1.5 sm:text-sm"
+                                            style={navLinkStyle(link.href)}
+                                            aria-current={
+                                                activeHref === link.href
+                                                    ? 'page'
+                                                    : undefined
+                                            }
+                                            onClick={() =>
+                                                setActiveHref(link.href)
+                                            }
+                                        >
+                                            <link.Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                                            {link.label}
+                                        </Link>
+                                    ))}
+                                </div>
+                            ),
+                        )}
                     </div>
                 </div>
             </nav>
@@ -1754,7 +1873,7 @@ export function Footer() {
                                 {projectTitleLines.firstLine}
                             </span>
                             {projectTitleLines.secondLine && (
-                                <span className="block whitespace-nowrap text-xs">
+                                <span className="block text-xs whitespace-nowrap">
                                     {projectTitleLines.secondLine}
                                 </span>
                             )}
@@ -1823,10 +1942,25 @@ export function Footer() {
                     <div className="flex items-center gap-2 pt-2">
                         {socialLinks.map(([platform, url]) => {
                             const key = platform.toLowerCase();
-                            const Icon = Object.entries(socialIcons).find(([name]) => key.includes(name))?.[1] ?? Link2;
+                            const Icon =
+                                Object.entries(socialIcons).find(([name]) =>
+                                    key.includes(name),
+                                )?.[1] ?? Link2;
 
                             return (
-                                <a key={platform} href={url} target="_blank" rel="noreferrer" aria-label={platform} title={platform} className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:text-[var(--accent)]" style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
+                                <a
+                                    key={platform}
+                                    href={url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    aria-label={platform}
+                                    title={platform}
+                                    className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:text-[var(--accent)]"
+                                    style={{
+                                        borderColor: 'var(--border)',
+                                        color: 'var(--text-secondary)',
+                                    }}
+                                >
                                     <Icon className="h-4 w-4" />
                                 </a>
                             );

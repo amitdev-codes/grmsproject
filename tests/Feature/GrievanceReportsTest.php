@@ -96,6 +96,48 @@ it('shows annex category totals and only finalized grievances in detailed report
         ->assertJsonPath('props.grievances.total', 1);
 });
 
+it('lists closed grievances in investigation reports with their investigation details', function () {
+    $investigator = User::factory()->create([
+        'first_name' => 'Case',
+        'middle_name' => null,
+        'last_name' => 'Investigator',
+    ]);
+    $grievanceId = DB::table('grievances')->where('reference_no', 'RPT-002')->value('id');
+    $stepId = DB::table('grievance_workflow_steps')->insertGetId([
+        'workflow_key' => 'default',
+        'step_number' => 2,
+        'name' => 'Investigation',
+        'action_type' => 'investigation',
+        'role_name' => 'Investigator',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $reportedAt = now()->subDay();
+    DB::table('grievance_workflow_actions')->insert([
+        'grievance_id' => $grievanceId,
+        'from_step_id' => $stepId,
+        'actor_id' => $investigator->id,
+        'decision' => 'approve',
+        'data' => json_encode([
+            'investigation_activities' => [[
+                'description' => 'Inspected the damaged road.',
+                'findings' => 'The road surface was damaged.',
+            ]],
+        ]),
+        'created_at' => $reportedAt,
+        'updated_at' => $reportedAt,
+    ]);
+
+    $this->get('/investigation-reports', ['X-Inertia' => 'true'])
+        ->assertOk()
+        ->assertJsonPath('component', 'Report::InvestigationReports/Index')
+        ->assertJsonPath('props.data.0.reference_no', 'RPT-002')
+        ->assertJsonPath('props.data.0.investigating_officer_name', $investigator->name)
+        ->assertJsonPath('props.data.0.report_date', $reportedAt->toDateString())
+        ->assertJsonPath('props.data.0.finding', 'The road surface was damaged.')
+        ->assertJsonPath('props.data.0.investigation_process', 'Inspected the damaged road.');
+});
+
 it('supports create, view, edit and delete for Appendix 6 investigation reports', function () {
     $user = auth()->user();
     foreach (['view', 'create', 'edit', 'delete'] as $action) {
@@ -123,6 +165,9 @@ it('supports create, view, edit and delete for Appendix 6 investigation reports'
         'reference_no' => 'RPT-001',
         'complainant_name' => null,
     ]);
+    $this->get('/investigation-reports', ['X-Inertia' => 'true'])
+        ->assertOk()
+        ->assertJsonPath('props.data.0.reference_no', 'RPT-001');
 
     $this->get("/investigation-reports/{$reportId}", ['X-Inertia' => 'true'])
         ->assertOk()

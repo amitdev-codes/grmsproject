@@ -22,6 +22,7 @@ class GrievanceMessageService
     {
         return $this->dataTable->toArray($request);
     }
+
     public function forCreate(): array
     {
         return [
@@ -29,6 +30,7 @@ class GrievanceMessageService
             ...$this->lookups(),
         ];
     }
+
     public function forEdit(GrievanceMessage $grievanceMessage): array
     {
         return [
@@ -36,6 +38,7 @@ class GrievanceMessageService
             ...$this->lookups(),
         ];
     }
+
     protected function lookups(): array
     {
         return [
@@ -43,6 +46,7 @@ class GrievanceMessageService
             'users' => $this->userOptions(),
         ];
     }
+
     protected function grievanceOptions(): Collection
     {
         return Grievance::query()
@@ -54,20 +58,23 @@ class GrievanceMessageService
     protected function userOptions(): Collection
     {
         return User::query()
-            ->select(['id', 'name'])
-            ->orderBy('name')
+            ->select(['id', 'first_name', 'middle_name', 'last_name'])
+            ->orderBy('first_name')
             ->get();
     }
+
     public function store(array $data): GrievanceMessage
     {
         return $this->repository->create($data);
     }
+
     public function update(GrievanceMessage $grievanceMessage, array $data): GrievanceMessage
     {
         $this->repository->update($grievanceMessage, $data);
 
         return $grievanceMessage->refresh();
     }
+
     public function destroy(GrievanceMessage $grievanceMessage): bool
     {
         return $this->repository->delete($grievanceMessage);
@@ -77,6 +84,7 @@ class GrievanceMessageService
     {
         return $this->repository->bulkDelete($ids);
     }
+
     public function export(Request $request): BinaryFileResponse
     {
         return $this->repository->export(
@@ -85,6 +93,4 @@ class GrievanceMessageService
             'grievance-messages-'.now()->format('Y-m-d_His').'.xlsx',
         );
     }
-
-
 }

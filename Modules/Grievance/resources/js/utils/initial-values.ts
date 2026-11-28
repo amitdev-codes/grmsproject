@@ -10,6 +10,7 @@ import { todayIso } from './dates';
 /** Fields that are just "whatever was saved on the case". */
 const PASS_THROUGH = [
     'informal_outcome',
+    'case_received_at',
     'external_review_requested',
     'referral_authority',
     'referral_date',
@@ -32,11 +33,6 @@ const PASS_THROUGH = [
     'sufficient_information',
     'additional_information_required',
     'additional_information_requested_at',
-    'investigation_outcome',
-    'resolution_description',
-    'not_resolved_reason',
-    'investigation_strategy',
-    'investigation_strategy_other',
     'investigation_stages',
     'recommendations',
     'recommendation_other',
@@ -63,11 +59,13 @@ const BLANK = [
     'satisfaction_rating',
     'monitoring_notes',
     'finding',
+    'investigation_outcome',
+    'not_resolved_reason',
+    'resolution_description',
 ] as const;
 
 /** Fields that fall back to today's date. */
 const DATE_DEFAULTS = [
-    'case_received_at',
     'acknowledgement_date',
     'decision_communicated_at',
     'complainant_signature_date',
@@ -89,6 +87,14 @@ export function buildWorkflowData(
         registration_outcome:
             caseValue('registration_outcome') || 'not_resolved',
         lodged_via: caseValue('lodged_via') || grievance.channel?.code || '',
+        project_category:
+            caseValue('project_category') ||
+            grievance.project?.project_type?.category ||
+            '',
+        priority:
+            grievance.priority === 'normal'
+                ? 'medium'
+                : (grievance.priority ?? 'medium'),
         assignment_date:
             caseValue('assignment_date') ||
             assignmentAction?.created_at.slice(0, 10) ||

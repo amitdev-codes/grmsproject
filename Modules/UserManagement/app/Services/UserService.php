@@ -9,8 +9,8 @@ use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
 use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
-use Modules\UserManagement\Models\Office;
 use Modules\UserManagement\DataTables\UserDataTable;
+use Modules\UserManagement\Models\Office;
 use Modules\UserManagement\Repositories\UserRepository;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -62,7 +62,9 @@ class UserService
     public function store(array $data, ?UploadedFile $avatar): User
     {
         $user = $this->repository->create([
-            'name' => $data['name'],
+            'first_name' => $data['first_name'],
+            'middle_name' => $data['middle_name'] ?? null,
+            'last_name' => $data['last_name'],
             'username' => $data['username'] ?? null,
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
@@ -88,7 +90,9 @@ class UserService
     public function update(User $user, array $data, ?UploadedFile $avatar, bool $removeAvatar = false): User
     {
         $this->repository->update($user, [
-            'name' => $data['name'],
+            'first_name' => $data['first_name'],
+            'middle_name' => $data['middle_name'] ?? null,
+            'last_name' => $data['last_name'],
             'username' => $data['username'] ?? null,
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
@@ -143,8 +147,9 @@ class UserService
         $created = 0;
 
         foreach ($parsed['imported'] as $row) {
+            $nameParts = $this->splitName($row['name']);
             $this->repository->create([
-                'name' => $row['name'],
+                ...$nameParts,
                 'username' => $row['username'] ?? null,
                 'email' => $row['email'],
                 'phone' => $row['phone'] ?? null,
@@ -178,6 +183,24 @@ class UserService
         return [
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
+        ];
+    }
+
+    /**
+     * Keep legacy full-name imports working while storing names in separate columns.
+     *
+     * @return array{first_name: string, middle_name: ?string, last_name: string}
+     */
+    private function splitName(string $name): array
+    {
+        $parts = preg_split('/\s+/', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $firstName = array_shift($parts) ?? '';
+        $lastName = count($parts) > 0 ? array_pop($parts) : '';
+
+        return [
+            'first_name' => $firstName,
+            'middle_name' => $parts === [] ? null : implode(' ', $parts),
+            'last_name' => $lastName,
         ];
     }
 }

@@ -1,18 +1,27 @@
 import { DataTable } from '@/components/data-table/data-table';
+import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import type { PaginationMeta } from '@/types/data-table';
+import { Link, router } from '@inertiajs/react';
 import type { ColumnDef } from '@tanstack/react-table';
-import { FileText } from 'lucide-react';
+import { FileText, Pencil, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
+import { route } from 'ziggy-js';
 import IndexLayout from '../../../../../../resources/js/components/index-layout';
 
 interface InvestigationReportRow {
-    id: number;
+    id: string;
+    record_id: number;
+    source: 'report' | 'closed_grievance';
     reference_no: string;
     complainant_name: string | null;
     investigating_officer_name: string;
     report_date: string;
     finding: string;
+    grievance_details: string;
+    investigation_process: string;
+    review_details: string;
+    proposed_resolution: string | null;
     updated_by: string | null;
 }
 
@@ -84,14 +93,100 @@ export default function InvestigationReportIndex({
                     ...(permissions.create
                         ? { create: 'investigation-reports.create' }
                         : {}),
-                    view: 'investigation-reports.show',
-                    ...(permissions.edit
-                        ? { edit: 'investigation-reports.edit' }
-                        : {}),
-                    ...(permissions.delete
-                        ? { destroy: 'investigation-reports.destroy' }
-                        : {}),
                 }}
+                enableRowActions
+                rowActions={(row) => (
+                    <>
+                        {row.source === 'report' && permissions.edit && (
+                            <Button
+                                asChild
+                                type="button"
+                                size="icon"
+                                variant="outline"
+                                aria-label={t('Edit investigation report')}
+                            >
+                                <Link
+                                    href={route(
+                                        'investigation-reports.edit',
+                                        row.record_id,
+                                    )}
+                                >
+                                    <Pencil className="h-4 w-4" />
+                                </Link>
+                            </Button>
+                        )}
+                        {row.source === 'report' && permissions.delete && (
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant="destructive"
+                                aria-label={t('Delete investigation report')}
+                                onClick={() => {
+                                    if (
+                                        window.confirm(
+                                            t(
+                                                'Delete this investigation report?',
+                                            ),
+                                        )
+                                    ) {
+                                        router.delete(
+                                            route(
+                                                'investigation-reports.destroy',
+                                                row.record_id,
+                                            ),
+                                        );
+                                    }
+                                }}
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        )}
+                    </>
+                )}
+                viewContent={(row) => (
+                    <div className="space-y-5">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <ReportDetail
+                                label={t('Reference')}
+                                value={row.reference_no}
+                            />
+                            <ReportDetail
+                                label={t('Complainant')}
+                                value={row.complainant_name ?? t('Anonymous')}
+                            />
+                            <ReportDetail
+                                label={t('Investigating officer')}
+                                value={row.investigating_officer_name}
+                            />
+                            <ReportDetail
+                                label={t('Report date')}
+                                value={row.report_date}
+                            />
+                            <ReportDetail
+                                label={t('Finding')}
+                                value={row.finding}
+                            />
+                        </div>
+                        <ReportDetail
+                            label={t('Details of grievance')}
+                            value={row.grievance_details}
+                        />
+                        <ReportDetail
+                            label={t('Investigation process')}
+                            value={row.investigation_process}
+                        />
+                        <ReportDetail
+                            label={t('Review details')}
+                            value={row.review_details}
+                        />
+                        {row.proposed_resolution && (
+                            <ReportDetail
+                                label={t('Proposed resolution')}
+                                value={row.proposed_resolution}
+                            />
+                        )}
+                    </div>
+                )}
                 title={t('Appendix 6 (A6) Investigation Reports')}
                 description={t(
                     'Create and manage the investigating officer’s report for a registered grievance.',
@@ -107,5 +202,16 @@ export default function InvestigationReportIndex({
                 canDelete={() => permissions.delete}
             />
         </IndexLayout>
+    );
+}
+
+function ReportDetail({ label, value }: { label: string; value: string }) {
+    return (
+        <div>
+            <p className="text-xs font-medium text-muted-foreground uppercase">
+                {label}
+            </p>
+            <p className="mt-1 text-sm whitespace-pre-wrap">{value || '—'}</p>
+        </div>
     );
 }

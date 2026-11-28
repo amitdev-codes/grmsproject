@@ -59,9 +59,60 @@ class ProjectSeeder extends Seeder
             ],
         ];
 
+        $districts = District::query()->orderBy('code')->get()->values();
+        $generatedProjectsByCategory = [
+            'category1' => [
+                'count' => 16,
+                'types' => ['CONSTRUCTION', 'REHABILITATION'],
+                'title' => 'Road construction and rehabilitation works',
+            ],
+            'category2' => [
+                'count' => 9,
+                'types' => ['REGRAVELLING', 'ROUTINE_MAINT', 'ROAD_MARKING'],
+                'title' => 'Road maintenance and improvement works',
+            ],
+            'category3' => [
+                'count' => 10,
+                'types' => ['BRIDGE_CONSTR', 'FOOTBRIDGE_CON'],
+                'title' => 'Bridge and footbridge construction works',
+            ],
+            'category4' => [
+                'count' => 10,
+                'types' => ['BRIDGE_MAINT', 'FOOTBRIDGE_MNT'],
+                'title' => 'Bridge and footbridge maintenance works',
+            ],
+        ];
+
+        foreach ($generatedProjectsByCategory as $category => $definition) {
+            $districtCounts = [];
+
+            for ($index = 0; $index < $definition['count']; $index++) {
+                $district = $districts[$index % $districts->count()];
+                $districtCounts[$district->code] = ($districtCounts[$district->code] ?? 0) + 1;
+                $sequence = str_pad((string) $districtCounts[$district->code], 2, '0', STR_PAD_LEFT);
+                $type = $definition['types'][$index % count($definition['types'])];
+                $code = "RD-{$district->code}-".strtoupper(substr($category, -1)).$sequence;
+
+                $projects[] = [
+                    'code' => $code,
+                    'title' => "{$district->name} {$definition['title']} {$sequence}",
+                    'project_contract_refrence_no' => "RD/2026/{$district->code}/{$code}",
+                    'total_distance_km' => 5 + (($index * 7) % 35) + (($index % 4) * 0.25),
+                    'project_location' => "{$district->name} District",
+                    'district' => $district->code,
+                    'type' => $type,
+                ];
+            }
+        }
+
         foreach ($projects as $data) {
             $district = District::where('code', $data['district'])->firstOrFail();
             $typeId = ProjectType::where('code', $data['type'])->value('id');
+
+            if (! $typeId) {
+                throw new \RuntimeException("Project type [{$data['type']}] is missing. Seed project types before projects.");
+            }
+
             unset($data['district'], $data['type']);
 
             Project::updateOrCreate(

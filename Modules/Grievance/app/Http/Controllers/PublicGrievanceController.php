@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Rules\ValidCaptcha;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Session;
+use Modules\Frontend\Services\SimilarGrievanceFinder;
 use Modules\Grievance\DataTransferObjects\GrievanceIntakeData;
 use Modules\Grievance\Http\Requests\RateGrievanceRequest;
 use Modules\Grievance\Http\Requests\RecordComplainantSatisfactionRequest;
@@ -43,21 +44,41 @@ class PublicGrievanceController extends Controller
         return response()->json(['question' => "What is {$left} + {$right}?"]);
     }
 
-    public function store(StorePublicGrievanceRequest $request): JsonResponse
+    public function store(StorePublicGrievanceRequest $request, SimilarGrievanceFinder $finder): JsonResponse
     {
-        $request->validate(['captcha_token' => [new ValidCaptcha]]);
+        $validated = $request->safe()->except(['attachments', 'captcha_token']);
 
         $intakeData = GrievanceIntakeData::fromPublicWebRequest(
-            $request->safe()->except(['attachments', 'captcha_token']),
+            $validated,
             $request->file('attachments', []),
             $request->ip(),
         );
 
-        if ($this->service->findRecentPublicDuplicate($intakeData)) {
+        $matches = $finder->find($validated, $request->boolean('ai_duplicate_check_consent'));
+        $fingerprintMatch = $this->service->findRecentPublicDuplicate($intakeData);
+        $possibleDuplicateIds = $matches->pluck('id')->all();
+
+        if ($fingerprintMatch) {
+            $possibleDuplicateIds[] = $fingerprintMatch->id;
+        }
+
+        $possibleDuplicateIds = array_values(array_unique($possibleDuplicateIds));
+
+        if ($possibleDuplicateIds !== [] && ! $request->boolean('similar_grievance_confirmed')) {
             return response()->json([
-                'message' => 'A matching grievance was recently submitted. Please track your existing grievance instead.',
+                'message' => 'A similar grievance may already have been submitted. Please confirm that you still want to lodge this grievance.',
+                'confirmation_required' => true,
             ], 409);
         }
+
+        $request->validate(['captcha_token' => [new ValidCaptcha]]);
+
+        $intakeData = GrievanceIntakeData::fromPublicWebRequest(
+            $validated,
+            $request->file('attachments', []),
+            $request->ip(),
+            $possibleDuplicateIds,
+        );
 
         $grievance = $this->service->submitQuick($intakeData);
 

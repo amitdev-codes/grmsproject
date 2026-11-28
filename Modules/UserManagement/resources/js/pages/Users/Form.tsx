@@ -19,7 +19,6 @@ import { useState } from 'react';
 import { route } from 'ziggy-js';
 import type { User } from './columns';
 
-
 interface LookupOption {
     id: number;
     name: string;
@@ -36,7 +35,9 @@ interface UserFormProps {
 }
 
 interface FormValues {
-    name: string;
+    first_name: string;
+    middle_name: string;
+    last_name: string;
     username: string;
     email: string;
     phone: string;
@@ -81,9 +82,11 @@ export default function Form({
         processing,
         errors,
         setError,
-        clearErrors
+        clearErrors,
     } = useForm<FormValues>({
-        name: user?.name ?? '',
+        first_name: user?.first_name ?? '',
+        middle_name: user?.middle_name ?? '',
+        last_name: user?.last_name ?? '',
         username: user?.username ?? '',
         email: user?.email ?? '',
         phone: user?.phone ?? '',
@@ -100,8 +103,6 @@ export default function Form({
         avatar: [],
         remove_avatar: false,
     });
-
-
 
     const handleDivisionChange = async (value: string) => {
         setData((prev) => ({ ...prev, division_id: value, section_id: '' }));
@@ -128,7 +129,8 @@ export default function Form({
         e.preventDefault();
 
         const clientErrors = validateForm(data, {
-            name: [rules.required()],
+            first_name: [rules.required()],
+            last_name: [rules.required()],
             username: [rules.required()],
             email: [rules.required()],
             phone: [rules.required(), rules.phoneDigits(10)],
@@ -174,7 +176,6 @@ export default function Form({
         value: String(project.id),
         label: `${project.code} — ${project.title}`,
     }));
-
 
     return (
         <FormLayout
@@ -222,12 +223,27 @@ export default function Form({
             </div>
 
             <TextField
-                id="name"
+                id="first_name"
                 required
-                label={t('Name')}
-                value={data.name}
-                onChange={(v) => setData('name', v)}
-                error={errors.name}
+                label={t('First name')}
+                value={data.first_name}
+                onChange={(v) => setData('first_name', v)}
+                error={errors.first_name}
+            />
+            <TextField
+                id="middle_name"
+                label={t('Middle name')}
+                value={data.middle_name}
+                onChange={(v) => setData('middle_name', v)}
+                error={errors.middle_name}
+            />
+            <TextField
+                id="last_name"
+                required
+                label={t('Last name')}
+                value={data.last_name}
+                onChange={(v) => setData('last_name', v)}
+                error={errors.last_name}
             />
 
             <TextField
@@ -366,5 +382,10 @@ export default function Form({
 }
 
 function requiresProject(role: string): boolean {
-    return ['Community Liaison Officer', 'RD Consultant', 'Project Supervisor', 'Environmental Control Officer'].includes(role);
+    return [
+        'Community Liaison Officer',
+        'RD Consultant',
+        'Project Supervisor',
+        'Environmental Control Officer',
+    ].includes(role);
 }

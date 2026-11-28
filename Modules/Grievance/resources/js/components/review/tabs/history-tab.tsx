@@ -1,5 +1,4 @@
 // components/review/tabs/history-tab.tsx
-import { Download } from 'lucide-react';
 import { Panel } from '@/components/layout/panel';
 import {
     Accordion,
@@ -10,6 +9,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
+import { Download } from 'lucide-react';
 import { useWorkflowForm } from '../../../context/workflow-form-context';
 import {
     hasWorkflowValue,
@@ -104,6 +104,55 @@ export function HistoryTab() {
                                                 </p>
                                             )}
 
+                                        {action.handover && (
+                                            <div className="grid gap-2 rounded-md bg-muted/40 p-3 text-sm sm:grid-cols-3">
+                                                <p>
+                                                    <span className="font-medium">
+                                                        {t('Sent to')}:
+                                                    </span>{' '}
+                                                    {action.handover.user}
+                                                </p>
+                                                <p>
+                                                    <span className="font-medium">
+                                                        {t('Role')}:
+                                                    </span>{' '}
+                                                    {action.handover.role}
+                                                </p>
+                                                {action.handover.project && (
+                                                    <p>
+                                                        <span className="font-medium">
+                                                            {t('Project')}:
+                                                        </span>{' '}
+                                                        {
+                                                            action.handover
+                                                                .project
+                                                        }
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {typeof action.data
+                                            ?.investigation_outcome ===
+                                            'string' &&
+                                            hasWorkflowValue(
+                                                action.data
+                                                    .investigation_outcome,
+                                            ) && (
+                                                <p className="text-sm">
+                                                    <span className="font-medium">
+                                                        {t(
+                                                            'Investigation outcome',
+                                                        )}
+                                                        :
+                                                    </span>{' '}
+                                                    {t(
+                                                        action.data
+                                                            .investigation_outcome,
+                                                    )}
+                                                </p>
+                                            )}
+
                                         {hasWorkflowValue(action.reason) && (
                                             <div>
                                                 <p className="mb-1 text-xs text-muted-foreground">
@@ -116,6 +165,25 @@ export function HistoryTab() {
                                                 </p>
                                             </div>
                                         )}
+
+                                        {typeof action.data
+                                            ?.not_resolved_reason ===
+                                            'string' &&
+                                            hasWorkflowValue(
+                                                action.data.not_resolved_reason,
+                                            ) && (
+                                                <div>
+                                                    <p className="mb-1 text-xs text-muted-foreground">
+                                                        {t('Why not resolved')}
+                                                    </p>
+                                                    <p className="text-sm whitespace-pre-wrap">
+                                                        {
+                                                            action.data
+                                                                .not_resolved_reason
+                                                        }
+                                                    </p>
+                                                </div>
+                                            )}
 
                                         {activities.length > 0 && (
                                             <div>

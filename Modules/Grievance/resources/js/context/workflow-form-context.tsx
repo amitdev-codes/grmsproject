@@ -4,7 +4,9 @@ import { createContext, useContext } from 'react';
 import type { Grievance } from '@modules/Grievance/pages/Grievances/columns';
 import type { AssignmentOptions } from '../hooks/use-assignment-options';
 import type {
-    ChannelOption
+    ChannelOption,
+    LookupOption,
+    OfficerOption,
 } from '../Lookup/lookup';
 
 import type {
@@ -13,11 +15,19 @@ import type {
     WorkflowAction,
     WorkflowFormValues,
     WorkflowStep,
+    ProjectOption,
+    ProjectTypeOption,
+    RoleOption,
 } from '../types/grievance';
 
 export interface WorkflowFormContextValue {
     grievance: Grievance;
     channels: ChannelOption[];
+    offices: LookupOption[];
+    officers: OfficerOption[];
+    projectTypes: ProjectTypeOption[];
+    projects: ProjectOption[];
+    roleOptions: RoleOption[];
     workflowStep: WorkflowStep | null;
     workflowActions: WorkflowAction[];
     resolutionDraft: ResolutionDraft | null;
@@ -39,6 +49,7 @@ export interface WorkflowFormContextValue {
 
     options: AssignmentOptions;
     submitAction: () => void;
+    saveInvestigationActivities: () => void;
     submitting: boolean;
 }
 
@@ -49,8 +60,8 @@ export function useWorkflowForm() {
     const ctx = useContext(WorkflowFormContext);
 
     if (!ctx) {
-            throw new Error('useWorkflowForm must be used inside <ReviewForm>');
-        }
+        throw new Error('useWorkflowForm must be used inside <ReviewForm>');
+    }
 
     return ctx;
 }

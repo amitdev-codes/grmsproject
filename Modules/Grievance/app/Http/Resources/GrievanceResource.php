@@ -65,6 +65,17 @@ class GrievanceResource extends JsonResource
             'section' => $this->whenLoaded('section', fn () => $this->section ? [
                 'id' => $this->section->id, 'name' => $this->section->name,
             ] : null),
+            'project' => $this->whenLoaded('project', fn () => $this->project ? [
+                'id' => $this->project->id,
+                'title' => $this->project->title,
+                'district_id' => $this->project->district_id,
+                'division_id' => $this->project->division_id,
+                'project_type' => $this->project->projectType ? [
+                    'category' => $this->project->projectType->category,
+                    'assigned_role' => $this->project->projectType->assigned_role,
+                    'office' => $this->project->projectType->office,
+                ] : null,
+            ] : null),
             'assigned_officer_id' => $this->assigned_officer_id,
             'registered_by' => $this->registered_by,
             'assigned_officer' => $this->whenLoaded('assignedOfficer', fn () => $this->assignedOfficer ? [

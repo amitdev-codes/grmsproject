@@ -9,6 +9,9 @@ export interface ProjectType {
     code: string;
     name: string;
     name_st: string | null;
+    category: string;
+    assigned_role: string[];
+    office: string;
     sort_order: number;
     is_active: boolean | number | string;
     created_at: string;
@@ -16,6 +19,25 @@ export interface ProjectType {
 }
 
 export const Columns: ColumnDef<ProjectType>[] = [
+    {
+        accessorKey: 'category',
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Category" />
+        ),
+    },
+    {
+        accessorKey: 'assigned_role',
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Assigned Roles" />
+        ),
+        cell: ({ row }) => row.original.assigned_role.join(', '),
+    },
+    {
+        accessorKey: 'office',
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Office" />
+        ),
+    },
     {
         accessorKey: 'code',
         header: ({ column }) => (

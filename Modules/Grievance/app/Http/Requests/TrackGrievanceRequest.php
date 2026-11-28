@@ -14,7 +14,7 @@ class TrackGrievanceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ref' => ['required', 'string', 'max:40'],
+            'ref' => ['required', 'string', 'max:255'],
             'contact' => ['nullable', 'string', 'max:255'],
         ];
     }

@@ -20,6 +20,9 @@ use Modules\Master\Models\District;
 final class GrievanceIntakeData
 {
     /** @param UploadedFile[] $attachments */
+    /**
+     * @param  list<int>  $possibleDuplicateIds
+     */
     public function __construct(
         public readonly string $channel,
         public readonly string $description,
@@ -65,6 +68,7 @@ final class GrievanceIntakeData
         public readonly bool $complainantAcknowledged = false,
         public readonly ?string $complainantSignatureName = null,
         public readonly ?string $complainantSignatureDate = null,
+        public readonly array $possibleDuplicateIds = [],
     ) {}
 
     /** Who to record as the actor in status history / audit log. */
@@ -74,8 +78,17 @@ final class GrievanceIntakeData
     }
 
     /** Public web app — grievances/add (StorePublicGrievanceRequest::safe()). */
-    public static function fromPublicWebRequest(array $v, array $attachments, ?string $intakeIp = null): self
-    {
+    /**
+     * @param  array<string, mixed>  $v
+     * @param  UploadedFile[]  $attachments
+     * @param  list<int>  $possibleDuplicateIds
+     */
+    public static function fromPublicWebRequest(
+        array $v,
+        array $attachments,
+        ?string $intakeIp = null,
+        array $possibleDuplicateIds = [],
+    ): self {
         $districtId = $v['district_id'] ?? null;
         $isAnonymous = (bool) ($v['is_anonymous'] ?? false);
         $mobilePhone = $isAnonymous ? null : ($v['complainant_mobile_phone'] ?? null);
@@ -130,6 +143,7 @@ final class GrievanceIntakeData
             complainantAcknowledged: (bool) ($v['complainant_acknowledged'] ?? false),
             complainantSignatureName: $v['complainant_signature_name'] ?? null,
             complainantSignatureDate: $v['complainant_signature_date'] ?? null,
+            possibleDuplicateIds: $possibleDuplicateIds,
         );
     }
 
@@ -250,6 +264,7 @@ final class GrievanceIntakeData
             complainantAcknowledged: (bool) ($v['complainant_acknowledged'] ?? false),
             complainantSignatureName: $v['complainant_signature_name'] ?? null,
             complainantSignatureDate: $v['complainant_signature_date'] ?? null,
+            possibleDuplicateIds: $v['possible_duplicate_ids'] ?? [],
         );
     }
 }

@@ -22,6 +22,7 @@ class GrievanceStatusHistoryService
     {
         return $this->dataTable->toArray($request);
     }
+
     public function forCreate(): array
     {
         return [
@@ -37,6 +38,7 @@ class GrievanceStatusHistoryService
             ...$this->lookups(),
         ];
     }
+
     protected function lookups(): array
     {
         return [
@@ -44,6 +46,7 @@ class GrievanceStatusHistoryService
             'changedBy' => $this->officerOptions(),
         ];
     }
+
     protected function grievanceOptions(): Collection
     {
         return Grievance::query()
@@ -55,14 +58,16 @@ class GrievanceStatusHistoryService
     protected function officerOptions(): Collection
     {
         return User::query()
-            ->select(['id', 'name'])
-            ->orderBy('name')
+            ->select(['id', 'first_name', 'middle_name', 'last_name'])
+            ->orderBy('first_name')
             ->get();
     }
+
     public function store(array $data): GrievanceStatusHistory
     {
         return $this->repository->create($data);
     }
+
     public function update(GrievanceStatusHistory $grievanceStatusHistory, array $data): GrievanceStatusHistory
     {
         $this->repository->update($grievanceStatusHistory, $data);
@@ -88,5 +93,4 @@ class GrievanceStatusHistoryService
             'grievance-status-history-'.now()->format('Y-m-d_His').'.xlsx',
         );
     }
-
 }

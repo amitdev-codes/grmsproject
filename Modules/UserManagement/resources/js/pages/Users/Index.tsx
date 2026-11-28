@@ -29,7 +29,12 @@ const routes: DataTableRoutes = {
     // routes.view intentionally omitted — "View" opens a modal instead (see viewContent below)
 };
 
-export default function UsersIndex({ data, meta, roles, offices }: UsersIndexProps) {
+export default function UsersIndex({
+    data,
+    meta,
+    roles,
+    offices,
+}: UsersIndexProps) {
     const filterFields: DataTableFilterField[] = [
         { id: 'email', title: 'Email', type: 'text' },
         {
@@ -45,7 +50,10 @@ export default function UsersIndex({ data, meta, roles, offices }: UsersIndexPro
         {
             id: 'office_id',
             title: 'Office',
-            options: offices.map((office) => ({ label: office.name, value: String(office.id) })),
+            options: offices.map((office) => ({
+                label: office.name,
+                value: String(office.id),
+            })),
         },
         {
             id: 'status',
@@ -71,7 +79,7 @@ export default function UsersIndex({ data, meta, roles, offices }: UsersIndexPro
                     routes={routes}
                     filterFields={filterFields}
                     title="Users"
-                    searchPlaceholder="Search by username or email…"
+                    searchPlaceholder="Search by name, username or email…"
                     resourceLabel="New User"
                     defaultSort="created_at"
                     defaultOrder="desc"

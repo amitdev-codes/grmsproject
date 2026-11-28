@@ -11,6 +11,7 @@ use Modules\Grievance\Models\Grievance;
 
 // use Modules\Master\Database\Factories\DistrictFactory;
 
+/** @property string $name */
 class District extends Model
 {
     use HasPublicUlid, SoftDeletes;

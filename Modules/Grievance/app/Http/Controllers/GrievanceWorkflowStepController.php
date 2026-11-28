@@ -144,7 +144,7 @@ class GrievanceWorkflowStepController extends Controller
             'roles' => Role::query()->where('guard_name', 'web')->orderBy('name')->get(['name'])->map(
                 fn (Role $role) => ['value' => $role->name, 'label' => $role->name],
             )->values(),
-            'users' => User::query()->orderBy('name')->get(['id', 'name'])->map(
+            'users' => User::query()->orderBy('first_name')->get(['id', 'first_name', 'middle_name', 'last_name'])->map(
                 fn ($user) => ['value' => (string) $user->id, 'label' => $user->name],
             )->values(),
             'workflowTargetSteps' => GrievanceWorkflowStep::query()

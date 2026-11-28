@@ -18,7 +18,7 @@ return [
     ],
     'speech_to_text' => [
         'enabled' => (bool) env('GRIEVANCE_SPEECH_TO_TEXT_ENABLED', true),
-        'provider' => env('GRIEVANCE_SPEECH_TO_TEXT_PROVIDER', 'browser'),
+        'provider' => env('GRIEVANCE_SPEECH_TO_TEXT_PROVIDER', 'gemini'),
         'language' => env('GRIEVANCE_SPEECH_TO_TEXT_LANGUAGE', 'en-ZA'),
     ],
     'ussd' => [

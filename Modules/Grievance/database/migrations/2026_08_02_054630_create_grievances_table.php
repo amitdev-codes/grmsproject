@@ -44,6 +44,8 @@ return new class extends Migration
             $table->timestamp('acknowledged_at')->nullable();
             $table->timestamp('sla_due_at')->nullable();
 
+            $table->json('possible_duplicate_ids')->nullable();
+
             $table->timestamps();
             $table->softDeletes();
 

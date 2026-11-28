@@ -16,15 +16,10 @@ export function NextActionSelect({
         isCommunicationOfficerStep,
         isInitialAcknowledgement,
         workflowStep,
-        wd,
     } = useWorkflowForm();
 
-    const outcome =
-        actionType === 'investigation'
-            ? wd.investigation_outcome
-            : actionType === 'assign_officer' && isCommunicationOfficerStep
-              ? wd.registration_outcome
-              : '';
+    const usesProjectHandover =
+        isCommunicationOfficerStep || actionType === 'investigation';
 
     const defaultLabel = (
         {
@@ -37,19 +32,12 @@ export function NextActionSelect({
         } as Record<string, string>
     )[actionType];
 
-    const approveLabel =
-        outcome === 'resolved'
-            ? t('Resolved — forward to final review')
-            : outcome === 'not_resolved'
-              ? t(
-                    actionType === 'investigation'
-                        ? 'Not resolved — escalate to next level'
-                        : 'Not resolved — assign to Consultant',
-                )
-              : (defaultLabel ??
-                (workflowStep?.approval_action === 'resolve'
-                    ? t('Resolve and close grievance')
-                    : t('Forward to next workflow step')));
+    const approveLabel = usesProjectHandover
+        ? t('Not resolved — assign to next level')
+        : (defaultLabel ??
+          (workflowStep?.approval_action === 'resolve'
+              ? t('Resolve and close grievance')
+              : t('Forward to next workflow step')));
 
     const rejectLabel =
         actionType === 'informal_resolution'
@@ -71,17 +59,32 @@ export function NextActionSelect({
                 onChange={(e) => onChange(e.target.value as WorkflowDecision)}
                 className="h-10 w-full rounded-md border bg-background px-3 text-sm"
             >
-                {isInitialAcknowledgement ? (
+                {usesProjectHandover ? (
+                    <>
+                        <option value="approve">{approveLabel}</option>
+                        {isCommunicationOfficerStep && (
+                            <option value="record_finding">
+                                {t(
+                                    'Save dated finding and remain at this level',
+                                )}
+                            </option>
+                        )}
+                    </>
+                ) : isInitialAcknowledgement ? (
                     <option value="acknowledge">
                         {t('Acknowledge receipt and start investigation')}
                     </option>
                 ) : (
                     <option value="approve">{approveLabel}</option>
                 )}
-                <option value="record_finding">
-                    {t('Save dated finding and remain at this level')}
-                </option>
-                <option value="reject">{rejectLabel}</option>
+                {!usesProjectHandover && (
+                    <>
+                        <option value="record_finding">
+                            {t('Save dated finding and remain at this level')}
+                        </option>
+                        <option value="reject">{rejectLabel}</option>
+                    </>
+                )}
             </select>
         </div>
     );

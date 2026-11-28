@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Frontend\Http\Controllers\DistrictFromCoordinatesController;
+use Modules\Frontend\Http\Controllers\GeminiDictationController;
+use Modules\Frontend\Http\Controllers\SimilarGrievanceController;
 use Modules\Grievance\Http\Controllers\GrievanceCategoryController;
 use Modules\Grievance\Http\Controllers\GrievanceChannelController;
 use Modules\Grievance\Http\Controllers\GrievanceController;
@@ -77,6 +80,7 @@ Route::middleware(['auth', 'verified', 'permission:grievances.view'])
         Route::get('/workflow-documents/{document}', [GrievanceWorkflowController::class, 'download'])->name('workflow-documents.download');
         Route::get('/create', [GrievanceController::class, 'create'])->middleware('permission:grievances.create')->name('create');
         Route::post('/', [GrievanceController::class, 'store'])->middleware('permission:grievances.create')->name('store');
+        Route::get('/{grievance}', [GrievanceController::class, 'show'])->name('show');
         Route::get('/{grievance}/edit', [GrievanceController::class, 'edit'])->name('edit');
         Route::put('/{grievance}', [GrievanceController::class, 'update'])->middleware('permission:grievances.edit')->name('update');
         Route::delete('/bulk', [GrievanceController::class, 'bulkDestroy'])->middleware('permission:grievances.delete')->name('bulk-destroy');
@@ -107,8 +111,12 @@ Route::middleware(['auth', 'verified', 'permission:grievances.view'])
     });
 Route::prefix('grievances')->group(function () {
     Route::get('/captcha', [PublicGrievanceController::class, 'captcha']);
+    Route::get('/district-from-location', DistrictFromCoordinatesController::class)->middleware('throttle:10,1');
+    Route::post('/transcribe-dictation', GeminiDictationController::class)->middleware('throttle:10,1');
+    Route::post('/check-similar', [SimilarGrievanceController::class, 'check'])->middleware(ProtectPublicGrievanceLodging::class);
     Route::post('/add', [PublicGrievanceController::class, 'store'])->middleware(ProtectPublicGrievanceLodging::class);
-    Route::get('/track', [PublicGrievanceController::class, 'track']);
+    Route::get('/track', [PublicGrievanceController::class, 'track'])
+        ->middleware('throttle:30,1');
     Route::post('/{grievance:tracking_no}/messages', [PublicGrievanceController::class, 'storeMessage']);
 });
 Route::middleware(['auth', 'verified'])->prefix('grievances')->name('grievances.')->group(function () {
