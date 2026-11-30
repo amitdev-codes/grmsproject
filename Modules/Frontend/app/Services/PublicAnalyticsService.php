@@ -3,8 +3,11 @@
 namespace Modules\Frontend\Services;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Modules\Grievance\Enums\GrievanceStatus;
 use Modules\Grievance\Models\Grievance;
+use Modules\Master\Models\District;
+use Modules\Master\Models\Project;
 
 class PublicAnalyticsService
 {
@@ -20,6 +23,24 @@ class PublicAnalyticsService
     public function summary(): array
     {
         return ['data' => $this->landingData()];
+    }
+
+    public function projectDashboard(): array
+    {
+        return Cache::remember(
+            'public_project_dashboard',
+            now()->addMinutes(10),
+            fn (): array => $this->buildProjectDashboard(),
+        );
+    }
+
+    public function regionalDashboard(): array
+    {
+        return Cache::remember(
+            'public_regional_dashboard',
+            now()->addMinutes(10),
+            fn (): array => $this->buildRegionalDashboard(),
+        );
     }
 
     private function buildLandingData(): array
@@ -99,6 +120,73 @@ class PublicAnalyticsService
                 ->map(fn (int $value, string $name): array => ['name' => $name, 'value' => $value])
                 ->values()
                 ->all(),
+            'projectDashboard' => $this->buildProjectDashboard(),
+            'regionalDashboard' => $this->buildRegionalDashboard(),
         ];
+    }
+
+    private function buildProjectDashboard(): array
+    {
+        $resolvedStatuses = [
+            GrievanceStatus::Resolved->value,
+            GrievanceStatus::Closed->value,
+        ];
+
+        return Project::query()
+            ->with(['district:id,name', 'projectType:id,name'])
+            ->withCount('grievances as total_grievances')
+            ->withCount(['grievances as resolved_grievances' => function ($q) use ($resolvedStatuses): void {
+                $q->whereIn('status', $resolvedStatuses)->orWhereNotNull('closed_at');
+            }])
+            ->orderByDesc('total_grievances')
+            ->get()
+            ->map(function (Project $project): array {
+                $total = (int) $project->total_grievances;
+                $resolved = (int) $project->resolved_grievances;
+
+                return [
+                    'id' => $project->id,
+                    'title' => $project->title,
+                    'code' => $project->code ?? '',
+                    'district' => $project->district?->name ?? '—',
+                    'type' => $project->projectType?->name ?? '—',
+                    'status' => $project->status ?? 'active',
+                    'total_grievances' => $total,
+                    'resolved_grievances' => $resolved,
+                    'resolution_rate' => $total > 0 ? round(($resolved / $total) * 100, 1) : 0,
+                    'total_distance_km' => $project->total_distance_km ? (float) $project->total_distance_km : null,
+                ];
+            })
+            ->all();
+    }
+
+    private function buildRegionalDashboard(): array
+    {
+        $resolvedStatuses = [
+            GrievanceStatus::Resolved->value,
+            GrievanceStatus::Closed->value,
+        ];
+
+        return District::query()
+            ->withCount('grievances as total_grievances')
+            ->withCount(['grievances as resolved_grievances' => function ($q) use ($resolvedStatuses): void {
+                $q->whereIn('status', $resolvedStatuses)->orWhereNotNull('closed_at');
+            }])
+            ->orderByDesc('total_grievances')
+            ->get()
+            ->map(function (District $district): array {
+                $total = (int) $district->total_grievances;
+                $resolved = (int) $district->resolved_grievances;
+
+                return [
+                    'id' => $district->id,
+                    'name' => $district->name,
+                    'total_grievances' => $total,
+                    'resolved_grievances' => $resolved,
+                    'pending_grievances' => max(0, $total - $resolved),
+                    'resolution_rate' => $total > 0 ? round(($resolved / $total) * 100, 1) : 0,
+                ];
+            })
+            ->all();
     }
 }

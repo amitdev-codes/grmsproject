@@ -1184,7 +1184,7 @@ export default function Form({
                                                                         'Activity details',
                                                                     )}
                                                                 </p>
-                                                                <div className="divide-y">
+                                                                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                                                                     {activities.map(
                                                                         (
                                                                             activity,
@@ -1192,7 +1192,7 @@ export default function Form({
                                                                         ) => (
                                                                             <article
                                                                                 key={`${action.id}-activity-${index}`}
-                                                                                className="space-y-1 py-3 text-sm first:pt-0 last:pb-0"
+                                                                                className="space-y-1 rounded-md border p-3 text-sm"
                                                                             >
                                                                                 <p className="text-xs text-muted-foreground">
                                                                                     <span className="font-medium">
@@ -1292,7 +1292,7 @@ export default function Form({
                                                                         'Staff documents',
                                                                     )}
                                                                 </p>
-                                                                <div className="grid gap-2 sm:grid-cols-2">
+                                                                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                                                                     {documents.map(
                                                                         (
                                                                             document,

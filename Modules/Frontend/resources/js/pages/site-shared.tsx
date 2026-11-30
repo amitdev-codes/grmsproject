@@ -83,6 +83,28 @@ export interface StatusGrievanceStat {
     value: number;
 }
 
+export interface ProjectDashboardItem {
+    id: number;
+    title: string;
+    code: string;
+    district: string;
+    type: string;
+    status: string;
+    total_grievances: number;
+    resolved_grievances: number;
+    resolution_rate: number;
+    total_distance_km: number | null;
+}
+
+export interface RegionalDashboardItem {
+    id: number;
+    name: string;
+    total_grievances: number;
+    resolved_grievances: number;
+    pending_grievances: number;
+    resolution_rate: number;
+}
+
 export interface LandingStats {
     monthly: MonthlyGrievanceStat[];
     status: StatusGrievanceStat[];
@@ -90,6 +112,8 @@ export interface LandingStats {
     total: number;
     channels?: { name: string; value: number }[];
     categories?: { name: string; value: number }[];
+    projectDashboard?: ProjectDashboardItem[];
+    regionalDashboard?: RegionalDashboardItem[];
 }
 
 export function useApplicationSettings(): ApplicationSettings {

@@ -1,3 +1,9 @@
+import {
+    Accordion,
+    AccordionItem,
+    AccordionTrigger,
+    AccordionContent,
+} from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,6 +28,7 @@ import {
     Send,
     Search,
     Mic,
+    Download,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import {
@@ -34,10 +41,13 @@ import {
     Cell,
     XAxis,
     YAxis,
-    CartesianGrid,
     Tooltip,
     Legend,
     ResponsiveContainer,
+    RadarChart,
+    Radar,
+    PolarAngleAxis,
+    PolarRadiusAxis,
 } from 'recharts';
 import type { IconType } from './site-shared';
 import {
@@ -45,7 +55,6 @@ import {
     NavBar,
     Footer,
     MountainRoadBackdrop,
-    RoadWatermark,
     useI18n,
     FILE_GRIEVANCE_URL,
     VOICE_GRIEVANCE_URL,
@@ -288,11 +297,43 @@ function Hero() {
     );
 }
 
+function downloadCsv(fileName: string, rows: unknown[]) {
+    if (!rows || rows.length === 0) {
+        return;
+    }
+
+    const records = rows as Record<string, unknown>[];
+    const headers = Object.keys(records[0]);
+    const escape = (value: unknown): string => {
+        const str = value === null || value === undefined ? '' : String(value);
+
+        return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    };
+
+    const csv = [
+        headers.join(','),
+        ...records.map((row) => headers.map((header) => escape(row[header])).join(',')),
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+
+    anchor.href = url;
+    anchor.download = `${fileName}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+}
+
 function ChartCard({
     title,
+    data,
+    fileName,
     children,
 }: {
     title: string;
+    data?: unknown[];
+    fileName?: string;
     children: React.ReactNode;
 }) {
     return (
@@ -303,13 +344,30 @@ function ChartCard({
                 background: 'var(--bg-page)',
             }}
         >
-            <h3 className="mb-4 text-sm font-semibold">{title}</h3>
+            <div className="mb-4 flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold">{title}</h3>
+                {data && data.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={() => downloadCsv(fileName ?? 'chart', data)}
+                        className="flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
+                        style={{
+                            borderColor: 'var(--border)',
+                            color: 'var(--text-secondary)',
+                            background: 'var(--bg-raised)',
+                        }}
+                    >
+                        <Download className="h-3.5 w-3.5" />
+                        CSV
+                    </button>
+                )}
+            </div>
             {children}
         </div>
     );
 }
 
-function ResolutionChart() {
+function ReportsSection() {
     const { t } = useI18n();
     const stats = useLandingStats();
     const monthlyData = stats?.monthly ?? [];
@@ -323,6 +381,46 @@ function ResolutionChart() {
     };
     const channelData = stats?.channels ?? [];
     const categoryData = stats?.categories ?? [];
+
+    const regions = (stats?.regionalDashboard ?? []).filter((r) => r.total_grievances > 0);
+    const projects = (stats?.projectDashboard ?? []).filter((p) => p.total_grievances > 0);
+
+    const regionBarData = regions.map((r) => ({
+        name: r.name.length > 12 ? r.name.substring(0, 12) + '…' : r.name,
+        fullName: r.name,
+        received: r.total_grievances,
+        resolved: r.resolved_grievances,
+        pending: r.pending_grievances,
+    }));
+
+    const regionRadarData = regions.slice(0, 8).map((r) => ({
+        district: r.name,
+        total: r.total_grievances,
+        resolved: r.resolved_grievances,
+    }));
+
+    const projectRegionMap = new Map<string, { received: number; resolved: number }>();
+    projects.forEach((p) => {
+        const current = projectRegionMap.get(p.district) ?? { received: 0, resolved: 0 };
+        current.received += p.total_grievances;
+        current.resolved += p.resolved_grievances;
+        projectRegionMap.set(p.district, current);
+    });
+    const projectRegionData = [...projectRegionMap.entries()]
+        .map(([name, value]) => ({
+            name: name.length > 12 ? name.substring(0, 12) + '…' : name,
+            fullName: name,
+            received: value.received,
+            resolved: value.resolved,
+        }))
+        .sort((a, b) => b.received - a.received);
+
+    const projectStatusData = projects.map((p) => ({
+        name: p.code || p.title.substring(0, 15),
+        fullName: p.title,
+        pending: Math.max(0, p.total_grievances - p.resolved_grievances),
+        completed: p.resolved_grievances,
+    }));
 
     return (
         <section
@@ -343,175 +441,320 @@ function ResolutionChart() {
                     {t.chart.sub}
                 </p>
 
-                {/* Monthly received vs resolved */}
-                <div className="grid gap-5 md:grid-cols-2">
-                <ChartCard title={`${t.chart.legendReceived} / ${t.chart.legendResolved} — month by month`}>
-                    <div style={{ width: '100%', height: 280 }}>
-                        <ResponsiveContainer>
-                            <BarChart data={monthlyData} barGap={6}>
-                                <CartesianGrid
-                                    strokeDasharray="3 3"
-                                    stroke="var(--border)"
-                                    vertical={false}
-                                />
-                                <XAxis
-                                    dataKey="month"
-                                    stroke="var(--text-secondary)"
-                                    fontSize={12}
-                                    tickLine={false}
-                                    axisLine={{ stroke: 'var(--border)' }}
-                                />
-                                <YAxis
-                                    stroke="var(--text-secondary)"
-                                    fontSize={12}
-                                    tickLine={false}
-                                    axisLine={false}
-                                />
-                                <Tooltip contentStyle={tooltipStyle} />
-                                <Legend
-                                    wrapperStyle={{
-                                        fontSize: 13,
-                                        color: 'var(--text-secondary)',
-                                    }}
-                                />
-                                <Bar
-                                    dataKey="received"
-                                    name={t.chart.legendReceived}
-                                    fill="var(--text-secondary)"
-                                    radius={[4, 4, 0, 0]}
-                                />
-                                <Bar
-                                    dataKey="resolved"
-                                    name={t.chart.legendResolved}
-                                    fill="var(--resolved)"
-                                    radius={[4, 4, 0, 0]}
-                                />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </ChartCard>
-
-                <ChartCard title="Complaints by channel">
-                    <div style={{ width: '100%', height: 280 }}>
-                        <ResponsiveContainer>
-                            <BarChart data={channelData} layout="vertical" margin={{ left: 10 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                                <XAxis type="number" stroke="var(--text-secondary)" fontSize={12} />
-                                <YAxis type="category" dataKey="name" width={100} stroke="var(--text-secondary)" fontSize={11} />
-                                <Tooltip contentStyle={tooltipStyle} />
-                                <Bar dataKey="value" name="Complaints" fill="var(--accent)" radius={[0, 4, 4, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </ChartCard>
-
-                    {/* Cumulative year-to-date trend */}
-                    <ChartCard title={t.chart.trendHeading}>
-                        <div style={{ width: '100%', height: 280 }}>
-                            <ResponsiveContainer>
-                                <AreaChart data={cumulativeData}>
-                                    <defs>
-                                        <linearGradient
-                                            id="receivedFill"
-                                            x1="0"
-                                            y1="0"
-                                            x2="0"
-                                            y2="1"
-                                        >
-                                            <stop
-                                                offset="0%"
-                                                stopColor="var(--text-secondary)"
-                                                stopOpacity={0.35}
-                                            />
-                                            <stop
-                                                offset="100%"
-                                                stopColor="var(--text-secondary)"
-                                                stopOpacity={0}
-                                            />
-                                        </linearGradient>
-                                        <linearGradient
-                                            id="resolvedFill"
-                                            x1="0"
-                                            y1="0"
-                                            x2="0"
-                                            y2="1"
-                                        >
-                                            <stop
-                                                offset="0%"
-                                                stopColor="var(--resolved)"
-                                                stopOpacity={0.4}
-                                            />
-                                            <stop
-                                                offset="100%"
-                                                stopColor="var(--resolved)"
-                                                stopOpacity={0}
-                                            />
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        stroke="var(--border)"
-                                        vertical={false}
-                                    />
-                                    <XAxis
-                                        dataKey="month"
-                                        stroke="var(--text-secondary)"
-                                        fontSize={11}
-                                        tickLine={false}
-                                        axisLine={{ stroke: 'var(--border)' }}
-                                    />
-                                    <YAxis
-                                        stroke="var(--text-secondary)"
-                                        fontSize={11}
-                                        tickLine={false}
-                                        axisLine={false}
-                                    />
-                                    <Tooltip contentStyle={tooltipStyle} />
-                                    <Area
-                                        type="monotone"
-                                        dataKey="received"
-                                        name={t.chart.legendReceived}
-                                        stroke="var(--text-secondary)"
-                                        fill="url(#receivedFill)"
-                                        strokeWidth={2}
-                                    />
-                                    <Area
-                                        type="monotone"
-                                        dataKey="resolved"
-                                        name={t.chart.legendResolved}
-                                        stroke="var(--resolved)"
-                                        fill="url(#resolvedFill)"
-                                        strokeWidth={2}
-                                    />
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </ChartCard>
-
-                <ChartCard title="Complaints by category">
-                    <div style={{ width: '100%', height: 280 }}>
-                        <ResponsiveContainer>
-                            <PieChart>
-                                <Pie
-                                    data={categoryData}
-                                    dataKey="value"
-                                    nameKey="name"
-                                    cx="50%"
-                                    cy="50%"
-                                    outerRadius={85}
-                                    label={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                <Accordion
+                    type="multiple"
+                    defaultValue={['channels', 'category', 'regions', 'projects']}
+                    className="space-y-3"
+                >
+                    <AccordionItem
+                        value="channels"
+                        className="rounded-md border px-5"
+                        style={{ borderColor: 'var(--border)', background: 'var(--bg-page)' }}
+                    >
+                        <AccordionTrigger className="text-sm font-semibold hover:no-underline">
+                            Report By Channels/Month
+                        </AccordionTrigger>
+                        <AccordionContent>
+                            <div className="grid gap-5 pt-2 md:grid-cols-2">
+                                <ChartCard
+                                    title={`${t.chart.legendReceived} / ${t.chart.legendResolved} — month by month`}
+                                    data={monthlyData}
+                                    fileName="report-by-month"
                                 >
-                                    {categoryData.map((_, index) => (
-                                        <Cell key={index} fill={STATUS_COLORS[index % STATUS_COLORS.length]} />
-                                    ))}
-                                </Pie>
-                                <Tooltip contentStyle={tooltipStyle} />
-                                <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-secondary)' }} />
-                            </PieChart>
-                        </ResponsiveContainer>
-                    </div>
-                </ChartCard>
-                </div>
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
+                                            <BarChart data={monthlyData} barGap={6}>
+                                                <XAxis
+                                                    dataKey="month"
+                                                    stroke="var(--text-secondary)"
+                                                    fontSize={12}
+                                                    tickLine={false}
+                                                    axisLine={{ stroke: 'var(--border)' }}
+                                                />
+                                                <YAxis
+                                                    stroke="var(--text-secondary)"
+                                                    fontSize={12}
+                                                    tickLine={false}
+                                                    axisLine={false}
+                                                />
+                                                <Tooltip contentStyle={tooltipStyle} />
+                                                <Legend
+                                                    wrapperStyle={{
+                                                        fontSize: 13,
+                                                        color: 'var(--text-secondary)',
+                                                    }}
+                                                />
+                                                <Bar
+                                                    dataKey="received"
+                                                    name={t.chart.legendReceived}
+                                                    fill="var(--text-secondary)"
+                                                    radius={[4, 4, 0, 0]}
+                                                />
+                                                <Bar
+                                                    dataKey="resolved"
+                                                    name={t.chart.legendResolved}
+                                                    fill="var(--resolved)"
+                                                    radius={[4, 4, 0, 0]}
+                                                />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+
+                                <ChartCard
+                                    title="Complaints by channel"
+                                    data={channelData}
+                                    fileName="report-by-channel"
+                                >
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
+                                            <BarChart data={channelData} layout="vertical" margin={{ left: 10 }}>
+                                                <XAxis type="number" stroke="var(--text-secondary)" fontSize={12} />
+                                                <YAxis type="category" dataKey="name" width={100} stroke="var(--text-secondary)" fontSize={11} />
+                                                <Tooltip contentStyle={tooltipStyle} />
+                                                <Bar dataKey="value" name="Complaints" fill="var(--accent)" radius={[0, 4, 4, 0]} />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+
+                    <AccordionItem
+                        value="category"
+                        className="rounded-md border px-5"
+                        style={{ borderColor: 'var(--border)', background: 'var(--bg-page)' }}
+                    >
+                        <AccordionTrigger className="text-sm font-semibold hover:no-underline">
+                            Report By Category/Year
+                        </AccordionTrigger>
+                        <AccordionContent>
+                            <div className="grid gap-5 pt-2 md:grid-cols-2">
+                                <ChartCard
+                                    title={t.chart.trendHeading}
+                                    data={cumulativeData}
+                                    fileName="report-by-year"
+                                >
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
+                                            <AreaChart data={cumulativeData}>
+                                                <defs>
+                                                    <linearGradient
+                                                        id="receivedFill"
+                                                        x1="0"
+                                                        y1="0"
+                                                        x2="0"
+                                                        y2="1"
+                                                    >
+                                                        <stop
+                                                            offset="0%"
+                                                            stopColor="var(--text-secondary)"
+                                                            stopOpacity={0.35}
+                                                        />
+                                                        <stop
+                                                            offset="100%"
+                                                            stopColor="var(--text-secondary)"
+                                                            stopOpacity={0}
+                                                        />
+                                                    </linearGradient>
+                                                    <linearGradient
+                                                        id="resolvedFill"
+                                                        x1="0"
+                                                        y1="0"
+                                                        x2="0"
+                                                        y2="1"
+                                                    >
+                                                        <stop
+                                                            offset="0%"
+                                                            stopColor="var(--resolved)"
+                                                            stopOpacity={0.4}
+                                                        />
+                                                        <stop
+                                                            offset="100%"
+                                                            stopColor="var(--resolved)"
+                                                            stopOpacity={0}
+                                                        />
+                                                    </linearGradient>
+                                                </defs>
+                                                <XAxis
+                                                    dataKey="month"
+                                                    stroke="var(--text-secondary)"
+                                                    fontSize={11}
+                                                    tickLine={false}
+                                                    axisLine={{ stroke: 'var(--border)' }}
+                                                />
+                                                <YAxis
+                                                    stroke="var(--text-secondary)"
+                                                    fontSize={11}
+                                                    tickLine={false}
+                                                    axisLine={false}
+                                                />
+                                                <Tooltip contentStyle={tooltipStyle} />
+                                                <Area
+                                                    type="monotone"
+                                                    dataKey="received"
+                                                    name={t.chart.legendReceived}
+                                                    stroke="var(--text-secondary)"
+                                                    fill="url(#receivedFill)"
+                                                    strokeWidth={2}
+                                                />
+                                                <Area
+                                                    type="monotone"
+                                                    dataKey="resolved"
+                                                    name={t.chart.legendResolved}
+                                                    stroke="var(--resolved)"
+                                                    fill="url(#resolvedFill)"
+                                                    strokeWidth={2}
+                                                />
+                                            </AreaChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+
+                                <ChartCard
+                                    title="Complaints by category"
+                                    data={categoryData}
+                                    fileName="report-by-category"
+                                >
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
+                                            <PieChart>
+                                                <Pie
+                                                    data={categoryData}
+                                                    dataKey="value"
+                                                    nameKey="name"
+                                                    cx="50%"
+                                                    cy="50%"
+                                                    outerRadius={85}
+                                                    label={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                                                >
+                                                    {categoryData.map((_, index) => (
+                                                        <Cell key={index} fill={STATUS_COLORS[index % STATUS_COLORS.length]} />
+                                                    ))}
+                                                </Pie>
+                                                <Tooltip contentStyle={tooltipStyle} />
+                                                <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-secondary)' }} />
+                                            </PieChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+
+                    <AccordionItem
+                        value="regions"
+                        className="rounded-md border px-5"
+                        style={{ borderColor: 'var(--border)', background: 'var(--bg-page)' }}
+                    >
+                        <AccordionTrigger className="text-sm font-semibold hover:no-underline">
+                            Report By Regions/District
+                        </AccordionTrigger>
+                        <AccordionContent>
+                            <div className="grid gap-5 pt-2 md:grid-cols-2">
+                                <ChartCard
+                                    title="Grievances by District"
+                                    data={regionBarData}
+                                    fileName="report-by-region"
+                                >
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
+                                            <BarChart data={regionBarData} barGap={4}>
+                                                <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={10} tickLine={false} />
+                                                <YAxis stroke="var(--text-secondary)" fontSize={10} tickLine={false} axisLine={false} />
+                                                <Tooltip
+                                                    contentStyle={tooltipStyle}
+                                                    labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
+                                                />
+                                                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
+                                                <Bar dataKey="received" name="Received" fill="var(--text-secondary)" radius={[3, 3, 0, 0]} />
+                                                <Bar dataKey="resolved" name="Resolved" fill="var(--resolved)" radius={[3, 3, 0, 0]} />
+                                                <Bar dataKey="pending" name="Pending" fill="var(--accent)" radius={[3, 3, 0, 0]} />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+
+                                <ChartCard
+                                    title="District Radar — Received vs Resolved"
+                                    data={regionRadarData}
+                                    fileName="report-by-region-radar"
+                                >
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
+                                            <RadarChart data={regionRadarData}>
+                                                <PolarAngleAxis dataKey="district" tick={{ fontSize: 10, fill: 'var(--text-secondary)' }} />
+                                                <PolarRadiusAxis tick={{ fontSize: 9, fill: 'var(--text-secondary)' }} />
+                                                <Radar name="Received" dataKey="total" stroke="var(--text-secondary)" fill="var(--text-secondary)" fillOpacity={0.2} />
+                                                <Radar name="Resolved" dataKey="resolved" stroke="var(--resolved)" fill="var(--resolved)" fillOpacity={0.3} />
+                                                <Tooltip contentStyle={tooltipStyle} />
+                                                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
+                                            </RadarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+
+                    <AccordionItem
+                        value="projects"
+                        className="rounded-md border px-5"
+                        style={{ borderColor: 'var(--border)', background: 'var(--bg-page)' }}
+                    >
+                        <AccordionTrigger className="text-sm font-semibold hover:no-underline">
+                            Report By projects
+                        </AccordionTrigger>
+                        <AccordionContent>
+                            <div className="grid gap-5 pt-2 md:grid-cols-2">
+                                <ChartCard
+                                    title="Registered Grievances by Region"
+                                    data={projectRegionData}
+                                    fileName="project-by-region"
+                                >
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
+                                            <BarChart data={projectRegionData} barGap={4}>
+                                                <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={10} tickLine={false} />
+                                                <YAxis stroke="var(--text-secondary)" fontSize={10} tickLine={false} axisLine={false} />
+                                                <Tooltip
+                                                    contentStyle={tooltipStyle}
+                                                    labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
+                                                />
+                                                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
+                                                <Bar dataKey="received" name="Received" fill="var(--text-secondary)" radius={[3, 3, 0, 0]} />
+                                                <Bar dataKey="resolved" name="Resolved" fill="var(--resolved)" radius={[3, 3, 0, 0]} />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+
+                                <ChartCard
+                                    title="Projects — Pending vs Completed"
+                                    data={projectStatusData}
+                                    fileName="project-pending-completed"
+                                >
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
+                                            <BarChart data={projectStatusData} barGap={4}>
+                                                <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={10} tickLine={false} />
+                                                <YAxis stroke="var(--text-secondary)" fontSize={10} tickLine={false} axisLine={false} />
+                                                <Tooltip
+                                                    contentStyle={tooltipStyle}
+                                                    labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
+                                                />
+                                                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
+                                                <Bar dataKey="pending" name="Pending" fill="var(--accent)" radius={[3, 3, 0, 0]} />
+                                                <Bar dataKey="completed" name="Completed" fill="var(--resolved)" radius={[3, 3, 0, 0]} />
+                                            </BarChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
 
                 <p
                     className="mt-6 text-center text-xs"
@@ -867,6 +1110,21 @@ function Security() {
     );
 }
 
+function ResolutionRateBar({ rate, size = 'md' }: { rate: number; size?: 'sm' | 'md' }) {
+    const h = size === 'sm' ? 'h-1.5' : 'h-2';
+    const filled = Math.min(100, Math.max(0, rate));
+    const color = filled >= 70 ? 'var(--resolved)' : filled >= 40 ? 'var(--accent)' : 'var(--text-secondary)';
+
+    return (
+        <div className={`w-full rounded-full ${h} overflow-hidden`} style={{ background: 'var(--border)' }}>
+            <div
+                className={`${h} rounded-full transition-all duration-700`}
+                style={{ width: `${filled}%`, background: color }}
+            />
+        </div>
+    );
+}
+
 function LandingContent() {
     return (
         <>
@@ -874,7 +1132,7 @@ function LandingContent() {
             <main id="main-content" tabIndex={-1}>
                 <Hero />
                 <RoadsSlider />
-                <ResolutionChart />
+                <ReportsSection />
                 <HowItWorks />
             </main>
             <Footer />
