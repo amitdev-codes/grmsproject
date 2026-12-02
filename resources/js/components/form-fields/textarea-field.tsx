@@ -11,6 +11,7 @@ interface TextareaFieldProps extends Omit<
     value: string;
     onChange: (value: string) => void;
     error?: string;
+    helperText?: string;
     required?: boolean;
     /** Full width row inside a 2-col grid. Defaults to true. */
     fullWidth?: boolean;
@@ -25,14 +26,19 @@ export function TextareaField({
     required,
     fullWidth = true,
     rows = 4,
+    maxLength,
+    helperText,
     ...textareaProps
 }: TextareaFieldProps) {
+    const effectiveMaxLength = Math.min(maxLength ?? 500, 500);
+
     return (
         <FieldWrapper
             id={id}
             label={label}
             error={error}
             required={required}
+            helperText={helperText ?? 'Maximum 500 characters.'}
             className={
                 fullWidth
                     ? 'flex flex-col gap-1.5 sm:col-span-2'
@@ -44,6 +50,7 @@ export function TextareaField({
                 rows={rows}
                 required={required}
                 {...textareaProps}
+                maxLength={effectiveMaxLength}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 aria-invalid={!!error}

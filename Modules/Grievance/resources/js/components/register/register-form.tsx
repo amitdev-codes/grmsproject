@@ -7,10 +7,13 @@ import { TextareaField } from '@/components/form-fields/textarea-field';
 import { FormLayout } from '@/components/form-layout';
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
 import { rules, validateForm } from '@/lib/validation';
 import { useForm } from '@inertiajs/react';
-import { FileWarning, LocateFixed, Loader2 } from 'lucide-react';
+import { GisLocationPicker } from '@modules/Frontend/components/grievance/wizard/gis-location-picker';
+import { FileWarning, LocateFixed, Loader2, MapPin } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { route } from 'ziggy-js';
 import { useGeolocation } from '../../hooks/use-geolocation';
@@ -20,6 +23,11 @@ import type {
     RegisterFormValues,
 } from '../../types/grievance';
 import { todayIso } from '../../utils/dates';
+
+const TITLE_OPTIONS = ['Mr', 'Mrs', 'Miss', 'Ms', 'Other'].map((title) => ({
+    value: title,
+    label: title,
+}));
 
 type StringField = {
     [K in keyof RegisterFormValues]: RegisterFormValues[K] extends string
@@ -43,8 +51,6 @@ export default function RegisterForm({
     categories,
     channels,
     districts,
-    divisions,
-    sections,
 }: RegisterFormProps) {
     const { t } = useTranslation();
     const { yesNo } = useGrievanceOptions();
@@ -96,9 +102,32 @@ export default function RegisterForm({
         attachments: [],
     });
 
-    const geo = useGeolocation((latitude, longitude) =>
-        setData((cur) => ({ ...cur, latitude, longitude })),
-    );
+    const geo = useGeolocation(async (latitude, longitude) => {
+        setData((cur) => ({ ...cur, latitude, longitude }));
+
+        try {
+            const query = new URLSearchParams({ latitude, longitude });
+            const response = await fetch(
+                `/grievances/district-from-location?${query}`,
+                { headers: { Accept: 'application/json' } },
+            );
+
+            if (response.ok) {
+                const result = (await response.json()) as {
+                    data?: { district_id?: number };
+                };
+
+                if (result.data?.district_id) {
+                    setData((cur) => ({
+                        ...cur,
+                        district_id: String(result.data?.district_id),
+                    }));
+                }
+            }
+        } catch {
+            // Ignore — the officer can pick the district manually.
+        }
+    });
 
     const isAnonymous = data.is_anonymous === '1';
 
@@ -123,33 +152,9 @@ export default function RegisterForm({
         value: String(c.id),
         label: c.name,
     }));
-    const districtOptions = districts.map((d) => ({
-        value: String(d.id),
-        label: d.name,
-    }));
-    const divisionOptions = divisions.map((d) => ({
-        value: String(d.id),
-        label: d.name,
-    }));
-    const sectionOptions = sections
-        .filter(
-            (s) =>
-                !data.division_id || s.division_id === Number(data.division_id),
-        )
-        .map((s) => ({ value: String(s.id), label: s.name }));
 
     const handleCategoryChange = (value: string) => {
-        const category = categories.find((c) => String(c.id) === value);
-
-        setData((cur) => ({
-            ...cur,
-            grievance_category_id: value,
-            // suggest the category's division only if none is chosen yet
-            division_id:
-                !cur.division_id && category?.division_id
-                    ? String(category.division_id)
-                    : cur.division_id,
-        }));
+        setData((cur) => ({ ...cur, grievance_category_id: value }));
     };
 
     const submit = (e: React.SyntheticEvent) => {
@@ -159,7 +164,18 @@ export default function RegisterForm({
             grievance_category_id: [rules.required()],
             channel_id: [rules.required()],
             district_id: [rules.required()],
+            incident_date: [rules.required()],
             description: [rules.required()],
+            ...(isAnonymous
+                ? {}
+                : {
+                      complainant_title: [rules.required()],
+                      complainant_first_name: [rules.required()],
+                      complainant_phone: [rules.required()],
+                      complainant_mobile_phone: [rules.required()],
+                      complainant_email: [rules.required()],
+                      complainant_address: [rules.required()],
+                  }),
         });
 
         if (data.complainant_acknowledged !== '1') {
@@ -232,36 +248,338 @@ export default function RegisterForm({
             onSubmit={submit}
             processing={processing}
             submitLabel={t('Register Grievance')}
+            submitDisabled={data.complainant_acknowledged !== '1'}
         >
-            <StatusField
-                id="is_anonymous"
-                label={t('Anonymous Submission')}
-                value={data.is_anonymous}
-                onChange={(v) => setData('is_anonymous', v)}
-                error={errors.is_anonymous}
-                activeLabel={t('Anonymous')}
-                inactiveLabel={t('Named')}
-            />
+            <Panel
+                title={t('Category and place')}
+                className="col-span-full"
+            >
+                <div className="space-y-4">
+                    <Select2Field
+                        {...bind('grievance_category_id')}
+                        onChange={handleCategoryChange}
+                        required
+                        label={t('What is this about?')}
+                        options={categoryOptions}
+                        placeholder={t('Select a category')}
+                    />
+                    <Select2Field
+                        {...bind('channel_id')}
+                        required
+                        label={t('Intake Channel')}
+                        options={channelOptions}
+                        placeholder={t('How did this complaint reach you?')}
+                    />
 
-            {!isAnonymous && (
-                <Panel
-                    title={t('Complainant details — Appendix 3')}
-                    className="col-span-full"
-                >
+                    <div
+                        className="space-y-4 rounded-md border p-4"
+                        style={{ borderColor: 'var(--border)' }}
+                    >
+                        <div className="flex items-center justify-between gap-3">
+                            <Label className="flex items-center gap-1.5 text-sm font-semibold">
+                                <MapPin
+                                    className="h-4 w-4"
+                                    style={{ color: 'var(--accent-dark)' }}
+                                />
+                                {t('Where did this happen?')}
+                            </Label>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={geo.capture}
+                                disabled={geo.locating}
+                                className="shrink-0 gap-1.5 text-xs"
+                            >
+                                {geo.locating ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                    <LocateFixed className="h-3.5 w-3.5" />
+                                )}
+                                {geo.locating
+                                    ? t('Capturing…')
+                                    : t('Use my location')}
+                            </Button>
+                        </div>
+
+                        <div>
+                            <Label
+                                className="mb-2 block text-xs font-medium"
+                                style={{ color: 'var(--text-secondary)' }}
+                            >
+                                {t('District')}
+                            </Label>
+                            <div className="flex flex-wrap gap-2">
+                                {districts.map((d) => {
+                                    const selected =
+                                        String(d.id) === data.district_id;
+
+                                    return (
+                                        <button
+                                            key={d.id}
+                                            type="button"
+                                            aria-pressed={selected}
+                                            onClick={() =>
+                                                setData(
+                                                    'district_id',
+                                                    String(d.id),
+                                                )
+                                            }
+                                            className="rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors"
+                                            style={{
+                                                borderColor: selected
+                                                    ? 'var(--accent-dark)'
+                                                    : 'var(--border)',
+                                                background: selected
+                                                    ? 'var(--accent-dark)'
+                                                    : 'var(--bg-raised)',
+                                                color: selected
+                                                    ? '#FFFFFF'
+                                                    : 'var(--text-primary)',
+                                            }}
+                                        >
+                                            {d.name}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            {errors.district_id && (
+                                <p className="mt-1 text-sm text-destructive">
+                                    {errors.district_id}
+                                </p>
+                            )}
+                        </div>
+
+                        {geo.error && (
+                            <p className="text-sm text-destructive">
+                                {geo.error}
+                            </p>
+                        )}
+
+                        <div>
+                            <Label className="mb-1.5 block text-xs font-medium">
+                                {t('Location details')}
+                            </Label>
+                            <Input
+                                value={data.location_description}
+                                onChange={(event) =>
+                                    setData(
+                                        'location_description',
+                                        event.target.value,
+                                    )
+                                }
+                                placeholder={t(
+                                    'Landmark, village or nearest town',
+                                )}
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <Label className="mb-1 block text-xs text-muted-foreground">
+                                    {t('Latitude')}
+                                </Label>
+                                <Input
+                                    value={data.latitude}
+                                    onChange={(event) =>
+                                        setData(
+                                            'latitude',
+                                            event.target.value,
+                                        )
+                                    }
+                                    placeholder="-29.316700"
+                                    className="font-mono text-xs"
+                                />
+                            </div>
+                            <div>
+                                <Label className="mb-1 block text-xs text-muted-foreground">
+                                    {t('Longitude')}
+                                </Label>
+                                <Input
+                                    value={data.longitude}
+                                    onChange={(event) =>
+                                        setData(
+                                            'longitude',
+                                            event.target.value,
+                                        )
+                                    }
+                                    placeholder="27.483300"
+                                    className="font-mono text-xs"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <Label className="mb-2 block text-xs font-medium">
+                                {t('Map location')}
+                            </Label>
+                            <GisLocationPicker
+                                latitude={data.latitude}
+                                longitude={data.longitude}
+                                onLocationSelect={(latitude, longitude) =>
+                                    setData((cur) => ({
+                                        ...cur,
+                                        latitude,
+                                        longitude,
+                                    }))
+                                }
+                            />
+                        </div>
+                    </div>
+                </div>
+            </Panel>
+
+            <Panel
+                title={t('Incident and resolution — Appendix 3')}
+                className="col-span-full"
+            >
+                <div className="space-y-4">
+                    {text('incident_date', t('Incident date'), {
+                        type: 'date',
+                        required: true,
+                    })}
+
+                    <div
+                        className={
+                            data.informal_resolution_attempted === '1'
+                                ? 'grid gap-4 sm:grid-cols-2'
+                                : 'grid gap-4'
+                        }
+                    >
+                        <SelectField
+                            {...bind('informal_resolution_attempted')}
+                            label={t(
+                                'Have you tried to resolve this informally?',
+                            )}
+                            placeholder={t('Select')}
+                            options={yesNo}
+                        />
+                        {data.informal_resolution_attempted === '1' &&
+                            text(
+                                'informal_resolution_details',
+                                t('Informal resolution attempt details'),
+                            )}
+                    </div>
+
                     <div className="grid gap-4 sm:grid-cols-2">
-                        {text('complainant_title', t('Title'))}
-                        {text('complainant_first_name', t('First name'))}
+                        <SelectField
+                            {...bind('is_previously_lodged')}
+                            label={t(
+                                'Have you previously lodged a grievance about this matter?',
+                            )}
+                            placeholder={t('Select')}
+                            options={yesNo}
+                        />
+                        {data.is_previously_lodged === '1' &&
+                            text(
+                                'previous_grievance_details',
+                                t('Previous grievance details'),
+                            )}
+                        <SelectField
+                            {...bind('lodged_with_other_agency')}
+                            label={t(
+                                'Have you lodged this with another agency?',
+                            )}
+                            placeholder={t('Select')}
+                            options={yesNo}
+                        />
+                        {data.lodged_with_other_agency === '1' &&
+                            text('other_agency_name', t('Other agency name'))}
+                        {text('people_involved', t('People involved'))}
+                        {text(
+                            'requested_resolution',
+                            t('What outcome or resolution are you seeking?'),
+                        )}
+                    </div>
+
+                    <TextareaField
+                        {...bind('description')}
+                        fullWidth={false}
+                        required
+                        rows={5}
+                        label={t('Description')}
+                        placeholder={t('Describe the grievance in detail…')}
+                    />
+                </div>
+            </Panel>
+
+            <Panel
+                title={t('Evidence Attachments')}
+                className="col-span-full"
+            >
+                <div className="space-y-3">
+                    <FileDropzone
+                        multiple
+                        maxFiles={5}
+                        maxSizeMB={20}
+                        accept={{
+                            'image/*': ['.png', '.jpg', '.jpeg'],
+                            'video/*': ['.mp4', '.mov'],
+                            'audio/*': ['.mp3', '.wav', '.m4a'],
+                            'application/pdf': ['.pdf'],
+                        }}
+                        value={data.attachments}
+                        onChange={(files) => setData('attachments', files)}
+                        label={t('Evidence Attachments')}
+                        helperText={t(
+                            'Images, video, audio or PDF — up to 5 files, 20MB each.',
+                        )}
+                    />
+                    {errors.attachments && (
+                        <p className="-mt-2 text-sm text-destructive">
+                            {errors.attachments}
+                        </p>
+                    )}
+                </div>
+            </Panel>
+
+            <Panel
+                title={t('Complainant details — Appendix 3')}
+                className="col-span-full"
+            >
+                <StatusField
+                    id="is_anonymous"
+                    label={t('Anonymous Submission')}
+                    value={data.is_anonymous}
+                    onChange={(v) => setData('is_anonymous', v)}
+                    error={errors.is_anonymous}
+                    activeLabel={t('Anonymous')}
+                    inactiveLabel={t('Named')}
+                />
+
+                {!isAnonymous ? (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <SelectField
+                            {...bind('complainant_title')}
+                            label={t('Title')}
+                            placeholder={t('Select')}
+                            options={TITLE_OPTIONS}
+                            required
+                        />
+                        {text('complainant_first_name', t('First name'), {
+                            required: true,
+                        })}
                         {text('complainant_surname', t('Surname'))}
                         <PhoneField
                             {...bind('complainant_phone')}
                             label={t('Phone')}
+                            countryLocked
+                            maxDigits={8}
+                            required
                         />
                         <PhoneField
                             {...bind('complainant_mobile_phone')}
                             label={t('Mobile phone')}
+                            countryLocked
+                            maxDigits={8}
+                            required
                         />
-                        {text('complainant_email', t('Email'))}
-                        {text('complainant_address', t('Postal address'))}
+                        {text('complainant_email', t('Email'), {
+                            required: true,
+                        })}
+                        {text('complainant_address', t('Postal address'), {
+                            required: true,
+                        })}
                         {text('complainant_postcode', t('Postcode'))}
                         <SelectField
                             {...bind('preferred_contact_method')}
@@ -275,157 +593,17 @@ export default function RegisterForm({
                             ]}
                         />
                     </div>
-                </Panel>
-            )}
-
-            <Panel
-                title={t('Incident and resolution — Appendix 3')}
-                className="col-span-full"
-            >
-                <div className="grid gap-4 sm:grid-cols-2">
-                    {text('incident_date', t('Incident date'), {
-                        type: 'date',
-                    })}
-                    {text('location_description', t('Incident location'))}
-                    <SelectField
-                        {...bind('informal_resolution_attempted')}
-                        label={t('Have you tried to resolve this informally?')}
-                        placeholder={t('Select')}
-                        options={yesNo}
-                    />
-                    {data.informal_resolution_attempted === '1' &&
-                        text(
-                            'informal_resolution_details',
-                            t('Informal resolution attempt details'),
+                ) : (
+                    <p
+                        className="text-sm"
+                        style={{ color: 'var(--text-secondary)' }}
+                    >
+                        {t(
+                            'Anonymous submission — complainant details will not be recorded.',
                         )}
-                    <SelectField
-                        {...bind('is_previously_lodged')}
-                        label={t(
-                            'Have you previously lodged a grievance about this matter?',
-                        )}
-                        placeholder={t('Select')}
-                        options={yesNo}
-                    />
-                    {data.is_previously_lodged === '1' &&
-                        text(
-                            'previous_grievance_details',
-                            t('Previous grievance details'),
-                        )}
-                    <SelectField
-                        {...bind('lodged_with_other_agency')}
-                        label={t('Have you lodged this with another agency?')}
-                        placeholder={t('Select')}
-                        options={yesNo}
-                    />
-                    {data.lodged_with_other_agency === '1' &&
-                        text('other_agency_name', t('Other agency name'))}
-                    {text('people_involved', t('People involved'))}
-                    {text(
-                        'requested_resolution',
-                        t('What outcome or resolution are you seeking?'),
-                    )}
-                </div>
+                    </p>
+                )}
             </Panel>
-
-            <Select2Field
-                {...bind('grievance_category_id')}
-                onChange={handleCategoryChange}
-                required
-                label={t('Category')}
-                options={categoryOptions}
-                placeholder={t('Select a category')}
-            />
-            <Select2Field
-                {...bind('channel_id')}
-                required
-                label={t('Intake Channel')}
-                options={channelOptions}
-                placeholder={t('How did this complaint reach you?')}
-            />
-            <Select2Field
-                {...bind('district_id')}
-                required
-                label={t('District')}
-                options={districtOptions}
-                placeholder={t('Select a district')}
-            />
-            <Select2Field
-                {...bind('division_id')}
-                onChange={(v) =>
-                    setData((cur) => ({
-                        ...cur,
-                        division_id: v,
-                        section_id: '',
-                    }))
-                }
-                label={t('Division')}
-                options={divisionOptions}
-                placeholder={t('Select a division')}
-            />
-            <Select2Field
-                {...bind('section_id')}
-                label={t('Section')}
-                options={sectionOptions}
-                placeholder={
-                    data.division_id
-                        ? t('Select a section')
-                        : t('Select a division first')
-                }
-            />
-            <Select2Field
-                {...bind('priority')}
-                required
-                label={t('Priority')}
-                options={[
-                    { value: 'low', label: t('Low') },
-                    { value: 'normal', label: t('Normal') },
-                    { value: 'high', label: t('High') },
-                ]}
-            />
-
-            <TextareaField
-                {...bind('description')}
-                fullWidth={false}
-                required
-                rows={5}
-                label={t('Description')}
-                placeholder={t('Describe the grievance in detail…')}
-            />
-            <TextareaField
-                {...bind('remarks')}
-                fullWidth={false}
-                rows={4}
-                label={t('Workflow notes or rejection reason')}
-                placeholder={t('Add investigation notes or handover remarks…')}
-            />
-
-            <div className="grid grid-cols-2 gap-3">
-                {text('latitude', t('Latitude'), { placeholder: '-29.3167' })}
-                {text('longitude', t('Longitude'), { placeholder: '27.4833' })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={geo.capture}
-                    disabled={geo.locating}
-                >
-                    {geo.locating ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                        <LocateFixed className="mr-2 h-4 w-4" />
-                    )}
-                    {geo.locating ? t('Capturing…') : t('Use my location')}
-                </Button>
-                <span className="text-xs text-muted-foreground">
-                    {t('Auto-capture coordinates from your device.')}
-                </span>
-            </div>
-            {geo.error && (
-                <p className="text-sm text-destructive">{geo.error}</p>
-            )}
 
             <Panel
                 title={t('Complainant acknowledgement — Appendix 3')}
@@ -467,31 +645,6 @@ export default function RegisterForm({
                     )}
                 </div>
             </Panel>
-
-            <div className="col-span-full space-y-3">
-                <FileDropzone
-                    multiple
-                    maxFiles={5}
-                    maxSizeMB={20}
-                    accept={{
-                        'image/*': ['.png', '.jpg', '.jpeg'],
-                        'video/*': ['.mp4', '.mov'],
-                        'audio/*': ['.mp3', '.wav', '.m4a'],
-                        'application/pdf': ['.pdf'],
-                    }}
-                    value={data.attachments}
-                    onChange={(files) => setData('attachments', files)}
-                    label={t('Evidence Attachments')}
-                    helperText={t(
-                        'Images, video, audio or PDF — up to 5 files, 20MB each.',
-                    )}
-                />
-                {errors.attachments && (
-                    <p className="-mt-2 text-sm text-destructive">
-                        {errors.attachments}
-                    </p>
-                )}
-            </div>
         </FormLayout>
     );
 }

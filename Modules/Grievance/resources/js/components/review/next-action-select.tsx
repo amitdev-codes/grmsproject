@@ -16,10 +16,14 @@ export function NextActionSelect({
         isCommunicationOfficerStep,
         isInitialAcknowledgement,
         workflowStep,
+        form,
     } = useWorkflowForm();
 
     const usesProjectHandover =
         isCommunicationOfficerStep || actionType === 'investigation';
+
+    const investigationOutcome =
+        form.data.workflow_data.investigation_outcome ?? '';
 
     const defaultLabel = (
         {
@@ -33,7 +37,11 @@ export function NextActionSelect({
     )[actionType];
 
     const approveLabel = usesProjectHandover
-        ? t('Not resolved — assign to next level')
+        ? actionType === 'investigation'
+            ? investigationOutcome === 'resolved'
+                ? t('Resolved — forward to Grievance Manager for final approval')
+                : t('Not resolved — assign to next level')
+            : t('Not resolved — assign to next level')
         : (defaultLabel ??
           (workflowStep?.approval_action === 'resolve'
               ? t('Resolve and close grievance')

@@ -467,19 +467,20 @@ export function DataTable<TData extends { id: number | string }, TValue>({
 
                 {/* ── Table: header row + per-column filters + body ── */}
                 <div
-                    className={`rounded-md border ${dt.isLoading ? 'opacity-60 transition-opacity' : ''}`}
+                    className={`dt-table-wrapper rounded-md border ${dt.isLoading ? 'opacity-60 transition-opacity' : ''}`}
                 >
-                    <Table>
-                        <TableHeader>
+                    <div className="dt-table-scroll">
+                        <Table containerClassName="dt-table-container">
+                            <TableHeader className="dt-thead">
                             {table.getHeaderGroups().map((headerGroup) => (
                                 <TableRow
                                     key={headerGroup.id}
-                                    className="bg-muted/40 hover:bg-muted/40"
+                                    className="dt-thead-row"
                                 >
                                     {headerGroup.headers.map((header) => (
                                         <TableHead
                                             key={header.id}
-                                            className="h-8 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+                                            className="dt-th h-8 py-1.5 text-[11px] font-semibold tracking-wide uppercase"
                                         >
                                             {header.isPlaceholder
                                                 ? null
@@ -506,8 +507,8 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                                 activeFilters={dt.query.filters}
                                 onFilterChange={dt.setFilter}
                             />
-                        </TableHeader>
-                        <TableBody>
+                            </TableHeader>
+                            <TableBody>
                             {table.getRowModel().rows.length ? (
                                 table.getRowModel().rows.map((row) => (
                                     <TableRow
@@ -519,7 +520,13 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                                         {row.getVisibleCells().map((cell) => (
                                             <TableCell
                                                 key={cell.id}
-                                                className="py-1.5 text-sm"
+                                                className="dt-td py-1.5 text-sm"
+                                                title={
+                                                    typeof cell.getValue() === 'string' ||
+                                                    typeof cell.getValue() === 'number'
+                                                        ? String(cell.getValue())
+                                                        : undefined
+                                                }
                                             >
                                                 {flexRender(
                                                     cell.column.columnDef.cell,
@@ -539,8 +546,9 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                                     </TableCell>
                                 </TableRow>
                             )}
-                        </TableBody>
-                    </Table>
+                            </TableBody>
+                        </Table>
+                    </div>
                 </div>
 
                 <DataTablePagination

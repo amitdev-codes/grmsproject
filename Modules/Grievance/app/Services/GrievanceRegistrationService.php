@@ -83,7 +83,7 @@ class GrievanceRegistrationService
 
             $grievance = $this->grievances->create([
                 'reference_no' => null,
-                'tracking_no' => $this->grievances->nextTrackingNumber(),
+                'tracking_no' => $this->nextTrackingNumberFor($intakeData),
                 'grievance_category_id' => $data->categoryId ?? null,
                 'channel_id' => $channel?->id,
                 'district_id' => $data->districtId,
@@ -250,7 +250,7 @@ class GrievanceRegistrationService
 
             $grievance = $this->grievances->create([
                 'reference_no' => null,
-                'tracking_no' => $this->grievances->nextTrackingNumber(),
+                'tracking_no' => $this->nextTrackingNumberFor($data),
                 'grievance_category_id' => $category->id,
                 'channel_id' => $channel?->id,
                 'district_id' => $data->districtId,
@@ -335,6 +335,33 @@ class GrievanceRegistrationService
 
         return GrievanceCategory::where('slug', 'other')->first()
             ?? GrievanceCategory::query()->firstOrFail();
+    }
+
+    protected function nextTrackingNumberFor(GrievanceIntakeData $data): string
+    {
+        if ($data->channel !== 'ussd' || ! $data->districtId) {
+            return $this->grievances->nextTrackingNumber();
+        }
+
+        $districtCode = District::whereKey($data->districtId)->value('code');
+        $districtSuffix = [
+            'MS' => 'MSR',
+            'BE' => 'BER',
+            'LE' => 'LER',
+            'BB' => 'BTB',
+            'MF' => 'MAF',
+            'MH' => 'MHK',
+            'QT' => 'QUT',
+            'QN' => 'QCN',
+            'MK' => 'MOK',
+            'TT' => 'TBT',
+        ][$districtCode] ?? strtoupper((string) $districtCode);
+
+        do {
+            $trackingNumber = sprintf('LSGR-%s-%05d', $districtSuffix, random_int(0, 99999));
+        } while (Grievance::where('tracking_no', $trackingNumber)->exists());
+
+        return $trackingNumber;
     }
 
     protected function routeGrievance(Grievance $grievance, GrievanceCategory $category, GrievanceIntakeData $data): void
@@ -517,34 +544,167 @@ class GrievanceRegistrationService
 
     public function handleUssd(string $sessionId, string $phoneNumber, string $text): string
     {
-        $steps = $text === '' ? [] : explode('*', $text);
+        $steps = $text === '' ? [] : array_map('trim', explode('*', $text));
 
-        return match (count($steps)) {
-            0 => "CON Welcome to RD Grievance Line\n1. Continue",
-            1 => "CON Select category:\n".$this->numberedMenu(GrievanceCategory::active()->pluck('name_en')),
-            2 => "CON Select district:\n".$this->numberedMenu(District::orderBy('name')->pluck('name')),
-            3 => 'CON Describe the issue (briefly):',
-            4 => $this->submitFromUssd($steps, $phoneNumber, $sessionId, $text),
-            default => 'END Session expired. Please dial again.',
-        };
-    }
-
-    protected function submitFromUssd(array $steps, string $phone, string $sessionId, string $rawText): string
-    {
-        [, $catIndex, $distIndex, $description] = $steps;
-        $description = trim($description);
-
-        $existing = Grievance::where('ussd_session_id', $sessionId)->first();
-        if ($existing) {
-            return "END Your grievance tracking number is {$existing->tracking_no}.";
+        if ($steps === []) {
+            return "CON Lodge a new grievance\n1. Lodge a new grievance\n0. Exit";
         }
 
-        $category = GrievanceCategory::active()->get()->get(((int) $catIndex) - 1);
-        $district = District::orderBy('name')->get()->get(((int) $distIndex) - 1);
+        if ($steps[0] === '0') {
+            return 'END Thank you for using the GRMS grievance service.';
+        }
 
-        if (! $category || ! $district || $description === ''
-            || mb_strlen($description) > (int) config('grievance.ussd.max_description_length', 500)) {
-            return 'END Invalid selection. Please dial again.';
+        if ($steps[0] !== '1') {
+            return "END Invalid selection. Please dial again.";
+        }
+
+        $districts = $this->ussdDistricts();
+        if (count($steps) === 1) {
+            return "CON Select your district:\n".$this->numberedMenu($districts->pluck('name'));
+        }
+
+        if ($steps[1] === '0') {
+            return 'END Your grievance was cancelled and was not submitted.';
+        }
+
+        $districtIndex = filter_var($steps[1], FILTER_VALIDATE_INT);
+        if ($districtIndex === false || $districtIndex < 1 || $districtIndex > $districts->count()) {
+            return 'END Invalid district selection. Please dial again.';
+        }
+        $district = $districts->get($districtIndex - 1);
+
+        $categories = GrievanceCategory::active()->get();
+        if ($categories->isEmpty()) {
+            return 'END Grievance categories are temporarily unavailable.';
+        }
+
+        $pageSize = 4;
+        $page = 1;
+        $categoryStep = 2;
+
+        while (($steps[$categoryStep] ?? null) === '9') {
+            if ($page * $pageSize >= $categories->count()) {
+                return 'END Invalid category page. Please dial again.';
+            }
+            $page++;
+            $categoryStep++;
+        }
+
+        if (($steps[$categoryStep] ?? null) === '0') {
+            return 'END Your grievance was cancelled and was not submitted.';
+        }
+
+        if (! array_key_exists($categoryStep, $steps)) {
+            return $this->ussdCategoryMenu($categories, $page, $pageSize);
+        }
+
+        $categoryChoice = filter_var($steps[$categoryStep], FILTER_VALIDATE_INT);
+        $category = $categoryChoice === false
+            ? null
+            : $categories->get((($page - 1) * $pageSize) + $categoryChoice - 1);
+
+        if (! $categoryChoice || $categoryChoice < 1 || $categoryChoice > $pageSize || ! $category) {
+            return 'END Invalid category selection. Please dial again.';
+        }
+
+        $descriptionStep = $categoryStep + 1;
+        if (! array_key_exists($descriptionStep, $steps)) {
+            return "CON Briefly describe the issue (max 200 characters):";
+        }
+
+        $description = trim(str_replace(["\r", "\n"], ' ', $steps[$descriptionStep]));
+        $maxDescriptionLength = (int) config('grievance.ussd.max_description_length', 200);
+
+        if ($description === '' || mb_strlen($description) > $maxDescriptionLength) {
+            return "END Description must be between 1 and {$maxDescriptionLength} characters. Please dial again.";
+        }
+
+        // Keep review screens short enough for common USSD gateway limits.
+        // Longer descriptions are shown in sequential chunks before the final confirmation.
+        $reviewChunkLength = 70;
+        $reviewPages = max(1, (int) ceil(mb_strlen($description) / $reviewChunkLength));
+        $reviewActions = array_slice($steps, $descriptionStep + 1);
+
+        if (in_array('2', $reviewActions, true)) {
+            return 'END Your grievance was cancelled and was not submitted.';
+        }
+
+        if (count($reviewActions) < $reviewPages - 1) {
+            if (collect($reviewActions)->contains(fn (string $action) => $action !== '1')) {
+                return 'END Invalid selection. Please dial again.';
+            }
+
+            $page = count($reviewActions) + 1;
+            $details = mb_substr($description, count($reviewActions) * $reviewChunkLength, $reviewChunkLength);
+
+            return "CON Review details ({$page}/{$reviewPages})\nDetails: {$details}\n1. Continue\n2. Cancel";
+        }
+
+        if (count($reviewActions) === $reviewPages - 1) {
+            $details = mb_substr($description, ($reviewPages - 1) * $reviewChunkLength, $reviewChunkLength);
+
+            return "CON Confirm your grievance\nDistrict: {$district->name}\nCategory: {$category->name_en}\nDetails: {$details}\n1. Confirm & submit\n2. Cancel";
+        }
+
+        if (count($reviewActions) !== $reviewPages
+            || collect(array_slice($reviewActions, 0, -1))->contains(fn (string $action) => $action !== '1')) {
+            return 'END Invalid session. Please dial again.';
+        }
+
+        $confirmation = end($reviewActions);
+        if ($confirmation !== '1') {
+            return 'END Invalid confirmation. Please dial again.';
+        }
+
+        return $this->submitFromUssd(
+            $category,
+            $district,
+            $description,
+            $phoneNumber,
+            $sessionId,
+            $text,
+        );
+    }
+
+    protected function ussdDistricts()
+    {
+        $codesInMenuOrder = ['MS', 'BE', 'LE', 'BB', 'MF', 'MH', 'QT', 'QN', 'MK', 'TT'];
+        $districtsByCode = District::whereIn('code', $codesInMenuOrder)->get()->keyBy('code');
+
+        return collect($codesInMenuOrder)
+            ->map(fn (string $code) => $districtsByCode->get($code))
+            ->filter()
+            ->values();
+    }
+
+    protected function ussdCategoryMenu($categories, int $page, int $pageSize): string
+    {
+        $totalPages = (int) ceil($categories->count() / $pageSize);
+        $pageCategories = $categories->slice(($page - 1) * $pageSize, $pageSize);
+        $menu = $pageCategories->values()->map(
+            fn (GrievanceCategory $category, int $index) => ($index + 1).'. '.mb_strimwidth($category->name_en, 0, 31, '…'),
+        )->implode("\n");
+
+        if ($page < $totalPages) {
+            $menu .= "\n9. More categories";
+        }
+
+        $menu .= "\n0. Cancel";
+
+        return "CON Select grievance category ({$page}/{$totalPages}):\n{$menu}";
+    }
+
+    protected function submitFromUssd(
+        GrievanceCategory $category,
+        District $district,
+        string $description,
+        string $phone,
+        string $sessionId,
+        string $rawText,
+    ): string {
+        $existing = Grievance::where('ussd_session_id', $sessionId)->first();
+        if ($existing) {
+            return "END Your grievance reference number is {$existing->tracking_no}. Save it to track your grievance.";
         }
 
         $grievance = $this->submit(GrievanceIntakeData::fromUssd(
@@ -556,7 +716,7 @@ class GrievanceRegistrationService
             sessionId: $sessionId,
         ));
 
-        return "END Thank you. Your grievance tracking number is {$grievance->tracking_no}. You will receive an SMS confirmation.";
+        return "END Thank you. Your grievance has been recorded. Reference no: {$grievance->tracking_no}. Save it to track your grievance.";
     }
 
     // -------------------------------------------------------------------
@@ -613,7 +773,7 @@ class GrievanceRegistrationService
 
     public function track(string $referenceNo, ?string $contact): ?Grievance
     {
-        return $this->grievances->findForPublicTracking($referenceNo);
+        return $this->grievances->findForTracking($referenceNo, $contact);
     }
 
     public function addCitizenMessage(Grievance $grievance, string $contact, string $body): ?GrievanceMessage

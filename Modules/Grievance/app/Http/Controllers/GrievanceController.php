@@ -43,6 +43,7 @@ class GrievanceController extends Controller
         $listType = $request->query('list');
         $user = $request->user();
         $isAdmin = $user->hasAnyRole(['Admin', 'Super Admin']);
+        $canViewRegion = $user->can('grievances.view_region') && $user->division_id !== null;
         $isDirectorResolvedList = $listType === 'resolved' && $user->hasRole('Director');
         $isGrievanceManagerResolvedList = $listType === 'resolved' && $user->hasRole('Grievance Manager');
         $isProjectStaffResolvedList = $listType === 'resolved'
@@ -58,7 +59,8 @@ class GrievanceController extends Controller
             && ! $isAdmin
             && ! $isDirectorResolvedList
             && ! $isGrievanceManagerResolvedList
-            && ! $isProjectStaffResolvedList) {
+            && ! $isProjectStaffResolvedList
+            && ! $canViewRegion) {
             abort(403);
         }
 
@@ -67,12 +69,15 @@ class GrievanceController extends Controller
             'division_id', 'section_id', 'project_id', 'priority',
             'date_from', 'date_to', 'search',
         ]);
+        if ($canViewRegion) {
+            $filters['scope_division_id'] = $user->division_id;
+        }
         $isPendingQueue = ! $isAdminList && ($request->boolean('pending') || $request->routeIs('grievances.pending'));
 
         if ($isPendingQueue) {
             $filters['workflow_actionable_by'] = $user;
         } else {
-            $filters['terminal_assigned_to'] = $isAdminList ? null : $user->id;
+            $filters['terminal_assigned_to'] = ($isAdminList || $canViewRegion) ? null : $user->id;
         }
         $listTitle = 'Grievances';
         $resolvedProjectIds = Grievance::query()
@@ -91,6 +96,10 @@ class GrievanceController extends Controller
                 $listType === 'resolved' && $isProjectStaffResolvedList,
                 fn ($query) => $query->where('project_id', $user->project_id),
             )
+            ->when($canViewRegion, fn ($query) => $query->where(function ($scope) use ($user) {
+                $scope->where('division_id', $user->division_id)
+                    ->orWhereHas('project', fn ($project) => $project->where('division_id', $user->division_id));
+            }))
             ->select('project_id')
             ->distinct();
 
@@ -117,6 +126,9 @@ class GrievanceController extends Controller
 
             $filters['workflow_forwarded_by_user_id'] = $user->id;
             $listTitle = 'Forwarded Grievances';
+        } elseif ($listType === 'resolved') {
+            $filters['status'] = ['resolved', 'closed'];
+            $listTitle = 'Resolved Grievances';
         } elseif ($isPendingQueue) {
             if (! app(PendingGrievanceQueueService::class)->visibleFor($user)) {
                 abort(403);
@@ -139,9 +151,7 @@ class GrievanceController extends Controller
             'listType' => $listType,
             'listTitle' => $listTitle,
             'isPendingQueue' => $isPendingQueue,
-            'canManageDelay' => $user->hasAnyRole([
-                'Super Admin', 'Admin', 'IT Admin', 'RD Officer', 'Helpdesk Officer',
-            ]) && ($user->hasRole('Admin') || $user->can('grievance_delay_notices.manage')),
+            'canManageDelay' => $user->can('grievance_delay_notices.manage'),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
                 'from' => $paginator->firstItem(),
@@ -153,16 +163,24 @@ class GrievanceController extends Controller
             'pendingSms' => InboundSms::where('status', 'pending')->latest()->limit(20)->get(),
             'categories' => GrievanceCategory::active()->get(['id', 'code', 'name_en']),
             'channels' => GrievanceChannel::active()->orderBy('name')->get(['id', 'code', 'name']),
-            'districts' => District::orderBy('name')->get(['id', 'code', 'name', 'division_id']),
-            'divisions' => Division::orderBy('name')->get(['id', 'code', 'name']),
+            'districts' => District::query()
+                ->when($canViewRegion, fn ($query) => $query->where('division_id', $user->division_id))
+                ->orderBy('name')->get(['id', 'code', 'name', 'division_id']),
+            'divisions' => Division::query()
+                ->when($canViewRegion, fn ($query) => $query->whereKey($user->division_id))
+                ->orderBy('name')->get(['id', 'code', 'name']),
             'projects' => Project::query()
+                ->when($canViewRegion, fn ($query) => $query->where('division_id', $user->division_id))
                 ->when($listType === 'resolved', fn ($query) => $query->whereIn('id', $resolvedProjectIds))
                 ->when($isProjectStaffResolvedList, fn ($query) => $query->whereKey($user->project_id))
                 ->orderBy('title')
                 ->get(['id', 'title', 'district_id', 'division_id']),
-            'sections' => Section::orderBy('name')->get(['id', 'code', 'name']),
+            'sections' => Section::query()
+                ->when($canViewRegion, fn ($query) => $query->where('division_id', $user->division_id))
+                ->orderBy('name')->get(['id', 'code', 'name']),
             'officers' => User::query()
                 ->whereHas('roles', fn ($query) => $query->whereIn('name', ['Helpdesk Officer', 'Investigator']))
+                ->when($canViewRegion, fn ($query) => $query->where('division_id', $user->division_id))
                 ->orderBy('first_name')
                 ->get(['id', 'first_name', 'middle_name', 'last_name', 'section_id']),
             'filters' => $filters,
@@ -300,6 +318,7 @@ class GrievanceController extends Controller
     public function edit(Request $request, Grievance $grievance): Response|RedirectResponse
     {
         abort_if($request->user()->hasAnyRole(['Admin', 'Super Admin']), 403);
+        $this->ensureRegionAccess($request, $grievance);
 
         return $this->renderReview($request, $grievance, false);
     }
@@ -307,9 +326,17 @@ class GrievanceController extends Controller
     public function show(Request $request, Grievance $grievance): Response|RedirectResponse
     {
         $user = $request->user();
-        abort_unless(in_array($grievance->status, ['resolved', 'closed'], true), 404);
+        $regionScoped = $user->can('grievances.view_region')
+            && $user->division_id !== null
+            && ((int) $grievance->division_id === (int) $user->division_id
+                || $grievance->project()->where('division_id', $user->division_id)->exists());
+        $isAdmin = $user->hasAnyRole(['Admin', 'Super Admin']);
+        $canViewTerminal = in_array($grievance->status, ['resolved', 'closed'], true);
+        abort_unless($canViewTerminal || $regionScoped || $isAdmin, 404);
 
-        $canView = $user->hasAnyRole(['Admin', 'Super Admin', 'Grievance Manager'])
+        $canView = $regionScoped
+            || $isAdmin
+            || ($user->hasRole('Grievance Manager') && $user->division_id === null && $canViewTerminal)
             || ($user->hasAnyRole([
                 'Project Supervisor',
                 'Community Liaison Officer',
@@ -513,6 +540,7 @@ class GrievanceController extends Controller
         abort_if($request->user()->hasAnyRole(['Admin', 'Super Admin']), 403);
 
         $data = $request->safe()->except(['attachments', 'remove_attachment_ids']);
+        $this->ensureRegionAccess($request, $grievance);
         if (array_key_exists('remarks', $data)) {
             $data['closed_reason'] = $data['remarks'];
             unset($data['remarks']);
@@ -553,9 +581,26 @@ class GrievanceController extends Controller
             && $user->hasAnyRole(['Admin', 'Super Admin']);
     }
 
+    private function ensureRegionAccess(Request $request, Grievance $grievance): void
+    {
+        $user = $request->user();
+        if (! $user?->can('grievances.view_region') || $user->division_id === null) {
+            return;
+        }
+
+        $sameRegion = (int) $grievance->division_id === (int) $user->division_id
+            || $grievance->project()->where('division_id', $user->division_id)->exists();
+
+        abort_unless($sameRegion, 403);
+    }
+
     public function export(Request $request): BinaryFileResponse
     {
         $filters = $request->only(['channel', 'status', 'category_id', 'district_id', 'date_from', 'date_to', 'search']);
+        $user = $request->user();
+        if ($user?->can('grievances.view_region') && $user->division_id !== null) {
+            $filters['scope_division_id'] = $user->division_id;
+        }
 
         return Excel::download(new GrievancesExport($this->service->exportQuery($filters)), 'grievances-'.now()->format('Ymd_His').'.xlsx');
     }

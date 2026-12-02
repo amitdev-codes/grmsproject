@@ -42,7 +42,9 @@ function TextField({
                 id={id}
                 value={form[name] as string}
                 onChange={(e) => setField(name, e.target.value as never)}
+                maxLength={50}
             />
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 50 characters.</p>
         </div>
     );
 }
@@ -241,7 +243,9 @@ export function ContactStep({ form, setField }: StepProps) {
                                         )
                                     }
                                     placeholder={gp.emailPlaceholder}
+                                    maxLength={50}
                                 />
+                                <p className="mt-1 text-xs" style={subtle}>Maximum 50 characters.</p>
                             </div>
                             <div>
                                 <Label className="mb-2 block text-sm">

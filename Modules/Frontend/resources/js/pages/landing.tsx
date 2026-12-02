@@ -7,6 +7,12 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import {
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Link } from '@inertiajs/react';
@@ -29,6 +35,11 @@ import {
     Search,
     Mic,
     Download,
+    ChevronDown,
+    ChevronRight,
+    FileSpreadsheet,
+    Image as ImageIcon,
+    FileImage,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import {
@@ -44,10 +55,6 @@ import {
     Tooltip,
     Legend,
     ResponsiveContainer,
-    RadarChart,
-    Radar,
-    PolarAngleAxis,
-    PolarRadiusAxis,
 } from 'recharts';
 import type { IconType } from './site-shared';
 import {
@@ -62,10 +69,10 @@ import {
     useLandingStats,
 } from './site-shared';
 
-const STATUS_COLORS = [
-    'var(--resolved)',
-    'var(--accent)',
-    'var(--text-secondary)',
+const DISTRICT_COLORS = [
+    '#2563eb', '#16a34a', '#dc2626', '#d97706', '#7c3aed',
+    '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5',
+    '#0d9488', '#b91c1c',
 ];
 
 function getCumulativeData(
@@ -242,9 +249,9 @@ function Hero() {
     const settings = useApplicationSettings();
 
     return (
-        <section className="relative overflow-hidden">
+        <section className="grms-bridge-pattern relative overflow-hidden">
             <MountainRoadBackdrop />
-            <div className="relative mx-auto grid min-w-0 max-w-6xl items-center gap-6 px-6 py-8 md:grid-cols-2 md:gap-10 md:py-10">
+            <div className="relative mx-auto grid min-w-0 max-w-7xl items-center gap-6 px-4 py-8 md:grid-cols-2 md:gap-10 md:py-10">
                 <div className="min-w-0">
                     <Badge
                         variant="outline"
@@ -325,6 +332,82 @@ function downloadCsv(fileName: string, rows: unknown[]) {
     URL.revokeObjectURL(url);
 }
 
+function exportChartImage(
+    container: HTMLElement | null,
+    format: 'png' | 'jpeg',
+    fileName: string,
+) {
+    const svg = container?.querySelector('svg');
+
+    if (!container || !svg) {
+        return;
+    }
+
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    const viewBox = svg.viewBox?.baseVal;
+    const width = viewBox && viewBox.width ? viewBox.width : svg.clientWidth;
+    const height = viewBox && viewBox.height ? viewBox.height : svg.clientHeight;
+
+    if (!width || !height) {
+        return;
+    }
+
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', String(width));
+    clone.setAttribute('height', String(height));
+
+    const rootEl = container.closest('.grms-root') as HTMLElement | null;
+    const rootStyle = getComputedStyle(rootEl ?? document.body);
+    const resolveVars = (input: string): string =>
+        input.replace(/var\((--[a-z0-9-]+)\)/gi, (_, name: string) => {
+            const value = rootStyle.getPropertyValue(name).trim();
+
+            return value || '#000000';
+        });
+
+    const xml = resolveVars(new XMLSerializer().serializeToString(clone));
+    const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const image = new Image();
+
+    image.onload = () => {
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+
+        const ctx = canvas.getContext('2d');
+
+        if (!ctx) {
+            URL.revokeObjectURL(url);
+
+            return;
+        }
+
+        ctx.scale(scale, scale);
+        ctx.fillStyle =
+            format === 'jpeg'
+                ? '#ffffff'
+                : rootStyle.getPropertyValue('--bg-page').trim() || '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(image, 0, 0, width, height);
+        URL.revokeObjectURL(url);
+
+        const dataUrl = canvas.toDataURL(
+            format === 'jpeg' ? 'image/jpeg' : 'image/png',
+            0.92,
+        );
+        const anchor = document.createElement('a');
+
+        anchor.href = dataUrl;
+        anchor.download = `${fileName}.${format === 'jpeg' ? 'jpg' : 'png'}`;
+        anchor.click();
+    };
+    image.onerror = () => URL.revokeObjectURL(url);
+    image.src = url;
+}
+
 function ChartCard({
     title,
     data,
@@ -336,20 +419,25 @@ function ChartCard({
     fileName?: string;
     children: React.ReactNode;
 }) {
+    const contentRef = React.useRef<HTMLDivElement>(null);
+    const baseName = fileName ?? 'chart';
+    const hasData = Boolean(data && data.length > 0);
+
     return (
         <div
-            className="rounded-md border p-5"
+            className="grms-chart-card rounded-md border p-5"
             style={{
                 borderColor: 'var(--border)',
                 background: 'var(--bg-page)',
             }}
         >
-            <div className="mb-4 flex items-center justify-between gap-3">
+            <div
+                className="mb-4 flex items-center justify-between gap-3 border-b pb-3"
+                style={{ borderColor: 'var(--border)' }}
+            >
                 <h3 className="text-sm font-semibold">{title}</h3>
-                {data && data.length > 0 && (
-                    <button
-                        type="button"
-                        onClick={() => downloadCsv(fileName ?? 'chart', data)}
+                <DropdownMenu>
+                    <DropdownMenuTrigger
                         className="flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
                         style={{
                             borderColor: 'var(--border)',
@@ -358,11 +446,28 @@ function ChartCard({
                         }}
                     >
                         <Download className="h-3.5 w-3.5" />
-                        CSV
-                    </button>
-                )}
+                        Download
+                        <ChevronDown className="h-3.5 w-3.5" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                        {hasData && (
+                            <DropdownMenuItem onClick={() => downloadCsv(baseName, data as unknown[])}>
+                                <FileSpreadsheet className="mr-2 h-4 w-4" />
+                                CSV (.csv)
+                            </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem onClick={() => exportChartImage(contentRef.current, 'png', baseName)}>
+                            <ImageIcon className="mr-2 h-4 w-4" />
+                            PNG (.png)
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => exportChartImage(contentRef.current, 'jpeg', baseName)}>
+                            <FileImage className="mr-2 h-4 w-4" />
+                            JPEG (.jpg)
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
-            {children}
+            <div ref={contentRef}>{children}</div>
         </div>
     );
 }
@@ -393,34 +498,23 @@ function ReportsSection() {
         pending: r.pending_grievances,
     }));
 
-    const regionRadarData = regions.slice(0, 8).map((r) => ({
-        district: r.name,
-        total: r.total_grievances,
-        resolved: r.resolved_grievances,
-    }));
-
-    const projectRegionMap = new Map<string, { received: number; resolved: number }>();
+    const projectCountMap = new Map<string, number>();
     projects.forEach((p) => {
-        const current = projectRegionMap.get(p.district) ?? { received: 0, resolved: 0 };
-        current.received += p.total_grievances;
-        current.resolved += p.resolved_grievances;
-        projectRegionMap.set(p.district, current);
+        projectCountMap.set(p.district, (projectCountMap.get(p.district) ?? 0) + 1);
     });
-    const projectRegionData = [...projectRegionMap.entries()]
-        .map(([name, value]) => ({
+    const projectCountByRegionData = [...projectCountMap.entries()]
+        .map(([name, count]) => ({
             name: name.length > 12 ? name.substring(0, 12) + '…' : name,
             fullName: name,
-            received: value.received,
-            resolved: value.resolved,
+            count,
         }))
-        .sort((a, b) => b.received - a.received);
+        .sort((a, b) => b.count - a.count);
 
-    const projectStatusData = projects.map((p) => ({
-        name: p.code || p.title.substring(0, 15),
-        fullName: p.title,
-        pending: Math.max(0, p.total_grievances - p.resolved_grievances),
-        completed: p.resolved_grievances,
-    }));
+    const totalPending = projects.reduce(
+        (sum, p) => sum + Math.max(0, p.total_grievances - p.resolved_grievances),
+        0,
+    );
+    const totalResolved = projects.reduce((sum, p) => sum + p.resolved_grievances, 0);
 
     return (
         <section
@@ -430,10 +524,22 @@ function ReportsSection() {
                 background: 'var(--bg-raised)',
             }}
         >
-            <div className="mx-auto max-w-6xl px-6 py-14">
-                <h2 className="mb-1 text-center font-display text-2xl font-semibold md:text-3xl">
-                    {t.chart.heading}
-                </h2>
+            <div className="mx-auto max-w-7xl px-4 py-14">
+                <div className="mb-1 flex items-center justify-center gap-3">
+                    <span
+                        className="flex h-10 w-10 items-center justify-center rounded-xl shadow-sm"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, var(--accent), var(--accent-dark))',
+                            color: '#fff',
+                        }}
+                    >
+                        <BarChart3 className="h-5 w-5" />
+                    </span>
+                    <h2 className="font-display text-2xl font-semibold md:text-3xl">
+                        {t.chart.heading}
+                    </h2>
+                </div>
                 <p
                     className="mb-8 text-center text-sm"
                     style={{ color: 'var(--text-secondary)' }}
@@ -487,7 +593,7 @@ function ReportsSection() {
                                                 <Bar
                                                     dataKey="received"
                                                     name={t.chart.legendReceived}
-                                                    fill="var(--text-secondary)"
+                                                    fill="var(--accent)"
                                                     radius={[4, 4, 0, 0]}
                                                 />
                                                 <Bar
@@ -512,7 +618,11 @@ function ReportsSection() {
                                                 <XAxis type="number" stroke="var(--text-secondary)" fontSize={12} />
                                                 <YAxis type="category" dataKey="name" width={100} stroke="var(--text-secondary)" fontSize={11} />
                                                 <Tooltip contentStyle={tooltipStyle} />
-                                                <Bar dataKey="value" name="Complaints" fill="var(--accent)" radius={[0, 4, 4, 0]} />
+                                                <Bar dataKey="value" name="Complaints" radius={[0, 4, 4, 0]}>
+                                                    {channelData.map((_, index) => (
+                                                        <Cell key={index} fill={DISTRICT_COLORS[index % DISTRICT_COLORS.length]} />
+                                                    ))}
+                                                </Bar>
                                             </BarChart>
                                         </ResponsiveContainer>
                                     </div>
@@ -617,25 +727,26 @@ function ReportsSection() {
                                     data={categoryData}
                                     fileName="report-by-category"
                                 >
-                                    <div style={{ width: '100%', height: 280 }}>
+                                    <div style={{ width: '100%', height: 320 }}>
                                         <ResponsiveContainer>
-                                            <PieChart>
-                                                <Pie
-                                                    data={categoryData}
-                                                    dataKey="value"
-                                                    nameKey="name"
-                                                    cx="50%"
-                                                    cy="50%"
-                                                    outerRadius={85}
-                                                    label={{ fontSize: 11, fill: 'var(--text-secondary)' }}
-                                                >
-                                                    {categoryData.map((_, index) => (
-                                                        <Cell key={index} fill={STATUS_COLORS[index % STATUS_COLORS.length]} />
-                                                    ))}
-                                                </Pie>
+                                            <BarChart data={categoryData} margin={{ bottom: 70 }}>
+                                                <XAxis
+                                                    dataKey="name"
+                                                    stroke="var(--text-secondary)"
+                                                    fontSize={10}
+                                                    interval={0}
+                                                    angle={-35}
+                                                    textAnchor="end"
+                                                    height={70}
+                                                />
+                                                <YAxis stroke="var(--text-secondary)" fontSize={11} />
                                                 <Tooltip contentStyle={tooltipStyle} />
-                                                <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-secondary)' }} />
-                                            </PieChart>
+                                                <Bar dataKey="value" name="Complaints" radius={[4, 4, 0, 0]}>
+                                                    {categoryData.map((_, index) => (
+                                                        <Cell key={index} fill={DISTRICT_COLORS[index % DISTRICT_COLORS.length]} />
+                                                    ))}
+                                                </Bar>
+                                            </BarChart>
                                         </ResponsiveContainer>
                                     </div>
                                 </ChartCard>
@@ -660,6 +771,34 @@ function ReportsSection() {
                                 >
                                     <div style={{ width: '100%', height: 280 }}>
                                         <ResponsiveContainer>
+                                            <PieChart>
+                                                <Pie
+                                                    data={regionBarData}
+                                                    dataKey="received"
+                                                    nameKey="fullName"
+                                                    cx="50%"
+                                                    cy="50%"
+                                                    outerRadius={85}
+                                                    label={{ fontSize: 10, fill: 'var(--text-secondary)' }}
+                                                >
+                                                    {regionBarData.map((_, index) => (
+                                                        <Cell key={index} fill={DISTRICT_COLORS[index % DISTRICT_COLORS.length]} />
+                                                    ))}
+                                                </Pie>
+                                                <Tooltip contentStyle={tooltipStyle} />
+                                                <Legend wrapperStyle={{ fontSize: 11, color: 'var(--text-secondary)' }} />
+                                            </PieChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </ChartCard>
+
+                                <ChartCard
+                                    title="Pending vs Resolved by District"
+                                    data={regionBarData}
+                                    fileName="report-by-region-status"
+                                >
+                                    <div style={{ width: '100%', height: 280 }}>
+                                        <ResponsiveContainer>
                                             <BarChart data={regionBarData} barGap={4}>
                                                 <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={10} tickLine={false} />
                                                 <YAxis stroke="var(--text-secondary)" fontSize={10} tickLine={false} axisLine={false} />
@@ -668,29 +807,9 @@ function ReportsSection() {
                                                     labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
                                                 />
                                                 <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
-                                                <Bar dataKey="received" name="Received" fill="var(--text-secondary)" radius={[3, 3, 0, 0]} />
-                                                <Bar dataKey="resolved" name="Resolved" fill="var(--resolved)" radius={[3, 3, 0, 0]} />
                                                 <Bar dataKey="pending" name="Pending" fill="var(--accent)" radius={[3, 3, 0, 0]} />
+                                                <Bar dataKey="resolved" name="Resolved" fill="var(--resolved)" radius={[3, 3, 0, 0]} />
                                             </BarChart>
-                                        </ResponsiveContainer>
-                                    </div>
-                                </ChartCard>
-
-                                <ChartCard
-                                    title="District Radar — Received vs Resolved"
-                                    data={regionRadarData}
-                                    fileName="report-by-region-radar"
-                                >
-                                    <div style={{ width: '100%', height: 280 }}>
-                                        <ResponsiveContainer>
-                                            <RadarChart data={regionRadarData}>
-                                                <PolarAngleAxis dataKey="district" tick={{ fontSize: 10, fill: 'var(--text-secondary)' }} />
-                                                <PolarRadiusAxis tick={{ fontSize: 9, fill: 'var(--text-secondary)' }} />
-                                                <Radar name="Received" dataKey="total" stroke="var(--text-secondary)" fill="var(--text-secondary)" fillOpacity={0.2} />
-                                                <Radar name="Resolved" dataKey="resolved" stroke="var(--resolved)" fill="var(--resolved)" fillOpacity={0.3} />
-                                                <Tooltip contentStyle={tooltipStyle} />
-                                                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
-                                            </RadarChart>
                                         </ResponsiveContainer>
                                     </div>
                                 </ChartCard>
@@ -709,46 +828,69 @@ function ReportsSection() {
                         <AccordionContent>
                             <div className="grid gap-5 pt-2 md:grid-cols-2">
                                 <ChartCard
-                                    title="Registered Grievances by Region"
-                                    data={projectRegionData}
+                                    title="Projects by Region"
+                                    data={projectCountByRegionData}
                                     fileName="project-by-region"
                                 >
                                     <div style={{ width: '100%', height: 280 }}>
                                         <ResponsiveContainer>
-                                            <BarChart data={projectRegionData} barGap={4}>
+                                            <BarChart data={projectCountByRegionData}>
                                                 <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={10} tickLine={false} />
-                                                <YAxis stroke="var(--text-secondary)" fontSize={10} tickLine={false} axisLine={false} />
+                                                <YAxis stroke="var(--text-secondary)" fontSize={10} tickLine={false} axisLine={false} allowDecimals={false} />
                                                 <Tooltip
                                                     contentStyle={tooltipStyle}
                                                     labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
                                                 />
-                                                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
-                                                <Bar dataKey="received" name="Received" fill="var(--text-secondary)" radius={[3, 3, 0, 0]} />
-                                                <Bar dataKey="resolved" name="Resolved" fill="var(--resolved)" radius={[3, 3, 0, 0]} />
+                                                <Bar dataKey="count" name="Projects" radius={[3, 3, 0, 0]}>
+                                                    {projectCountByRegionData.map((_, index) => (
+                                                        <Cell key={index} fill={DISTRICT_COLORS[index % DISTRICT_COLORS.length]} />
+                                                    ))}
+                                                </Bar>
                                             </BarChart>
                                         </ResponsiveContainer>
                                     </div>
                                 </ChartCard>
 
                                 <ChartCard
-                                    title="Projects — Pending vs Completed"
-                                    data={projectStatusData}
-                                    fileName="project-pending-completed"
+                                    title="Overall Totals"
+                                    data={[{ name: 'Pending', value: totalPending }, { name: 'Resolved', value: totalResolved }]}
+                                    fileName="project-overall-totals"
                                 >
-                                    <div style={{ width: '100%', height: 280 }}>
+                                    <div className="relative" style={{ width: '100%', height: 280 }}>
                                         <ResponsiveContainer>
-                                            <BarChart data={projectStatusData} barGap={4}>
-                                                <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={10} tickLine={false} />
-                                                <YAxis stroke="var(--text-secondary)" fontSize={10} tickLine={false} axisLine={false} />
-                                                <Tooltip
-                                                    contentStyle={tooltipStyle}
-                                                    labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
-                                                />
-                                                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text-secondary)' }} />
-                                                <Bar dataKey="pending" name="Pending" fill="var(--accent)" radius={[3, 3, 0, 0]} />
-                                                <Bar dataKey="completed" name="Completed" fill="var(--resolved)" radius={[3, 3, 0, 0]} />
-                                            </BarChart>
+                                            <PieChart>
+                                                <Pie
+                                                    data={[
+                                                        { name: 'Pending', value: totalPending },
+                                                        { name: 'Resolved', value: totalResolved },
+                                                    ]}
+                                                    dataKey="value"
+                                                    nameKey="name"
+                                                    cx="50%"
+                                                    cy="50%"
+                                                    innerRadius={60}
+                                                    outerRadius={85}
+                                                    paddingAngle={2}
+                                                    label={({ name, value }) => `${name}: ${value}`}
+                                                    labelLine={false}
+                                                    fontSize={11}
+                                                >
+                                                    <Cell key="pending" fill="var(--accent)" />
+                                                    <Cell key="resolved" fill="var(--resolved)" />
+                                                </Pie>
+                                                <Tooltip contentStyle={tooltipStyle} />
+                                            </PieChart>
                                         </ResponsiveContainer>
+                                        <div
+                                            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+                                        >
+                                            <span className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
+                                                {totalPending + totalResolved}
+                                            </span>
+                                            <span className="text-[10px] uppercase" style={{ color: 'var(--text-secondary)' }}>
+                                                Total
+                                            </span>
+                                        </div>
                                     </div>
                                 </ChartCard>
                             </div>
@@ -771,7 +913,7 @@ function ProblemSolution() {
     const { t } = useI18n();
 
     return (
-        <section className="mx-auto max-w-6xl px-6 py-20">
+        <section className="mx-auto max-w-7xl px-4 py-20">
             <h2 className="mb-10 text-center font-display text-3xl font-semibold">
                 {t.problem.heading}
             </h2>
@@ -838,7 +980,7 @@ function Features() {
     const { t } = useI18n();
 
     return (
-        <section id="features" className="mx-auto max-w-6xl px-6 py-20">
+        <section id="features" className="mx-auto max-w-7xl px-4 py-20">
             <h2 className="mb-2 text-center font-display text-3xl font-semibold">
                 {t.features.heading}
             </h2>
@@ -899,14 +1041,13 @@ function HowItWorks() {
     return (
         <section
             id="how-it-works"
-            className="py-20"
-            style={{ background: 'var(--bg-raised)' }}
+            className="grms-how grms-bridge-pattern py-12"
         >
-            <div className="mx-auto max-w-6xl px-6">
-                <h2 className="mb-8 text-center font-display text-3xl font-semibold">
+            <div className="relative z-10 mx-auto max-w-7xl px-4">
+                <h2 className="mb-6 text-center font-display text-2xl font-semibold md:text-3xl">
                     {t.how.heading}
                 </h2>
-                <div className="mx-auto mt-12 hidden aspect-square w-full max-w-[760px] md:block">
+                <div className="mx-auto mt-8 hidden h-[440px] w-full max-w-[720px] md:block">
                     <div className="relative h-full w-full">
                         <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
                             <circle cx="50" cy="50" r="34" fill="none" stroke="var(--border)" strokeWidth="0.8" strokeDasharray="2 1.5" />
@@ -915,6 +1056,29 @@ function HowItWorks() {
                             <Route className="mb-2 h-6 w-6" style={{ color: 'var(--accent)' }} />
                             <span className="px-3 text-sm font-semibold">GRMS case journey</span>
                         </div>
+                        {[
+                            { left: '67%', top: '24%', rotate: 35 },
+                            { left: '79%', top: '58%', rotate: 95 },
+                            { left: '50%', top: '87%', rotate: 180 },
+                            { left: '21%', top: '58%', rotate: 265 },
+                            { left: '33%', top: '24%', rotate: 325 },
+                        ].map((connector, index) => (
+                            <span
+                                key={`connector-${index}`}
+                                aria-hidden="true"
+                                className="absolute z-10 flex h-6 w-6 items-center justify-center rounded-full border shadow-sm"
+                                style={{
+                                    left: connector.left,
+                                    top: connector.top,
+                                    borderColor: 'var(--border)',
+                                    background: 'var(--bg-page)',
+                                    color: 'var(--accent)',
+                                    transform: `translate(-50%, -50%) rotate(${connector.rotate}deg)`,
+                                }}
+                            >
+                                <ChevronRight className="h-3.5 w-3.5" />
+                            </span>
+                        ))}
                         {t.how.steps.map((step, index) => {
                             const Icon = HOW_ICONS[index % HOW_ICONS.length];
                             const positions = [
@@ -965,21 +1129,84 @@ function HowItWorks() {
 function RoadsSlider() {
     const [slide, setSlide] = useState(0);
     const roads = [
-        { image: '/images/roads/lesotho-road-1.jpg', caption: 'Mountain roads of Lesotho' },
-        { image: '/images/roads/lesotho-road-2.jpg', caption: 'Roads connecting communities' },
-        { image: '/images/roads/lesotho-road-3.webp', caption: 'Lesotho road infrastructure' },
+        { image: '/images/roads/lesotho-road-1.jpg', caption: 'Mountain roads of Lesotho', category: 'Roads & maintenance' },
+        { image: '/images/roads/lesotho-road-2.jpg', caption: 'Roads connecting communities', category: 'Land & resettlement' },
+        { image: '/images/roads/lesotho-road-3.webp', caption: 'Lesotho road infrastructure', category: 'Water & sanitation' },
+        { image: '/images/roads/lesotho-road-1.jpg', caption: 'Community access roads', category: 'Environment' },
+        { image: '/images/roads/lesotho-road-2.jpg', caption: 'Rural road upgrades', category: 'Community services' },
     ];
 
+    useEffect(() => {
+        const id = setInterval(() => {
+            setSlide((current) => (current + 1) % roads.length);
+        }, 2000);
+
+        return () => clearInterval(id);
+    }, [roads.length]);
+
     return (
-        <section className="mx-auto max-w-6xl px-6 py-12" aria-label="Lesotho roads">
-            <div className="relative overflow-hidden rounded-md border" style={{ borderColor: 'var(--border)' }}>
-                <img src={roads[slide].image} alt={roads[slide].caption} className="h-64 w-full object-cover md:h-80" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/70 to-transparent p-5 text-white">
-                    <p className="font-medium">{roads[slide].caption}</p>
-                    <div className="flex gap-2">
-                        {roads.map((road, index) => <button key={road.image} type="button" onClick={() => setSlide(index)} aria-label={`Show road image ${index + 1}`} aria-current={slide === index} className={`h-2.5 w-2.5 rounded-full border border-white ${slide === index ? 'bg-white' : 'bg-transparent'}`} />)}
+        <section className="mx-auto max-w-7xl px-4 py-12" aria-label="Lesotho roads">
+            <div
+                className="relative h-64 w-full overflow-hidden rounded-md border md:h-80"
+                style={{ borderColor: 'var(--border)' }}
+            >
+                {roads.map((road, index) => (
+                    <img
+                        key={`${road.image}-${index}`}
+                        src={road.image}
+                        alt={road.caption}
+                        className={`absolute inset-0 h-full w-full object-cover transition-all duration-[1200ms] ease-out ${
+                            index === slide
+                                ? 'scale-100 opacity-100'
+                                : 'scale-105 opacity-0'
+                        }`}
+                    />
+                ))}
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 to-transparent p-5 text-white">
+                    <div className="min-w-0">
+                        <span className="mb-1 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide backdrop-blur">
+                            {roads[slide].category}
+                        </span>
+                        <p className="truncate font-medium">{roads[slide].caption}</p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                        {roads.map((road, index) => (
+                            <button
+                                key={`${road.image}-dot-${index}`}
+                                type="button"
+                                onClick={() => setSlide(index)}
+                                aria-label={`Show road image ${index + 1}`}
+                                aria-current={slide === index}
+                                className={`h-2.5 w-2.5 rounded-full border border-white transition-colors ${
+                                    slide === index ? 'bg-white' : 'bg-transparent'
+                                }`}
+                            />
+                        ))}
                     </div>
                 </div>
+            </div>
+
+            <div className="mt-3 grid grid-cols-5 gap-2">
+                {roads.map((road, index) => (
+                    <button
+                        key={`${road.image}-thumb-${index}`}
+                        type="button"
+                        onClick={() => setSlide(index)}
+                        aria-label={`Show ${road.category}`}
+                        className={`relative overflow-hidden rounded-md border transition-all ${
+                            slide === index
+                                ? 'ring-2 ring-[var(--accent)]'
+                                : 'opacity-70 hover:opacity-100'
+                        }`}
+                        style={{ borderColor: 'var(--border)' }}
+                    >
+                        <img
+                            src={road.image}
+                            alt={road.category}
+                            className="h-16 w-full object-cover"
+                        />
+                    </button>
+                ))}
             </div>
         </section>
     );
@@ -992,7 +1219,7 @@ function Audiences() {
     const [active, setActive] = useState('0');
 
     return (
-        <section id="audiences" className="mx-auto max-w-6xl px-6 py-20">
+        <section id="audiences" className="mx-auto max-w-7xl px-4 py-20">
             <h2 className="mb-10 text-center font-display text-3xl font-semibold">
                 {t.audiences.heading}
             </h2>
@@ -1066,7 +1293,7 @@ function Security() {
             className="py-20"
             style={{ background: 'var(--bg-inverse)' }}
         >
-            <div className="mx-auto max-w-6xl px-6">
+            <div className="mx-auto max-w-7xl px-4">
                 <h2
                     className="mb-10 text-center font-display text-3xl font-semibold"
                     style={{ color: 'var(--text-on-inverse)' }}

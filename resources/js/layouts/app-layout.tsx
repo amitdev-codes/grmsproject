@@ -19,7 +19,7 @@ export default function AppLayout({
 }) {
     const { flash, applicationSettings, locale } = usePage().props as {
         flash?: FlashProps;
-        applicationSettings?: { theme?: 'default' | 'roads' };
+        applicationSettings?: { theme?: 'default' | 'roads' | 'lesotho-2' };
         locale?: string;
     };
 
@@ -33,8 +33,8 @@ export default function AppLayout({
     }, [locale]);
 
     useEffect(() => {
-        if (applicationSettings?.theme === 'roads') {
-            document.documentElement.setAttribute('data-theme', 'roads');
+        if (applicationSettings?.theme && applicationSettings.theme !== 'default') {
+            document.documentElement.setAttribute('data-theme', applicationSettings.theme);
         } else {
             document.documentElement.removeAttribute('data-theme');
         }

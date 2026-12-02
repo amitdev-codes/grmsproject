@@ -8,6 +8,7 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import { route } from 'ziggy-js';
+import '@/../css/lesotho-theme-2.css';
 
 let appName =
     import.meta.env.VITE_APP_NAME ||

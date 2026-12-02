@@ -30,8 +30,7 @@ import type { NavItem } from '@/types';
 export function AppSidebar() {
     const page = usePage();
     const auth = page.props.auth as
-        | { user?: { role_names?: string; permissions?: string[] } }
-        | undefined;
+        { user?: { role_names?: string; permissions?: string[] } } | undefined;
     const roleNames =
         auth?.user?.role_names?.split(',').map((role) => role.trim()) ?? [];
     const isAdminListUser = roleNames.some((role) =>
@@ -42,13 +41,19 @@ export function AppSidebar() {
         auth?.user?.permissions?.includes('grievances.view') ?? false;
     const canCreateGrievance =
         !roleNames.some((role) =>
-            ['Director', 'Division Director', 'Section Manager', 'Helpdesk Officer'].includes(role),
-        ) && (auth?.user?.permissions?.includes('grievances.create') ?? false);
+            [
+                'Director',
+                'Division Director',
+                'Section Manager',
+                'Helpdesk Officer',
+            ].includes(role),
+        ) &&
+        (auth?.user?.permissions?.includes('grievances.create') ?? false);
     const pendingGrievances = page.props.pendingGrievances as
-        | { visible?: boolean }
-        | undefined;
+        { visible?: boolean } | undefined;
     const canManageDelay =
-        auth?.user?.permissions?.includes('grievance_delay_notices.manage') ?? false;
+        auth?.user?.permissions?.includes('grievance_delay_notices.manage') ??
+        false;
     const grievanceListItems: NavItem[] = isAdminListUser
         ? [
               {
@@ -77,65 +82,106 @@ export function AppSidebar() {
                           icon: Mic,
                       },
                       ...(canManageDelay
-                          ? [{ title: 'Delay forms (A5)', href: '/grievances/delay-notices', icon: FileText }]
+                          ? [
+                                {
+                                    title: 'Delay forms (A5)',
+                                    href: '/grievances/delay-notices',
+                                    icon: FileText,
+                                },
+                            ]
                           : []),
                   ],
               },
           ]
         : isDirector
           ? [
-              {
-                  title: 'Grievance register',
-                  href: '#',
-                  icon: ClipboardList,
-                  items: [
-                      ...(canCreateGrievance
-                          ? [{ title: 'New grievance', href: '/grievances/create', icon: FileText }]
-                          : []),
-                      ...(pendingGrievances?.visible
-                          ? [{ title: 'Incoming grievances', href: '/grievances?pending=1', icon: ClipboardList }]
-                          : []),
-                      {
-                          title: 'Resolved grievances',
-                          href: '/grievances?list=resolved',
-                          icon: CheckCircle2,
-                      },
-                      {
-                          title: 'Voice grievance',
-                          href: '/voice-grievances',
-                          icon: Mic,
-                      },
-                  ],
-              },
-          ]
+                {
+                    title: 'Grievance Register',
+                    href: '#',
+                    icon: ClipboardList,
+                    items: [
+                        ...(canCreateGrievance
+                            ? [
+                                  {
+                                      title: 'New grievance',
+                                      href: '/grievances/create',
+                                      icon: FileText,
+                                  },
+                              ]
+                            : []),
+                        ...(pendingGrievances?.visible
+                            ? [
+                                  {
+                                      title: 'Incoming grievances',
+                                      href: '/grievances?pending=1',
+                                      icon: ClipboardList,
+                                  },
+                              ]
+                            : []),
+                        {
+                            title: 'Resolved grievances',
+                            href: '/grievances?list=resolved',
+                            icon: CheckCircle2,
+                        },
+                        {
+                            title: 'Voice grievance',
+                            href: '/voice-grievances',
+                            icon: Mic,
+                        },
+                    ],
+                },
+            ]
           : [
-              {
-                  title: 'Grievance register',
-                  href: '#',
-                  icon: ClipboardList,
-                  items: [
-                      ...(canCreateGrievance
-                          ? [{ title: 'New grievance', href: '/grievances/create', icon: FileText }]
-                          : []),
-                      ...(pendingGrievances?.visible
-                          ? [{ title: 'Incoming grievances', href: '/grievances?pending=1', icon: ClipboardList }]
-                          : []),
-                      {
-                          title: 'Forwarded grievance',
-                          href: '/grievances?list=forwarded',
-                          icon: ArrowUpRight,
-                      },
-                      {
-                          title: 'Voice grievance',
-                          href: '/voice-grievances',
-                          icon: Mic,
-                      },
-                      ...(canManageDelay
-                          ? [{ title: 'Delay forms (A5)', href: '/grievances/delay-notices', icon: FileText }]
-                          : []),
-                  ],
-              },
-          ];
+                {
+                    title: 'Grievance Register',
+                    href: '#',
+                    icon: ClipboardList,
+                    items: [
+                        ...(canCreateGrievance
+                            ? [
+                                  {
+                                      title: 'New grievance',
+                                      href: '/grievances/create',
+                                      icon: FileText,
+                                  },
+                              ]
+                            : []),
+                        ...(pendingGrievances?.visible
+                            ? [
+                                  {
+                                      title: 'Incoming grievances',
+                                      href: '/grievances?pending=1',
+                                      icon: ClipboardList,
+                                  },
+                              ]
+                            : []),
+                        {
+                            title: 'Forwarded grievance',
+                            href: '/grievances?list=forwarded',
+                            icon: ArrowUpRight,
+                        },
+                        {
+                            title: 'Resolved grievances',
+                            href: '/grievances?list=resolved',
+                            icon: CheckCircle2,
+                        },
+                        {
+                            title: 'Voice grievance',
+                            href: '/voice-grievances',
+                            icon: Mic,
+                        },
+                        ...(canManageDelay
+                            ? [
+                                  {
+                                      title: 'Delay forms (A5)',
+                                      href: '/grievances/delay-notices',
+                                      icon: FileText,
+                                  },
+                              ]
+                            : []),
+                    ],
+                },
+            ];
     const visibleReportsNavItems = reportsNavItems
         .map((item) => ({
             ...item,

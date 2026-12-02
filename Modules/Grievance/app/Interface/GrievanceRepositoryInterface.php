@@ -41,7 +41,6 @@ interface GrievanceRepositoryInterface
 
     public function findForTracking(string $referenceNo, ?string $contact): ?Grievance;
 
-    public function findForPublicTracking(string $lookup): ?Grievance;
 
     public function addMessage(Grievance $grievance, string $sender, ?int $userId, string $body): GrievanceMessage;
 

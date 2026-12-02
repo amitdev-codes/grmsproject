@@ -8,9 +8,17 @@ export function InfoItem({
     wide?: boolean;
 }) {
     return (
-        <div className={wide ? 'sm:col-span-2' : ''}>
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="text-sm wrap-break-word whitespace-pre-wrap">
+        <div
+            className={
+                wide
+                    ? 'min-w-0 rounded-md border bg-muted/20 p-2.5 sm:col-span-2'
+                    : 'min-w-0 rounded-md border bg-muted/20 p-2.5'
+            }
+        >
+            <dt className="mb-0.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                {label}
+            </dt>
+            <dd className="wrap-break-word text-sm font-medium whitespace-pre-wrap">
                 {children || '—'}
             </dd>
         </div>

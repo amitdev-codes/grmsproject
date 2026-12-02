@@ -8,7 +8,7 @@ class AllocateSectionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('Division Director') ?? false;
+        return $this->user()?->can('grievances.allocate') ?? false;
     }
 
     public function rules(): array

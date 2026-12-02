@@ -28,7 +28,7 @@ export function DetailsStep({
             const existing = form.description.trimEnd();
             setField(
                 'description',
-                `${existing}${existing ? ' ' : ''}${transcript}`,
+                `${existing}${existing ? ' ' : ''}${transcript}`.slice(0, 500),
             );
         },
     );
@@ -103,10 +103,12 @@ export function DetailsStep({
 
                 <Textarea
                     value={form.description}
-                    onChange={(e) => setField('description', e.target.value)}
+                    onChange={(e) => setField('description', e.target.value.slice(0, 500))}
                     placeholder={gp.describePlaceholder}
                     className="min-h-35"
+                    maxLength={500}
                 />
+                <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 500 characters.</p>
                 <p
                     className="mt-1 text-xs"
                     style={{ color: 'var(--text-secondary)' }}
@@ -131,11 +133,13 @@ export function DetailsStep({
                     id="peopleInvolved"
                     value={form.people_involved}
                     onChange={(e) =>
-                        setField('people_involved', e.target.value)
+                        setField('people_involved', e.target.value.slice(0, 500))
                     }
                     placeholder={gp.peopleInvolvedPlaceholder}
                     className="min-h-20"
+                    maxLength={500}
                 />
+                <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 500 characters.</p>
             </div>
 
             <div>
@@ -149,11 +153,13 @@ export function DetailsStep({
                     id="requestedResolution"
                     value={form.requested_resolution}
                     onChange={(e) =>
-                        setField('requested_resolution', e.target.value)
+                        setField('requested_resolution', e.target.value.slice(0, 500))
                     }
                     placeholder={gp.requestedResolutionPlaceholder}
                     className="min-h-20"
+                    maxLength={500}
                 />
+                <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 500 characters.</p>
             </div>
 
             {category?.form_fields?.map((f) => (
@@ -165,7 +171,9 @@ export function DetailsStep({
                         value={form.metadata[f.key] ?? ''}
                         onChange={(e) => setMetadata(f.key, e.target.value)}
                         placeholder={f.placeholder}
+                        maxLength={50}
                     />
+                    <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 50 characters.</p>
                 </div>
             ))}
         </div>

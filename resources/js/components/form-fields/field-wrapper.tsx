@@ -5,6 +5,7 @@ interface FieldWrapperProps {
     id: string;
     label?: string;
     error?: string;
+    helperText?: string;
     required?: boolean;
     className?: string;
     children: ReactNode;
@@ -19,6 +20,7 @@ export function FieldWrapper({
     id,
     label,
     error,
+    helperText,
     required,
     className,
     children,
@@ -29,6 +31,9 @@ export function FieldWrapper({
                 {label}
                 {required && <span className="text-destructive"> *</span>}
             </Label>
+            {helperText && (
+                <p className="text-xs text-muted-foreground">{helperText}</p>
+            )}
             {children}
             {error && <p className="text-sm text-destructive">{error}</p>}
         </div>

@@ -37,7 +37,7 @@ interface ApplicationSettingsModel {
     favicon_url: string | null;
     primary_color: string | null;
     secondary_color: string | null;
-    theme: 'default' | 'roads';
+    theme: 'default' | 'roads' | 'lesotho-2';
     address_line: string | null;
     district_id: number | null;
     latitude: string | null;
@@ -79,7 +79,7 @@ interface FormValues {
     favicon: File[];
     primary_color: string;
     secondary_color: string;
-    theme: 'default' | 'roads';
+    theme: 'default' | 'roads' | 'lesotho-2';
     address_line: string;
     district_id: string;
     latitude: string;
@@ -407,6 +407,7 @@ export default function Form({ settings, districts }: Props) {
                         options={[
                             { value: 'default', label: t('Default') },
                             { value: 'roads', label: t('Laterite Road') },
+                            { value: 'lesotho-2', label: t('Lesotho Theme 2') },
                         ]}
                         placeholder={t('Select a site theme')}
                         error={errors.theme}

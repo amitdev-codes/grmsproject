@@ -34,6 +34,7 @@ interface PhoneFieldProps {
     countryLocked?: boolean;
     /** Maximum national-number digits; capped to keep the full number E.164-sized. */
     maxDigits?: number;
+    helperText?: string;
     placeholder?: string;
     disabled?: boolean;
 }
@@ -63,6 +64,7 @@ export function PhoneField({
     defaultCountry = 'LS',
     countryLocked = false,
     maxDigits = 10,
+    helperText,
     placeholder = 'e.g. 5812 3456',
     disabled,
 }: PhoneFieldProps) {
@@ -90,7 +92,13 @@ export function PhoneField({
     );
 
     return (
-        <FieldWrapper id={id} label={label} error={error} required={required}>
+        <FieldWrapper
+            id={id}
+            label={label}
+            error={error}
+            required={required}
+            helperText={helperText}
+        >
             <div className="flex gap-2">
                 {countryLocked ? (
                     <div className="flex h-9 w-26 shrink-0 items-center gap-1.5 rounded-md border bg-muted/40 px-2">
@@ -191,9 +199,11 @@ export function PhoneField({
                             emit(country, digitsOnly);
                         }}
                     />
-                    <p className="mt-1 text-xs text-muted-foreground">
-                        {number.length}/{digitLimit} digits
-                    </p>
+                    {!helperText && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {number.replace(/\D/g, '').length}/{digitLimit} digits
+                        </p>
+                    )}
                 </div>
             </div>
         </FieldWrapper>

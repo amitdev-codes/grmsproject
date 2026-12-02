@@ -34,14 +34,14 @@ export function DataTableFilterRow<TData>({
     const headerGroup = table.getHeaderGroups()[0];
 
     return (
-        <TableRow className="hover:bg-transparent">
+        <TableRow className="dt-filter-row hover:bg-transparent">
             {headerGroup.headers.map((header) => {
                 const field = fieldMap.get(header.column.id);
 
                 return (
                     <TableHead
                         key={`filter-${header.id}`}
-                        className="border-t bg-muted/30 py-2 align-top"
+                        className="dt-filter-cell border-t bg-muted/30 py-2 align-top"
                     >
                         {field ? (
                             field.type === 'text' ? (

@@ -72,7 +72,9 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                         }
                         placeholder={gp.informalDetailsPlaceholder}
                         className="min-h-20"
+                        maxLength={500}
                     />
+                    <p className="mt-1 text-xs text-muted-foreground">Maximum 500 characters.</p>
                 </div>
             </YesNoQuestion>
 
@@ -107,7 +109,9 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                             }
                             placeholder={gp.previousDetailsPlaceholder}
                             className="min-h-20"
+                            maxLength={500}
                         />
+                        <p className="mt-1 text-xs text-muted-foreground">Maximum 500 characters.</p>
                     </div>
                     <Input
                         value={form.source_grievance_reference}
@@ -118,7 +122,9 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                             )
                         }
                         placeholder={gp.earlierReferencePlaceholder}
+                        maxLength={50}
                     />
+                    <p className="mt-1 text-xs text-muted-foreground">Maximum 50 characters.</p>
                 </div>
             </YesNoQuestion>
 
@@ -147,7 +153,9 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                             setField('other_agency_name', e.target.value)
                         }
                         placeholder={gp.otherAgencyPlaceholder}
+                        maxLength={50}
                     />
+                    <p className="mt-1 text-xs text-muted-foreground">Maximum 50 characters.</p>
                 </div>
             </YesNoQuestion>
         </div>

@@ -490,6 +490,7 @@ class GrievanceWorkflowService
 
         if ($step->approval_action === 'resolve'
             && $step->action_type !== 'final_approval'
+            && $step->action_type !== 'investigation'
             && ! $outcomeRequiresRouting) {
             $actionData += [
                 'current_workflow_step_id' => null,

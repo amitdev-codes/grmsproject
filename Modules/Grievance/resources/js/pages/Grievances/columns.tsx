@@ -255,35 +255,6 @@ export function useGrievanceColumns(
                 </Badge>
             ),
         },
-        {
-            id: 'complainant_action',
-            header: ({ column }) => (
-                <DataTableColumnHeader
-                    column={column}
-                    title={t('Action accepted by complainant')}
-                />
-            ),
-            cell: ({ row }) => {
-                const satisfaction = row.original.complainant_satisfaction;
-                const badgeStyle =
-                    satisfaction === 'satisfied'
-                        ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300'
-                        : satisfaction === 'not_satisfied'
-                          ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300'
-                          : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300';
-
-                return (
-                    <Badge variant="outline" className={badgeStyle}>
-                        {satisfaction === 'satisfied'
-                            ? t('Satisfied')
-                            : satisfaction === 'not_satisfied'
-                              ? t('Not satisfied')
-                              : t('Not screened by complainant')}
-                    </Badge>
-                );
-            },
-            enableSorting: false,
-        },
         ...(showWorkflowRouting
             ? [
                   {
@@ -323,6 +294,35 @@ export function useGrievanceColumns(
                   } satisfies ColumnDef<Grievance>,
               ]
             : []),
+        {
+            id: 'complainant_action',
+            header: ({ column }) => (
+                <DataTableColumnHeader
+                    column={column}
+                    title={t('Action accepted by complainant')}
+                />
+            ),
+            cell: ({ row }) => {
+                const satisfaction = row.original.complainant_satisfaction;
+                const badgeStyle =
+                    satisfaction === 'satisfied'
+                        ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300'
+                        : satisfaction === 'not_satisfied'
+                          ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300'
+                          : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300';
+
+                return (
+                    <Badge variant="outline" className={badgeStyle}>
+                        {satisfaction === 'satisfied'
+                            ? t('Satisfied')
+                            : satisfaction === 'not_satisfied'
+                              ? t('Not satisfied')
+                              : t('Not screened by complainant')}
+                    </Badge>
+                );
+            },
+            enableSorting: false,
+        },
         ...(showSlaDue
             ? [
                   {

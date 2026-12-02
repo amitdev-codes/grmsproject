@@ -15,9 +15,16 @@ interface ContractorScore {
     score: number;
 }
 
-export function ContractorScores({ data }: { data: ContractorScore[] }) {
+export function ContractorScores({
+    data,
+    levels = [],
+}: {
+    data: ContractorScore[];
+    levels?: { level: number; count: number }[];
+}) {
     const { t } = useTranslation();
     const sorted = [...(data ?? [])].sort((a, b) => b.score - a.score);
+    const maxLevelCount = Math.max(1, ...levels.map((l) => l.count));
 
     return (
         <Card className="col-span-1">
@@ -46,6 +53,32 @@ export function ContractorScores({ data }: { data: ContractorScore[] }) {
                         </div>
                     ))
                 )}
+
+                <div className="space-y-2 border-t pt-4">
+                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                        Resolution by level
+                    </p>
+                    {levels.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            {t('menu.no_data') || 'No data available.'}
+                        </p>
+                    ) : (
+                        levels.map((l) => (
+                            <div key={l.level} className="space-y-1">
+                                <div className="flex items-center justify-between text-sm">
+                                    <span className="font-medium">
+                                        Level {l.level}
+                                    </span>
+                                    <span className="font-bold">{l.count}</span>
+                                </div>
+                                <Progress
+                                    value={(l.count / maxLevelCount) * 100}
+                                    className="h-2"
+                                />
+                            </div>
+                        ))
+                    )}
+                </div>
             </CardContent>
         </Card>
     );

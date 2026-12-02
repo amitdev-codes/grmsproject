@@ -14,7 +14,7 @@ class LogController extends Controller
     protected function authorizeLogs(Request $request): void
     {
         $user = $request->user();
-        abort_unless($user && ($user->can('logs.view') || $user->hasRole(['Super Admin', 'Developer'])), 403);
+        abort_unless($user && $user->can('logs.view'), 403);
     }
 
     protected function listParams(Request $request): array

@@ -24,12 +24,13 @@ export function LocaleSwitcher() {
                 aria-pressed={locale === 'en'}
                 onClick={() => switchLocale('en')}
                 className={cn(
-                    'h-full rounded-full px-2 text-[11px] font-semibold tracking-wide transition-colors',
+                    'flex h-full items-center gap-1 rounded-full px-2 text-[11px] font-semibold tracking-wide transition-colors',
                     locale === 'en'
                         ? 'bg-white text-primary'
                         : 'text-white hover:bg-white/15',
                 )}
             >
+                <span aria-hidden="true" className="text-sm leading-none">🇬🇧</span>
                 EN
             </button>
             <span aria-hidden="true" className="px-1 text-xs text-white/60">
@@ -41,12 +42,13 @@ export function LocaleSwitcher() {
                 aria-pressed={locale === 'st'}
                 onClick={() => switchLocale('st')}
                 className={cn(
-                    'h-full rounded-full px-2 text-[11px] font-semibold tracking-wide transition-colors',
+                    'flex h-full items-center gap-1 rounded-full px-2 text-[11px] font-semibold tracking-wide transition-colors',
                     locale === 'st'
                         ? 'bg-white text-primary'
                         : 'text-white hover:bg-white/15',
                 )}
             >
+                <span aria-hidden="true" className="text-sm leading-none">🇱🇸</span>
                 LS
             </button>
         </div>

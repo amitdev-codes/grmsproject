@@ -13,7 +13,7 @@ class UserDataTable extends BaseDataTable
 
     protected array $searchableColumns = ['first_name', 'middle_name', 'last_name', 'username', 'email'];
 
-    protected array $filterableColumns = ['status', 'email', 'role', 'office_id'];
+    protected array $filterableColumns = ['status', 'email', 'role', 'district_id', 'office_id'];
 
     protected array $textFilterColumns = ['email'];
 

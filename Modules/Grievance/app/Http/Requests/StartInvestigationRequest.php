@@ -8,7 +8,7 @@ class StartInvestigationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasAnyRole(['Helpdesk Officer', 'Content Editor'])
+        return $this->user()?->can('grievances.resolve')
             && $this->route('grievance')?->assigned_officer_id === $this->user()->id;
     }
 

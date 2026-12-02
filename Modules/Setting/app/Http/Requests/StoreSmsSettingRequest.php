@@ -8,7 +8,7 @@ class StoreSmsSettingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('Super Admin') ?? false;
+        return $this->user()?->can($this->isMethod('post') ? 'sms_settings.create' : 'sms_settings.edit') ?? false;
     }
 
     public function rules(): array

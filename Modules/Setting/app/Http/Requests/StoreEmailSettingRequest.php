@@ -8,7 +8,7 @@ class StoreEmailSettingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('Super Admin') ?? false;
+        return $this->user()?->can($this->isMethod('post') ? 'email_settings.create' : 'email_settings.edit') ?? false;
     }
 
     public function rules(): array

@@ -45,6 +45,8 @@ return [
                  */
                 'annotations' => [
                     base_path('Modules/Grievance/app/Http/Controllers/MobilePublicApiController.php'),
+                    base_path('Modules/Grievance/app/Http/Controllers/ReferenceDataController.php'),
+                    base_path('Modules/Frontend/app/Http/Controllers/PublicAnalyticsController.php'),
                     base_path('Modules/Grievance/app/OpenApi'),
                 ],
             ],

@@ -16,6 +16,7 @@ interface UsersIndexProps {
     /** All Spatie role names that exist in the DB — used to build the role filter dropdown */
     roles: string[];
     offices: { id: number; name: string }[];
+    districts: { id: number; name: string }[];
 }
 
 const routes: DataTableRoutes = {
@@ -34,6 +35,7 @@ export default function UsersIndex({
     meta,
     roles,
     offices,
+    districts,
 }: UsersIndexProps) {
     const filterFields: DataTableFilterField[] = [
         { id: 'email', title: 'Email', type: 'text' },
@@ -45,6 +47,14 @@ export default function UsersIndex({
             options: roles.map((role) => ({
                 label: role.charAt(0).toUpperCase() + role.slice(1),
                 value: role,
+            })),
+        },
+        {
+            id: 'district_id',
+            title: 'District',
+            options: districts.map((district) => ({
+                label: district.name,
+                value: String(district.id),
             })),
         },
         {

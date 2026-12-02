@@ -12,7 +12,10 @@ class DivisionResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'district_id' => $this->district_id,
+            'districts' => $this->whenLoaded('districts', fn () => $this->districts->map(fn ($district) => [
+                'id' => $district->id,
+                'name' => $district->name,
+            ])->values()),
         ];
     }
 }

@@ -9,7 +9,7 @@ class StoreApplicationTranslationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasAnyRole(['Super Admin', 'Admin', 'IT Admin']) ?? false;
+        return $this->user()?->can($this->isMethod('post') ? 'translations.create' : 'translations.edit') ?? false;
     }
 
     public function rules(): array

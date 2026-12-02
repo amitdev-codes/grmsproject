@@ -148,3 +148,187 @@
         max-height: 320px;
     }
 }
+
+/* ─── Modern, theme-aware gradient surfaces ────────────────────────────────
+ * These layers sit on top of the four palettes above and only use existing
+ * theme variables (via color-mix) so light/dark/roads all stay on-theme. */
+.grms-root {
+    background-color: var(--bg-page);
+    background-image:
+        radial-gradient(
+            1100px 540px at 100% -8%,
+            color-mix(in srgb, var(--accent) 18%, transparent),
+            transparent 62%
+        ),
+        radial-gradient(
+            900px 500px at -8% 108%,
+            color-mix(in srgb, var(--resolved) 16%, transparent),
+            transparent 58%
+        ),
+        radial-gradient(
+            760px 420px at 50% 120%,
+            color-mix(in srgb, var(--accent-dark) 12%, transparent),
+            transparent 60%
+        ),
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--accent) 6%, transparent),
+            transparent 30%
+        );
+    background-attachment: fixed;
+}
+
+.grms-navbar {
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--bg-raised) 92%, var(--bg-page)),
+        color-mix(in srgb, var(--bg-page) 94%, var(--bg-raised))
+    );
+    backdrop-filter: blur(12px) saturate(1.4);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    box-shadow: 0 12px 32px -24px
+        color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.grms-navbar::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        var(--accent),
+        var(--accent-dark),
+        var(--resolved),
+        var(--accent)
+    );
+    opacity: 0.55;
+}
+
+.grms-navlink {
+    border-bottom-color: transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+.grms-navlink:hover {
+    color: var(--accent);
+}
+.grms-navlink[data-active='true'] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+.grms-footer {
+    position: relative;
+    color: #eaf2ff;
+    background:
+        radial-gradient(
+            900px 320px at 100% 0%,
+            rgba(120, 170, 255, 0.22),
+            transparent 60%
+        ),
+        linear-gradient(135deg, #0a1f3c 0%, #103a72 55%, #0a1f3c 100%);
+    border-top: 1px solid var(--border);
+}
+.grms-footer-logo-halo {
+    background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.98) 0%,
+        rgba(255, 255, 255, 0.9) 54%,
+        rgba(255, 255, 255, 0.42) 72%,
+        transparent 100%
+    );
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.12));
+}
+.grms-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        var(--accent),
+        var(--accent-dark),
+        var(--resolved),
+        var(--accent)
+    );
+    opacity: 0.9;
+}
+
+.grms-footer-min {
+    position: relative;
+    color: rgba(233, 241, 252, 0.62);
+    background: linear-gradient(90deg, #05080f 0%, #0b1220 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.grms-chart-card {
+    background-image: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--accent) 7%, transparent),
+        transparent 42%
+    );
+    box-shadow: 0 10px 30px -26px
+        color-mix(in srgb, var(--accent) 80%, transparent);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.grms-chart-card:hover {
+    box-shadow: 0 16px 36px -24px
+        color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.grms-how {
+    background:
+        linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--accent) 14%, var(--bg-page)),
+            color-mix(in srgb, var(--resolved) 12%, var(--bg-page)) 55%,
+            color-mix(in srgb, var(--accent-dark) 14%, var(--bg-page))
+        );
+    position: relative;
+}
+.grms-soft {
+    background:
+        radial-gradient(
+            620px 240px at 100% 0%,
+            color-mix(in srgb, var(--accent) 9%, transparent),
+            transparent 62%
+        ),
+        radial-gradient(
+            520px 220px at 0% 100%,
+            color-mix(in srgb, var(--resolved) 8%, transparent),
+            transparent 60%
+        );
+    border-radius: 0.75rem;
+}
+.grms-how::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--text-primary) 14%, transparent) 50%,
+        transparent 50%
+    );
+    background-size: 48px 100%;
+    opacity: 0.25;
+    mask-image: linear-gradient(
+        180deg,
+        transparent,
+        #000 30%,
+        #000 70%,
+        transparent
+    );
+    -webkit-mask-image: linear-gradient(
+        180deg,
+        transparent,
+        #000 30%,
+        #000 70%,
+        transparent
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .grms-root {
+        background-attachment: scroll;
+    }
+}

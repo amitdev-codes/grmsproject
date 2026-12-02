@@ -50,7 +50,7 @@ export function DataTableColumnHeader<TData, TValue>({
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="-ml-2 h-6.5 px-2 text-[11px] font-semibold tracking-wide uppercase data-[state=open]:bg-accent"
+                        className="dt-th-sort -ml-2 h-6.5 px-2 text-[11px] font-semibold tracking-wide uppercase data-[state=open]:bg-accent"
                     >
                         <span>{translatedTitle}</span>
                         {sorted === 'desc' ? (

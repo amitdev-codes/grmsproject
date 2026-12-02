@@ -23,7 +23,17 @@ import { useTranslation } from '@/hooks/use-translation';
 import { rules, validateForm } from '@/lib/validation';
 import { statusLabel, statusVariant } from '@/types/grievance-status';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { Download, FileWarning, LocateFixed, Loader2 } from 'lucide-react';
+import {
+    Download,
+    FileWarning,
+    LocateFixed,
+    Loader2,
+    LayoutDashboard,
+    FileText,
+    History,
+    ClipboardCheck,
+    CheckCircle2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
 import { WORKFLOW_FILE_ACCEPT } from '@modules/Grievance/constants/workflow';
@@ -798,22 +808,39 @@ export default function Form({
                         className="w-full"
                     >
                         <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-md border bg-background p-1">
-                            <TabsTrigger value="overview" className="shrink-0">
+                            <TabsTrigger
+                                value="overview"
+                                className="shrink-0 gap-1.5 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
+                            >
+                                <LayoutDashboard className="h-4 w-4 text-blue-600 data-[state=active]:text-white" />
                                 {t('Overview')}
                             </TabsTrigger>
-                            <TabsTrigger value="documents" className="shrink-0">
+                            <TabsTrigger
+                                value="documents"
+                                className="shrink-0 gap-1.5 data-[state=active]:bg-violet-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
+                            >
+                                <FileText className="h-4 w-4 text-violet-600" />
                                 {t('Documents')}
                             </TabsTrigger>
-                            <TabsTrigger value="history" className="shrink-0">
+                            <TabsTrigger
+                                value="history"
+                                className="shrink-0 gap-1.5 data-[state=active]:bg-amber-500 data-[state=active]:text-white data-[state=active]:shadow-sm"
+                            >
+                                <History className="h-4 w-4 text-amber-500" />
                                 {t('History')}
                             </TabsTrigger>
                             <TabsTrigger
                                 value="investigation"
-                                className="shrink-0"
+                                className="shrink-0 gap-1.5 data-[state=active]:bg-cyan-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
                             >
+                                <ClipboardCheck className="h-4 w-4 text-cyan-600" />
                                 {t('Investigation')}
                             </TabsTrigger>
-                            <TabsTrigger value="action" className="shrink-0">
+                            <TabsTrigger
+                                value="action"
+                                className="shrink-0 gap-1.5 data-[state=active]:bg-green-600 data-[state=active]:text-white data-[state=active]:shadow-sm"
+                            >
+                                <CheckCircle2 className="h-4 w-4 text-green-600" />
                                 {t('Resolution & action')}
                             </TabsTrigger>
                         </TabsList>
@@ -892,7 +919,22 @@ export default function Form({
                             </Panel>
 
                             <Panel title={t('Grievance intake details')}>
-                                <dl className="grid gap-4 sm:grid-cols-2">
+                                <dl className="grid gap-3 sm:grid-cols-2">
+                                    <InfoItem label={t('Reference Number')}>
+                                        <span className="font-mono">
+                                            {grievance.reference_no}
+                                        </span>
+                                    </InfoItem>
+                                    <InfoItem label={t('Category')}>
+                                        {grievance.category?.name_en}
+                                    </InfoItem>
+                                    <InfoItem label={t('Lodged via')}>
+                                        {channels.find(
+                                            (channel) =>
+                                                channel.code ===
+                                                caseValue('lodged_via'),
+                                        )?.name || grievance.channel?.name}
+                                    </InfoItem>
                                     <InfoItem
                                         label={t(
                                             'Informal resolution attempted',
@@ -2184,18 +2226,6 @@ export default function Form({
                                                             <dl className="contents">
                                                                 <InfoItem
                                                                     label={t(
-                                                                        'Reference Number',
-                                                                    )}
-                                                                >
-                                                                    <span className="font-mono">
-                                                                        {grievance.reference_no ||
-                                                                            t(
-                                                                                'Assigned during registration',
-                                                                            )}
-                                                                    </span>
-                                                                </InfoItem>
-                                                                <InfoItem
-                                                                    label={t(
                                                                         'Channel',
                                                                     )}
                                                                 >
@@ -2203,28 +2233,6 @@ export default function Form({
                                                                         grievance
                                                                             .channel
                                                                             ?.name
-                                                                    }
-                                                                </InfoItem>
-                                                                <InfoItem
-                                                                    label={t(
-                                                                        'Complainant',
-                                                                    )}
-                                                                >
-                                                                    {grievance.is_anonymous
-                                                                        ? t(
-                                                                              'Anonymous',
-                                                                          )
-                                                                        : grievance.complainant_name}
-                                                                </InfoItem>
-                                                                <InfoItem
-                                                                    label={t(
-                                                                        'Category',
-                                                                    )}
-                                                                >
-                                                                    {
-                                                                        grievance
-                                                                            .category
-                                                                            ?.name_en
                                                                     }
                                                                 </InfoItem>
                                                                 <InfoItem
@@ -2309,46 +2317,6 @@ export default function Form({
                                                         ) : (
                                                             officeAssignmentFields
                                                         )}
-                                                        <TextField
-                                                            id="case_received_at"
-                                                            type="date"
-                                                            label={t(
-                                                                'Date received',
-                                                            )}
-                                                            value={
-                                                                wd.case_received_at
-                                                            }
-                                                            onChange={(value) =>
-                                                                setWorkflowValue(
-                                                                    'case_received_at',
-                                                                    value,
-                                                                )
-                                                            }
-                                                        />
-                                                        <SelectField
-                                                            id="lodged_via"
-                                                            label={t(
-                                                                'Lodged via',
-                                                            )}
-                                                            placeholder={
-                                                                selectLabel
-                                                            }
-                                                            value={
-                                                                wd.lodged_via
-                                                            }
-                                                            onChange={(value) =>
-                                                                setWorkflowValue(
-                                                                    'lodged_via',
-                                                                    value,
-                                                                )
-                                                            }
-                                                            options={channels.map(
-                                                                (channel) => ({
-                                                                    value: channel.code,
-                                                                    label: channel.name,
-                                                                }),
-                                                            )}
-                                                        />
                                                         <SelectField
                                                             id="registered_on_register"
                                                             label={t(

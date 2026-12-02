@@ -88,6 +88,7 @@ final class GrievanceIntakeData
         array $attachments,
         ?string $intakeIp = null,
         array $possibleDuplicateIds = [],
+        string $channel = 'web',
     ): self {
         $districtId = $v['district_id'] ?? null;
         $isAnonymous = (bool) ($v['is_anonymous'] ?? false);
@@ -100,7 +101,7 @@ final class GrievanceIntakeData
                 : (($v['contact_phone'] ?? null) ?? $mobilePhone));
 
         return new self(
-            channel: 'web',
+            channel: $channel,
             description: $v['description'],
             categoryId: $v['category_id'] ?? null,
             districtId: $districtId,
@@ -150,30 +151,11 @@ final class GrievanceIntakeData
     /** Mobile app submission. */
     public static function fromMobileApi(array $v, array $attachments = [], ?string $intakeIp = null): self
     {
-        $isAnonymous = (bool) ($v['is_anonymous'] ?? false);
-
-        return new self(
+        return self::fromPublicWebRequest(
+            $v,
+            $attachments,
+            $intakeIp,
             channel: 'mobile_app',
-            description: $v['description'],
-            categoryId: $v['category_id'] ?? null,
-            districtId: $v['district_id'] ?? null,
-            divisionId: $v['division_id'] ?? null,
-            contactPhone: $isAnonymous ? null : ($v['contact_phone'] ?? null),
-            contactEmail: $isAnonymous ? null : ($v['contact_email'] ?? null),
-            contactName: $isAnonymous ? null : ($v['contact_name'] ?? null),
-            isAnonymous: $isAnonymous,
-            locationDescription: $v['location_description'] ?? null,
-            latitude: isset($v['latitude']) ? (float) $v['latitude'] : null,
-            longitude: isset($v['longitude']) ? (float) $v['longitude'] : null,
-            locationAccuracyMeters: isset($v['location_accuracy_meters']) ? (float) $v['location_accuracy_meters'] : null,
-            projectId: $v['project_id'] ?? null,
-            sourceGrievanceReference: $v['source_grievance_reference'] ?? null,
-            isPreviouslyLodged: (bool) ($v['is_previously_lodged'] ?? false),
-            isPreviouslyFinalized: (bool) ($v['is_previously_finalized'] ?? false),
-            metadata: $v['metadata'] ?? null,
-            attachments: $attachments,
-            preferredLanguage: $v['preferred_language'] ?? 'en',
-            intakeIp: $intakeIp,
         );
     }
 

@@ -98,7 +98,7 @@
     --muted-foreground:       #597289; /* WCAG AA 4.5:1 against --muted */
 
     --accent:                 #E1F3E8; /* Lesotho flag green tint */
-    --accent-dark: #007A3D;
+    --accent-dark:            #007A3D;
     --accent-foreground:      #075C30;
 
     --destructive:            #C6432E;
@@ -163,7 +163,7 @@
 
     --accent:                 #153C65;
     --accent-foreground:      #9FE0B7;
-    --accent-dark: #43B66D;
+    --accent-dark:            #43B66D;
 
     --destructive:            #D9573F;
     --destructive-foreground: #ECEAE0;
@@ -934,13 +934,34 @@ html[data-bandwidth='low'] .grms-road-line {
 
 /* ─── App top bar — blue gradient for icon visibility ────────────────────────── */
 .app-top-bar {
-    background: linear-gradient(90deg, rgba(0, 43, 112, 0.92) 0%, rgba(20, 33, 61, 0.92) 50%, rgba(100, 149, 237, 0.92) 100%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    /* background: linear-gradient(90deg, #D9F0F7 0%, #A9D7E4 40%, #547987 72%, #162732 100%); */
+        background: linear-gradient(90deg, #d9def7 0%, #408adf 40%, #335de9 72%, #3f49dd 100%);
+    border-bottom: 1px solid #25A9E0;
 }
 
 .dark .app-top-bar {
-    background: linear-gradient(90deg, rgba(6, 26, 58, 0.95) 0%, rgba(18, 53, 95, 0.95) 50%, rgba(130, 162, 240, 0.95) 100%);
+    background: linear-gradient(90deg, #162732 0%, #233D48 55%, #3F626F 100%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html:not(.dark) .app-top-bar .rd-brand-logo {
+    filter: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+html.dark .app-top-bar .rd-brand-logo {
+    filter: grayscale(1) brightness(0) invert(1);
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.app-top-bar .app-brand-lockup {
+    color: #162732;
+}
+
+.dark .app-top-bar .app-brand-lockup {
+    color: #FFFFFF;
 }
 
 /* Ensure icons in the top bar are visible against the gradient */
@@ -959,6 +980,16 @@ html[data-bandwidth='low'] .grms-road-line {
 [data-theme="roads"].dark .app-top-bar {
     background: linear-gradient(90deg, rgba(18, 12, 8, 0.95) 0%, rgba(36, 27, 20, 0.95) 50%, rgba(224, 136, 80, 0.95) 100%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="lesotho-2"] .app-top-bar {
+    background: linear-gradient(90deg, #D9F0F7 0%, #A9D7E4 40%, #547987 72%, #162732 100%);
+    border-bottom-color: #25A9E0;
+}
+
+[data-theme="lesotho-2"].dark .app-top-bar {
+    background: linear-gradient(90deg, #162732 0%, #233D48 55%, #3F626F 100%);
+    border-bottom-color: rgba(120, 208, 242, 0.5);
 }
 /* Pointer cursor on interactive controls. Intentionally NOT in a @layer, so it
    beats shadcn's `cursor-default` utility on menu/command items. */

@@ -15,6 +15,7 @@ class GrievanceDatabaseSeeder extends Seeder
              CategorySeeder::class,
              GrievanceChannelSeeder::class,
              GrievanceWorkflowSeeder::class,
+             GrievanceDashboardSeeder::class,
          ]);
     }
 }

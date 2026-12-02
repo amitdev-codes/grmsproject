@@ -25,7 +25,7 @@ function GrievanceHubContent({ initialTab = 'file' }: { initialTab?: Tab }) {
     const [prefillContact, setPrefillContact] = useState('');
 
     return (
-        <section className="mx-auto max-w-4xl px-6 py-16">
+        <section className="grms-soft mx-auto max-w-5xl px-4 py-10">
             <SectionHeader
                 eyebrow={gp.eyebrow}
                 title={gp.title}
@@ -47,7 +47,7 @@ function GrievanceHubContent({ initialTab = 'file' }: { initialTab?: Tab }) {
                     className="w-full"
                 >
                     <TabsList
-                        className="mx-auto mb-8 grid max-w-xs grid-cols-2"
+                        className="mx-auto mb-5 grid max-w-xs grid-cols-2"
                         style={{ background: 'var(--bg-raised)' }}
                     >
                         <TabsTrigger value="file" className="text-sm">

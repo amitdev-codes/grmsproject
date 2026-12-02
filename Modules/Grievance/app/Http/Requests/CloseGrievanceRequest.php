@@ -8,7 +8,7 @@ class CloseGrievanceRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasAnyRole(['Director', 'Super Admin']) ?? false;
+        return $this->user()?->can('grievances.close') ?? false;
     }
 
     public function rules(): array

@@ -18,8 +18,7 @@ class GrievanceDelayNoticeController extends Controller
     public function index(Request $request): Response
     {
         abort_unless(
-            $request->user()->hasRole('Admin')
-                || $request->user()->can('grievance_delay_notices.manage'),
+            $request->user()->can('grievance_delay_notices.manage'),
             403,
         );
 
@@ -75,8 +74,7 @@ class GrievanceDelayNoticeController extends Controller
     public function create(Request $request, Grievance $grievance): Response
     {
         abort_unless(
-            $request->user()->hasRole('Admin')
-                || $request->user()->can('grievance_delay_notices.manage'),
+            $request->user()->can('grievance_delay_notices.manage'),
             403,
         );
         abort_unless($grievance->reference_no, 422, 'A delay form can be created after formal registration.');

@@ -80,7 +80,7 @@ export const columns: ColumnDef<User>[] = [
         ),
     },
     {
-        accessorKey: 'district',
+        accessorKey: 'district_id',
         header: 'District',
         cell: ({ row }) => row.original.district?.name ?? '—',
         enableSorting: false,
@@ -114,7 +114,7 @@ export const columns: ColumnDef<User>[] = [
         enableSorting: false,
     },
     {
-        accessorKey: 'office',
+        accessorKey: 'office_id',
         header: 'Office',
         cell: ({ row }) => row.original.office?.name ?? '—',
         enableSorting: false,
@@ -132,13 +132,5 @@ export const columns: ColumnDef<User>[] = [
             <DataTableColumnHeader column={column} title="Status" />
         ),
         cell: ({ row }) => <UserStatusCell status={row.original.status} />,
-    },
-    {
-        accessorKey: 'created_at',
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Created" />
-        ),
-        cell: ({ row }) =>
-            new Date(row.original.created_at).toLocaleDateString(),
     },
 ];

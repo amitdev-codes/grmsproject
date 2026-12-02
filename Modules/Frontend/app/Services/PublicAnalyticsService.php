@@ -167,16 +167,24 @@ class PublicAnalyticsService
             GrievanceStatus::Closed->value,
         ];
 
-        return District::query()
-            ->withCount('grievances as total_grievances')
-            ->withCount(['grievances as resolved_grievances' => function ($q) use ($resolvedStatuses): void {
-                $q->whereIn('status', $resolvedStatuses)->orWhereNotNull('closed_at');
-            }])
-            ->orderByDesc('total_grievances')
+        $counts = DB::table('grievances as g')
+            ->leftJoin('projects as p', function ($join): void {
+                $join->on('g.project_id', '=', 'p.id')->whereNull('p.deleted_at');
+            })
+            ->selectRaw('COALESCE(g.district_id, p.district_id) as district_id')
+            ->selectRaw('count(*) as total_grievances')
+            ->selectRaw('SUM(CASE WHEN g.status IN (?, ?) OR g.closed_at IS NOT NULL THEN 1 ELSE 0 END) as resolved_grievances', $resolvedStatuses)
+            ->whereNull('g.deleted_at')
+            ->whereRaw('COALESCE(g.district_id, p.district_id) IS NOT NULL')
+            ->groupByRaw('COALESCE(g.district_id, p.district_id)')
             ->get()
-            ->map(function (District $district): array {
-                $total = (int) $district->total_grievances;
-                $resolved = (int) $district->resolved_grievances;
+            ->keyBy('district_id');
+
+        return District::query()
+            ->get()
+            ->map(function (District $district) use ($counts): array {
+                $total = (int) ($counts[$district->id]->total_grievances ?? 0);
+                $resolved = (int) ($counts[$district->id]->resolved_grievances ?? 0);
 
                 return [
                     'id' => $district->id,
@@ -187,6 +195,8 @@ class PublicAnalyticsService
                     'resolution_rate' => $total > 0 ? round(($resolved / $total) * 100, 1) : 0,
                 ];
             })
+            ->sortByDesc('total_grievances')
+            ->values()
             ->all();
     }
 }

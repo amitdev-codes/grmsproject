@@ -18,9 +18,16 @@ class GrievanceWorkflowController extends Controller
         Grievance $grievance,
         GrievanceWorkflowService $workflow,
     ): RedirectResponse {
+        $user = $request->user();
+        if ($user->can('grievances.view_region') && $user->division_id !== null) {
+            $sameRegion = (int) $grievance->division_id === (int) $user->division_id
+                || $grievance->project()->where('division_id', $user->division_id)->exists();
+            abort_unless($sameRegion, 403);
+        }
+
         $workflow->act(
             $grievance,
-            $request->user(),
+            $user,
             $request->validated(),
             $request->file('documents', []),
             $request->file('acknowledgement_document'),

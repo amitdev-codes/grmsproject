@@ -106,7 +106,7 @@ export function GisLocationPicker({
 
     return (
         <div
-            className="relative overflow-hidden rounded-md border"
+            className="relative z-0 overflow-hidden rounded-md border"
             style={{ borderColor: 'var(--border)' }}
         >
             <div

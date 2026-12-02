@@ -13,13 +13,7 @@ class StoreGrievanceDelayNoticeRequest extends FormRequest
     {
         $user = $this->user();
 
-        if (! $user || ! $user->hasAnyRole([
-            'Super Admin', 'Admin', 'IT Admin', 'RD Officer', 'Helpdesk Officer',
-        ])) {
-            return false;
-        }
-
-        return $user->hasRole('Admin') || $user->can('grievance_delay_notices.manage');
+        return $user?->can('grievance_delay_notices.manage') ?? false;
     }
 
     public function rules(): array

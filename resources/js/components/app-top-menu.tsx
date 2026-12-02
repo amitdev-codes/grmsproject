@@ -95,7 +95,12 @@ export function AppTopMenu() {
     const isDirector = roleNames.includes('Director');
     const canCreateGrievance =
         !roleNames.some((role) =>
-            ['Director', 'Division Director', 'Section Manager', 'Helpdesk Officer'].includes(role),
+            [
+                'Director',
+                'Division Director',
+                'Section Manager',
+                'Helpdesk Officer',
+            ].includes(role),
         ) && permissions.includes('grievances.create');
     const [openMenu, setOpenMenu] = useState<string | null>(null);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -137,16 +142,18 @@ export function AppTopMenu() {
         ...(isAdminListUser
             ? [
                   {
-                      label: 'Grievance register',
+                      label: 'Grievance Register',
                       icon: ClipboardList,
                       items: [
                           ...(canCreateGrievance
-                              ? [{
-                                    title: 'New grievance',
-                                    href: '/grievances/create',
-                                    icon: FileText,
-                                    permission: 'grievances.create',
-                                }]
+                              ? [
+                                    {
+                                        title: 'New grievance',
+                                        href: '/grievances/create',
+                                        icon: FileText,
+                                        permission: 'grievances.create',
+                                    },
+                                ]
                               : []),
                           {
                               title: 'Pending grievances',
@@ -185,16 +192,18 @@ export function AppTopMenu() {
             : isDirector
               ? [
                     {
-                        label: 'Grievance register',
+                        label: 'Grievance Register',
                         icon: ClipboardList,
                         items: [
                             ...(canCreateGrievance
-                                ? [{
-                                      title: 'New grievance',
-                                      href: '/grievances/create',
-                                      icon: FileText,
-                                      permission: 'grievances.create',
-                                  }]
+                                ? [
+                                      {
+                                          title: 'New grievance',
+                                          href: '/grievances/create',
+                                          icon: FileText,
+                                          permission: 'grievances.create',
+                                      },
+                                  ]
                                 : []),
                             {
                                 title: 'Resolved grievances',
@@ -219,40 +228,42 @@ export function AppTopMenu() {
                     },
                 ]
               : [
-                  {
-                      label: 'Grievance register',
-                      icon: ClipboardList,
-                      items: [
-                          ...(canCreateGrievance
-                              ? [{
-                                    title: 'New grievance',
-                                    href: '/grievances/create',
-                                    icon: FileText,
-                                    permission: 'grievances.create',
-                                }]
-                              : []),
-                          {
-                              title: 'Forwarded grievance',
-                              href: '/grievances?list=forwarded',
-                              icon: ArrowUpRight,
-                              permission: 'grievances.view',
-                          },
-                          {
-                              title: 'Voice grievance',
-                              href: '/voice-grievances',
-                              icon: Mic,
-                              permission: 'grievances.view',
-                          },
-                          {
-                              title: 'Delay forms (A5)',
-                              href: '/grievances/delay-notices',
-                              icon: FileText,
-                              permission: 'grievance_delay_notices.manage',
-                          },
-                      ],
-                      permission: 'grievances.view',
-                  },
-              ]),
+                    {
+                        label: 'Grievance Register',
+                        icon: ClipboardList,
+                        items: [
+                            ...(canCreateGrievance
+                                ? [
+                                      {
+                                          title: 'New grievance',
+                                          href: '/grievances/create',
+                                          icon: FileText,
+                                          permission: 'grievances.create',
+                                      },
+                                  ]
+                                : []),
+                            {
+                                title: 'Forwarded grievance',
+                                href: '/grievances?list=forwarded',
+                                icon: ArrowUpRight,
+                                permission: 'grievances.view',
+                            },
+                            {
+                                title: 'Voice grievance',
+                                href: '/voice-grievances',
+                                icon: Mic,
+                                permission: 'grievances.view',
+                            },
+                            {
+                                title: 'Delay forms (A5)',
+                                href: '/grievances/delay-notices',
+                                icon: FileText,
+                                permission: 'grievance_delay_notices.manage',
+                            },
+                        ],
+                        permission: 'grievances.view',
+                    },
+                ]),
         {
             label: pendingGrievances.label,
             href: pendingGrievances.href,
@@ -403,7 +414,8 @@ export function AppTopMenu() {
                 },
             ],
             visible:
-                isPrivileged || permissions.includes('investigation_reports.view'),
+                isPrivileged ||
+                permissions.includes('investigation_reports.view'),
         },
         {
             label: 'menu.logs',

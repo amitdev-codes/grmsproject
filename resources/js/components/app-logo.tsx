@@ -11,13 +11,14 @@ export default function AppLogo() {
     const titleLines = /^(.*?)\s+(Management System)$/i.exec(projectName);
     const firstLine = titleLines?.[1] ?? projectName;
     const secondLine = titleLines?.[2];
+    const configuredLogo = applicationSettings?.logo_url;
 
     return (
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="app-brand-lockup flex min-w-0 items-center gap-2.5">
             <img
-                src={applicationSettings?.logo_url ?? '/logo.png'}
+                src={configuredLogo ?? '/images/rd-logo.png'}
                 alt={applicationSettings?.short_name ?? projectName}
-                className="size-10 shrink-0 rounded-md object-contain"
+                className={`rd-brand-logo rd-brand-logo--compact ${configuredLogo ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} shrink-0 rounded-md object-contain`}
                 loading="eager"
             />
             <div className="min-w-0 text-left leading-tight">

@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Modules\Master\Models\District;
-use Modules\Master\Models\Division;
 use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
 use Modules\UserManagement\DataTables\UserDataTable;
@@ -34,9 +33,7 @@ class UserService
             'roles' => Role::pluck('name'),
             'offices' => Office::orderBy('name')->get(['id', 'name']),
             'districts' => District::orderBy('name')->get(['id', 'name']),
-            'divisions' => Division::orderBy('name')->get(['id', 'name']),
-            'sections' => [],
-            'projects' => Project::orderBy('title')->get(['id', 'code', 'title']),
+            'projects' => Project::orderBy('title')->get(['id', 'code', 'title', 'district_id']),
         ];
     }
 
@@ -49,18 +46,15 @@ class UserService
             'roles' => Role::pluck('name'),
             'offices' => Office::orderBy('name')->get(['id', 'name']),
             'districts' => District::orderBy('name')->get(['id', 'name']),
-            'divisions' => $user->district_id
-                ? Division::orderBy('name')->get(['id', 'name'])
-                : [],
-            'sections' => $user->division_id
-                ? Section::where('division_id', $user->division_id)->orderBy('name')->get(['id', 'name'])
-                : [],
-            'projects' => Project::orderBy('title')->get(['id', 'code', 'title']),
+            'projects' => Project::orderBy('title')->get(['id', 'code', 'title', 'district_id']),
         ];
     }
 
     public function store(array $data, ?UploadedFile $avatar): User
     {
+        $district = District::findOrFail($data['district_id']);
+        $assignment = $this->assignmentForDistrict($district);
+
         $user = $this->repository->create([
             'first_name' => $data['first_name'],
             'middle_name' => $data['middle_name'] ?? null,
@@ -71,9 +65,7 @@ class UserService
             'status' => $data['status'],
             'bio' => $data['bio'] ?? null,
             'office_id' => $data['office_id'],
-            'district_id' => $data['district_id'] ?? null,
-            'division_id' => $data['division_id'] ?? null,
-            'section_id' => $data['section_id'] ?? null,
+            ...$assignment,
             'project_id' => $data['project_id'] ?? null,
             'password' => bcrypt($data['password']),
         ]);
@@ -89,6 +81,9 @@ class UserService
 
     public function update(User $user, array $data, ?UploadedFile $avatar, bool $removeAvatar = false): User
     {
+        $district = District::findOrFail($data['district_id']);
+        $assignment = $this->assignmentForDistrict($district, $user);
+
         $this->repository->update($user, [
             'first_name' => $data['first_name'],
             'middle_name' => $data['middle_name'] ?? null,
@@ -99,9 +94,7 @@ class UserService
             'status' => $data['status'],
             'bio' => $data['bio'] ?? null,
             'office_id' => $data['office_id'],
-            'district_id' => $data['district_id'] ?? null,
-            'division_id' => $data['division_id'] ?? null,
-            'section_id' => $data['section_id'] ?? null,
+            ...$assignment,
             'project_id' => $data['project_id'] ?? null,
             ...(! empty($data['password']) ? ['password' => bcrypt($data['password'])] : []),
         ]);
@@ -116,6 +109,31 @@ class UserService
         }
 
         return $user->refresh();
+    }
+
+    /** Derive the user's division and matching district section from the selected district. */
+    protected function assignmentForDistrict(District $district, ?User $user = null): array
+    {
+        $sectionId = null;
+
+        if ($user?->district_id === $district->id && $user->section_id
+            && Section::whereKey($user->section_id)
+                ->where('division_id', $district->division_id)
+                ->exists()) {
+            // Preserve an existing special section assignment (for example,
+            // the separate Maseru urban section) when the district is unchanged.
+            $sectionId = $user->section_id;
+        } elseif ($district->code) {
+            $sectionId = Section::where('division_id', $district->division_id)
+                ->where('code', 'like', '%-'.$district->code)
+                ->value('id');
+        }
+
+        return [
+            'district_id' => $district->id,
+            'division_id' => $district->division_id,
+            'section_id' => $sectionId,
+        ];
     }
 
     public function destroy(User $user): bool

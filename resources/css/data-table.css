@@ -32,15 +32,23 @@
     padding-block: 0.625rem 0.75rem;
 }
 
-/* ─── Table wrapper — this is the "slightly rounded corner" grid ────────
-   overflow: hidden on a rounded container is what actually clips the
-   header row's flat top corners into the radius; without it Tailwind's
-   `rounded-md border` on <Table>'s wrapper just draws a rounded outline
-   behind square content. */
+/* ─── Table wrapper and internal scrolling ────────────────────────────── */
 .dt-table-wrapper {
     border-radius: var(--radius-md);
     border: 1px solid var(--border);
-    overflow: hidden;
+    overflow: visible;
+}
+
+.dt-table-scroll {
+    position: relative;
+    max-height: min(70vh, 48rem);
+    overflow: auto;
+    border-radius: inherit;
+    scrollbar-gutter: stable;
+}
+
+.dt-table-container {
+    overflow: visible !important;
 }
 
 .dt-table-wrapper[data-loading='true'] {
@@ -54,12 +62,111 @@
     background: color-mix(in oklch, var(--muted) 65%, transparent);
 }
 
+.dt-thead {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    isolation: isolate;
+    background: var(--card);
+}
+
+.dt-thead > tr {
+    background: var(--card);
+}
+
+.dt-thead > .dt-thead-row {
+    background: linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--primary) 64%, #102a43),
+        color-mix(in srgb, var(--primary) 70%, #102a43)
+    );
+}
+
+.dt-thead > .dt-filter-row,
+.dt-thead > .dt-filter-row:hover {
+    background: var(--card);
+}
+
+.dt-thead > .dt-filter-row > .dt-filter-cell {
+    position: relative;
+    z-index: 1;
+    background: var(--card);
+}
+
+/* In light appearance, make the dynamic column header read as a branded
+   table band. The selected palette supplies both primary and readable text. */
+html:not(.dark):not(.high-contrast) .dt-thead-row,
+html:not(.dark):not(.high-contrast) .dt-thead-row:hover {
+    color: var(--primary-foreground);
+    background: linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--primary) 64%, #102a43),
+        color-mix(in srgb, var(--primary) 70%, #102a43)
+    );
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row > .dt-th {
+    color: var(--primary-foreground);
+    border-color: color-mix(in srgb, var(--primary-foreground) 22%, transparent);
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort {
+    color: var(--primary-foreground);
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort:hover,
+html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort[data-state='open'] {
+    color: var(--primary-foreground);
+    background: color-mix(in srgb, var(--primary-foreground) 14%, transparent);
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort svg {
+    opacity: 0.82;
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row [data-slot='checkbox'] {
+    border-color: color-mix(in srgb, var(--primary-foreground) 78%, transparent);
+    background: color-mix(in srgb, var(--primary-foreground) 10%, transparent);
+}
+
+html:not(.dark):not(.high-contrast)
+    .dt-thead-row [data-slot='checkbox'][data-state='checked'] {
+    border-color: var(--primary-foreground);
+    background: var(--primary-foreground);
+    color: color-mix(in srgb, var(--primary) 68%, #102a43);
+}
+
+.dark .dt-thead-row,
+.dark .dt-thead-row > .dt-th,
+.dark .dt-thead-row .dt-th-sort {
+    color: #fff;
+    font-weight: 700;
+}
+
+.dark .dt-thead-row .dt-th-sort:hover,
+.dark .dt-thead-row .dt-th-sort[data-state='open'] {
+    color: #fff;
+    background: color-mix(in srgb, #fff 14%, transparent);
+}
+
+.dark .dt-thead-row .dt-th-sort svg {
+    opacity: 1;
+}
+
+html.high-contrast .dt-thead-row,
+html.high-contrast .dt-thead-row > .dt-th {
+    color: var(--primary-foreground);
+    background: var(--primary);
+}
+
 .dt-th {
     height: 2.25rem;
     padding-block: 0.5rem;
     padding-inline: 0.75rem;
     color: var(--muted-foreground);
-    white-space: nowrap;
+    max-width: 18rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 /* Sortable header button — compact, no default button chrome */
@@ -80,7 +187,40 @@
 .dt-td {
     padding-block: 0.5rem;
     padding-inline: 0.75rem;
-    vertical-align: middle;
+    vertical-align: top;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 22rem;
+}
+
+.dt-td:has([data-slot='checkbox']),
+.dt-td:has(button) {
+    max-width: none;
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.dark .dt-table-wrapper [data-slot='checkbox'] {
+    border-color: color-mix(in srgb, var(--foreground) 72%, transparent);
+    background: color-mix(in srgb, var(--card) 82%, var(--foreground) 18%);
+    color: var(--primary-foreground);
+}
+
+.dark .dt-table-wrapper [data-slot='checkbox'][data-state='checked'] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.dark .dt-thead-row [data-slot='checkbox'] {
+    border-color: color-mix(in srgb, var(--foreground) 88%, transparent);
+    background: color-mix(in srgb, var(--card) 65%, transparent);
+}
+
+.dark .dt-thead-row [data-slot='checkbox'][data-state='checked'] {
+    border-color: var(--primary-foreground);
+    background: var(--primary-foreground);
+    color: var(--primary);
 }
 
 .dt-row {

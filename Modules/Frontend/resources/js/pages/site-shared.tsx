@@ -10,6 +10,9 @@ import {
     CircleHelp,
     Mail,
     Search,
+    Phone,
+    MessageCircle,
+    MapPin,
 } from 'lucide-react';
 import React, {
     createContext,
@@ -21,6 +24,7 @@ import React, {
 import { FaFacebook, FaLinkedin, FaInstagram, FaYoutube } from 'react-icons/fa';
 import { route } from 'ziggy-js';
 import '@/../css/grms-site.css';
+import '@/../css/lesotho-theme-2.css';
 
 export { AppLogoIcon };
 export const PRODUCT_NAME = 'GRMS';
@@ -42,7 +46,7 @@ export interface ApplicationSettings {
     short_name?: string | null;
     tagline?: string | null;
     description?: string | null;
-    theme?: 'default' | 'roads';
+    theme?: 'default' | 'roads' | 'lesotho-2';
     logo_url?: string | null;
     logo_path?: string | null;
     favicon_path?: string | null;
@@ -159,7 +163,7 @@ export type IconType = React.ComponentType<{
 // in the app in sync with each other across page loads.
 
 export type Theme = 'light' | 'dark';
-export type ColorTheme = 'default' | 'roads';
+export type ColorTheme = 'default' | 'roads' | 'lesotho-2';
 
 export const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>(
     {
@@ -1561,7 +1565,9 @@ export function PageShell({ children }: { children: React.ReactNode }) {
     // the wrong theme, and no more always-resetting to 'light'.
     const [theme, setTheme] = useState<Theme>(getInitialTheme);
     const colorTheme: ColorTheme =
-        settings.theme === 'roads' ? 'roads' : 'default';
+        settings.theme === 'roads' || settings.theme === 'lesotho-2'
+            ? settings.theme
+            : 'default';
     const [lang, setLang] = useState<Lang>(() =>
         getInitialLanguage(page.props.locale),
     );
@@ -1614,7 +1620,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     return (
         <div
             className={`grms-root min-h-screen ${theme === 'dark' ? 'dark' : ''}`}
-            data-theme={colorTheme === 'roads' ? 'roads' : undefined}
+            data-theme={colorTheme === 'default' ? undefined : colorTheme}
         >
             <FontStyles />
             {children}
@@ -1640,12 +1646,13 @@ export function LanguageToggle() {
                 aria-label="English"
                 aria-pressed={lang === 'en'}
                 onClick={() => lang !== 'en' && toggle()}
-                className="h-full rounded-full px-2 text-[11px] font-semibold transition-colors"
+                className="flex h-full items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors"
                 style={{
                     background: lang === 'en' ? 'var(--accent)' : 'transparent',
                     color: lang === 'en' ? '#fff' : 'var(--text-secondary)',
                 }}
             >
+                <span aria-hidden="true" className="text-sm leading-none">🇬🇧</span>
                 EN
             </button>
             <span aria-hidden="true" className="text-xs text-muted-foreground">
@@ -1656,12 +1663,13 @@ export function LanguageToggle() {
                 aria-label={t.voicePage.languageSesotho}
                 aria-pressed={lang === 'st'}
                 onClick={() => lang !== 'st' && toggle()}
-                className="h-full rounded-full px-2 text-[11px] font-semibold transition-colors"
+                className="flex h-full items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors"
                 style={{
                     background: lang === 'st' ? 'var(--accent)' : 'transparent',
                     color: lang === 'st' ? '#fff' : 'var(--text-secondary)',
                 }}
             >
+                <span aria-hidden="true" className="text-sm leading-none">🇱🇸</span>
                 LS
             </button>
         </div>
@@ -1693,6 +1701,7 @@ function ThemeToggle() {
 export function NavBar() {
     const [activeHref, setActiveHref] = useState('');
     const { t } = useI18n();
+    const { colorTheme } = useColorTheme();
     const settings = useApplicationSettings();
     const links = useMemo(
         () => [
@@ -1752,18 +1761,12 @@ export function NavBar() {
             ? SYSTEM_FULL_NAME_EN
             : configuredProjectName;
     const projectTitleLines = splitProjectTitle(projectTitle);
-    const navLinkStyle = (href: string): React.CSSProperties => ({
-        color: activeHref === href ? 'var(--accent)' : 'var(--text-secondary)',
-        borderColor: activeHref === href ? 'var(--accent)' : 'transparent',
-    });
 
     return (
         <header
-            className="sticky top-0 z-30 border-b"
+            className="grms-navbar sticky top-0 z-30 border-b"
             style={{
                 borderColor: 'var(--border)',
-                background: 'var(--bg-page-translucent)',
-                backdropFilter: 'blur(6px)',
             }}
         >
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -1772,9 +1775,9 @@ export function NavBar() {
                     className="flex min-w-0 items-center gap-2.5"
                 >
                     <img
-                        src={settings.logo_url ?? '/logo.png'}
+                        src={settings.logo_url ?? '/images/rd-logo.png'}
                         alt={projectTitle}
-                        className="h-12 w-12 shrink-0 rounded-sm object-contain sm:h-16 sm:w-16"
+                        className={`rd-brand-logo ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} grms-brand-logo shrink-0 rounded-sm object-contain ${colorTheme === 'lesotho-2' ? '' : 'h-14 w-14 sm:h-16 sm:w-16'}`}
                     />
                     <div className="min-w-0 leading-tight">
                         <div className="text-[9px] font-semibold tracking-[0.08em] text-[var(--text-secondary)] uppercase sm:text-[10px]">
@@ -1828,8 +1831,8 @@ export function NavBar() {
                                         <Link
                                             key={link.href}
                                             href={link.href}
-                                            className="flex items-center gap-1 border-b-2 py-1 text-[10px] font-medium transition-colors sm:gap-1.5 sm:text-sm"
-                                            style={navLinkStyle(link.href)}
+                                            className="grms-navlink flex items-center gap-1 border-b-2 py-1 text-[10px] font-medium transition-colors sm:gap-1.5 sm:text-sm"
+                                            data-active={activeHref === link.href}
                                             aria-current={
                                                 activeHref === link.href
                                                     ? 'page'
@@ -1867,7 +1870,7 @@ export function Footer() {
     const socialLinks = Object.entries(settings.social_links ?? {}).filter(
         (entry): entry is [string, string] => Boolean(entry[1]),
     );
-    const logoUrl = settings.logo_url ?? settings.logo_path ?? '/logo.png';
+    const logoUrl = settings.logo_url ?? settings.logo_path ?? '/images/rd-logo.png';
     const configuredProjectName = settings.project_name?.trim();
     const projectName =
         !configuredProjectName || configuredProjectName.toLowerCase() === 'grms'
@@ -1875,20 +1878,34 @@ export function Footer() {
             : configuredProjectName;
     const projectTitleLines = splitProjectTitle(projectName);
 
+    const headingColor = '#EAF2FF';
+    const textColor = 'rgba(233, 241, 252, 0.85)';
+    const mutedColor = 'rgba(233, 241, 252, 0.62)';
+    const chipStyle: React.CSSProperties = {
+        borderColor: 'rgba(255, 255, 255, 0.16)',
+        background: 'rgba(255, 255, 255, 0.08)',
+        color: headingColor,
+    };
+    const addressLines = settings.address_line
+        ? [settings.address_line]
+        : t.contactPage.addressLines;
+
     return (
-        <footer className="border-t" style={{ borderColor: 'var(--border)' }}>
-            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-12 sm:grid-cols-2 sm:gap-16">
+        <footer className="grms-footer">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                     <div className="mb-3 flex items-center gap-2.5">
-                        <img
-                            src={logoUrl}
-                            alt={projectName}
-                            className="size-10 shrink-0 object-contain"
-                            style={{
-                                filter: 'drop-shadow(0 0 2px var(--accent))',
-                            }}
-                        />
-                        <span className="font-display text-sm leading-tight font-semibold">
+                        <span className="grms-footer-logo-halo flex h-16 w-16 shrink-0 items-center justify-center rounded-full">
+                            <img
+                                src={logoUrl}
+                                alt={projectName}
+                                className="rd-brand-logo grms-footer-logo h-14 w-14 object-contain"
+                            />
+                        </span>
+                        <span
+                            className="font-display text-sm leading-tight font-semibold"
+                            style={{ color: headingColor }}
+                        >
                             <span className="block whitespace-nowrap">
                                 {projectTitleLines.firstLine}
                             </span>
@@ -1899,123 +1916,152 @@ export function Footer() {
                             )}
                         </span>
                     </div>
-                    <p
-                        className="mb-3 text-xs"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
+                    <p className="mb-3 text-xs" style={{ color: mutedColor }}>
                         {settings.tagline ?? t.footer.tagline}
                     </p>
-                    <p
-                        className="text-xs leading-relaxed"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
+                    <p className="text-xs leading-relaxed" style={{ color: mutedColor }}>
                         {t.footer.fundingLong}
                     </p>
                 </div>
 
-                <div className="space-y-3 sm:pl-8">
+                <div className="space-y-3">
                     <p
-                        className="mb-3 text-xs font-semibold tracking-wide uppercase"
-                        style={{ color: 'var(--text-secondary)' }}
+                        className="mb-1 text-xs font-semibold tracking-wide uppercase"
+                        style={{ color: headingColor }}
                     >
                         {t.footer.colContact}
                     </p>
-                    {(settings.address_line
-                        ? [settings.address_line]
-                        : t.contactPage.addressLines
-                    ).map((line) => (
-                        <p
-                            key={line}
-                            className="text-sm"
-                            style={{ color: 'var(--text-secondary)' }}
+                    <div className="flex items-start gap-3">
+                        <span
+                            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
+                            style={chipStyle}
                         >
-                            {line}
-                        </p>
-                    ))}
-                    {settings.email && (
-                        <a
-                            href={`mailto:${settings.email}`}
-                            className="block text-sm"
-                            style={{ color: 'var(--text-secondary)' }}
-                        >
-                            {settings.email}
-                        </a>
-                    )}
+                            <MapPin className="h-4 w-4" />
+                        </span>
+                        <div className="space-y-0.5">
+                            {addressLines.map((line) => (
+                                <p key={line} className="text-sm" style={{ color: textColor }}>
+                                    {line}
+                                </p>
+                            ))}
+                        </div>
+                    </div>
                     {settings.phone && (
                         <a
                             href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}
-                            className="block text-sm"
-                            style={{ color: 'var(--text-secondary)' }}
+                            className="flex items-center gap-3 transition-colors hover:opacity-75"
                         >
-                            {settings.phone}
+                            <span
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
+                                style={chipStyle}
+                            >
+                                <Phone className="h-4 w-4" />
+                            </span>
+                            <span className="text-sm" style={{ color: textColor }}>
+                                {settings.phone}
+                            </span>
                         </a>
                     )}
                     {settings.whatsapp && (
                         <a
                             href={`https://wa.me/${settings.whatsapp.replace(/[^\d]/g, '')}`}
-                            className="block text-sm"
-                            style={{ color: 'var(--text-secondary)' }}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center gap-3 transition-colors hover:opacity-75"
                         >
-                            WhatsApp
+                            <span
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
+                                style={chipStyle}
+                            >
+                                <MessageCircle className="h-4 w-4" />
+                            </span>
+                            <span className="text-sm" style={{ color: textColor }}>
+                                WhatsApp
+                            </span>
                         </a>
                     )}
-                    <div className="flex items-center gap-2 pt-2">
-                        {socialLinks.map(([platform, url]) => {
-                            const key = platform.toLowerCase();
-                            const Icon =
-                                Object.entries(socialIcons).find(([name]) =>
-                                    key.includes(name),
-                                )?.[1] ?? Link2;
+                    {settings.email && (
+                        <a
+                            href={`mailto:${settings.email}`}
+                            className="flex items-center gap-3 transition-colors hover:opacity-75"
+                        >
+                            <span
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
+                                style={chipStyle}
+                            >
+                                <Mail className="h-4 w-4" />
+                            </span>
+                            <span className="text-sm" style={{ color: textColor }}>
+                                {settings.email}
+                            </span>
+                        </a>
+                    )}
+                </div>
 
-                            return (
-                                <a
-                                    key={platform}
-                                    href={url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    aria-label={platform}
-                                    title={platform}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:text-[var(--accent)]"
-                                    style={{
-                                        borderColor: 'var(--border)',
-                                        color: 'var(--text-secondary)',
-                                    }}
-                                >
-                                    <Icon className="h-4 w-4" />
-                                </a>
-                            );
-                        })}
+                <div className="space-y-3 lg:pl-8">
+                    <p
+                        className="mb-1 text-xs font-semibold tracking-wide uppercase"
+                        style={{ color: headingColor }}
+                    >
+                        Follow Us
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {socialLinks.length > 0 ? (
+                            socialLinks.map(([platform, url]) => {
+                                const key = platform.toLowerCase();
+                                const Icon =
+                                    Object.entries(socialIcons).find(([name]) =>
+                                        key.includes(name),
+                                    )?.[1] ?? Link2;
+
+                                return (
+                                    <a
+                                        key={platform}
+                                        href={url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        aria-label={platform}
+                                        title={platform}
+                                        className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:opacity-75"
+                                        style={chipStyle}
+                                    >
+                                        <Icon className="h-4 w-4" />
+                                    </a>
+                                );
+                            })
+                        ) : (
+                            <span className="text-xs" style={{ color: mutedColor }}>
+                                —
+                            </span>
+                        )}
                     </div>
                 </div>
             </div>
-            <div
-                className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t px-6 py-4 text-xs"
-                style={{
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-secondary)',
-                }}
-            >
-                <div>
-                    {settings.footer_text ??
-                        `© ${new Date().getFullYear()} ${AUTHORITY}`}
+
+            <div className="grms-footer-min">
+                <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs">
+                    <div style={{ color: mutedColor }}>
+                        {settings.footer_text ??
+                            `© ${new Date().getFullYear()} ${AUTHORITY}`}
+                    </div>
+                    {settings.site_total !== null &&
+                        settings.site_total !== undefined && (
+                            <div
+                                className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
+                                style={{
+                                    borderColor: 'rgba(255, 255, 255, 0.16)',
+                                    background: 'rgba(255, 255, 255, 0.08)',
+                                    color: headingColor,
+                                }}
+                            >
+                                <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                                <span>{t.footer.totalSiteVisits}:</span>
+                                <span className="font-mono font-bold">
+                                    {Number(settings.site_total).toLocaleString()}
+                                </span>
+                            </div>
+                        )}
                 </div>
-                {settings.site_total !== null &&
-                    settings.site_total !== undefined && (
-                        <div
-                            className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium"
-                            style={{
-                                borderColor: 'var(--border)',
-                                background: 'var(--bg-raised)',
-                                color: 'var(--text-primary)',
-                            }}
-                        >
-                            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                            <span>{t.footer.totalSiteVisits}:</span>
-                            <span className="font-mono font-bold">
-                                {Number(settings.site_total).toLocaleString()}
-                            </span>
-                        </div>
-                    )}
             </div>
         </footer>
     );

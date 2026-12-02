@@ -12,6 +12,7 @@ interface TextFieldProps extends Omit<
     value: string;
     onChange: (value: string) => void;
     error?: string;
+    helperText?: string;
     required?: boolean;
     type?: 'text' | 'email' | 'tel' | 'url' | 'password' | 'date';
 }
@@ -24,10 +25,20 @@ export function TextField({
     error,
     required,
     type = 'text',
+    maxLength,
+    helperText,
     ...inputProps
 }: TextFieldProps) {
+    const effectiveMaxLength = Math.min(maxLength ?? 50, 50);
+
     return (
-        <FieldWrapper id={id} label={label} error={error} required={required}>
+        <FieldWrapper
+            id={id}
+            label={label}
+            error={error}
+            required={required}
+            helperText={helperText ?? (type === 'date' ? undefined : 'Maximum 50 characters.')}
+        >
             {type === 'date' ? (
                 <DatePicker
                     id={id}
@@ -53,6 +64,7 @@ export function TextField({
                     type={type}
                     required={required}
                     {...inputProps}
+                    maxLength={effectiveMaxLength}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     aria-invalid={!!error}

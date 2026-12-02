@@ -26,7 +26,7 @@ export default function IndexLayout({
             <Head title={headTitle ?? translatedTitle} />
 
             <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:p-6">
-                <Breadcrumb items={breadcrumbs} />
+                {breadcrumbs.length > 0 && <Breadcrumb items={breadcrumbs} />}
                 {children}
             </div>
         </>

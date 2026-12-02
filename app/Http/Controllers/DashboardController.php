@@ -14,6 +14,8 @@ use Modules\Grievance\Models\GrievanceChannel;
 use Modules\Grievance\Services\Ai\AiDashboardSummaryService;
 use Modules\Grievance\Services\Ai\AiSummaryException;
 use Modules\Master\Models\District;
+use Modules\Master\Models\Division;
+use Modules\Master\Models\Project;
 
 class DashboardController
 {
@@ -98,10 +100,39 @@ class DashboardController
             ->get()
             ->map(fn ($c) => ['name' => $c->name_en, 'count' => $c->grievances_count]);
 
-        // Trends by region (district)
-        $byRegion = District::withCount('grievances')
+        // Location may be stored on the grievance or inherited from its project.
+        $locationCounts = DB::table('grievances as g')
+            ->leftJoin('projects as p', 'g.project_id', '=', 'p.id')
+            ->leftJoin('districts as grievance_district', 'g.district_id', '=', 'grievance_district.id')
+            ->leftJoin('districts as project_district', 'p.district_id', '=', 'project_district.id');
+
+        $districtCounts = (clone $locationCounts)
+            ->selectRaw('COALESCE(g.district_id, p.district_id) as district_id, count(*) as count')
+            ->whereRaw('COALESCE(g.district_id, p.district_id) IS NOT NULL')
+            ->groupByRaw('COALESCE(g.district_id, p.district_id)')
+            ->pluck('count', 'district_id');
+
+        $byRegion = District::orderBy('name')
             ->get()
-            ->map(fn ($d) => ['name' => $d->name, 'count' => $d->grievances_count]);
+            ->map(fn (District $district) => [
+                'name' => $district->name,
+                'count' => (int) ($districtCounts[$district->id] ?? 0),
+            ]);
+
+        // Analytics "By Region" groups grievances by division, including the
+        // division inherited from the selected project's district.
+        $divisionCounts = (clone $locationCounts)
+            ->selectRaw('COALESCE(g.division_id, p.division_id, grievance_district.division_id, project_district.division_id) as division_id, count(*) as count')
+            ->whereRaw('COALESCE(g.division_id, p.division_id, grievance_district.division_id, project_district.division_id) IS NOT NULL')
+            ->groupByRaw('COALESCE(g.division_id, p.division_id, grievance_district.division_id, project_district.division_id)')
+            ->pluck('count', 'division_id');
+
+        $byDivision = Division::orderBy('name')
+            ->get()
+            ->map(fn (Division $division) => [
+                'name' => $division->name,
+                'count' => (int) ($divisionCounts[$division->id] ?? 0),
+            ]);
 
         // Heatmap data: district x category matrix
         $heatmap = DB::table('grievances')
@@ -133,6 +164,23 @@ class DashboardController
             ->sortByDesc('score')
             ->values();
 
+        // Resolution level — the workflow step at which grievances were resolved/closed
+        $resolutionLevels = DB::table('grievances')
+            ->join('grievance_workflow_steps as ws', 'grievances.current_workflow_step_id', '=', 'ws.id')
+            ->whereIn('grievances.status', [
+                GrievanceStatus::Resolved->value,
+                GrievanceStatus::Closed->value,
+            ])
+            ->selectRaw('ws.step_number as level, count(*) as count')
+            ->groupBy('ws.step_number')
+            ->orderBy('ws.step_number')
+            ->get()
+            ->map(fn ($row) => [
+                'level' => (int) $row->level,
+                'count' => (int) $row->count,
+            ])
+            ->values();
+
         // Monthly compliance reports (resolved / total rate)
         $compliance = Grievance::selectRaw("
                 {$yearExpression} as year,
@@ -162,6 +210,24 @@ class DashboardController
             ->get()
             ->map(fn ($c) => ['name' => $c->name, 'count' => $c->grievances_count]);
 
+        // Projects dashboard (registered grievances per project)
+        $projects = Project::query()
+            ->with('district')
+            ->withCount('grievances as total_grievances')
+            ->withCount(['grievances as resolved_grievances' => function ($q): void {
+                $q->where('status', GrievanceStatus::Resolved->value)
+                    ->orWhereNotNull('closed_at');
+            }])
+            ->orderByDesc('total_grievances')
+            ->get()
+            ->map(fn (Project $p) => [
+                'name' => $p->title,
+                'district' => $p->district?->name ?? 'Unknown',
+                'total' => (int) $p->total_grievances,
+                'resolved' => (int) $p->resolved_grievances,
+            ])
+            ->values();
+
         // Summary cards
         $summary = [
             'total' => $total,
@@ -174,15 +240,26 @@ class DashboardController
             'resolution_rate' => $total > 0 ? round(($resolved / $total) * 100, 1) : 0,
         ];
 
+        // Action accepted by complainant (satisfaction follow-up)
+        $complainantAcceptance = [
+            'accepted' => (int) Grievance::where('complainant_satisfaction', 'satisfied')->count(),
+            'not_accepted' => (int) Grievance::where('complainant_satisfaction', 'not_satisfied')->count(),
+            'pending_review' => (int) Grievance::whereNull('complainant_satisfaction')->count(),
+        ];
+
         return [
             'ai_summary_enabled' => (bool) config('grievance.ai.enabled', false),
             'summary' => $summary,
+            'complainant_acceptance' => $complainantAcceptance,
             'monthly_trends' => $monthlyTrends,
             'by_issue_type' => $byIssueType,
             'by_region' => $byRegion,
+            'by_division' => $byDivision,
             'by_channel' => $byChannel,
+            'projects' => $projects,
             'heatmap' => $heatmap,
             'contractor_scores' => $contractorScores,
+            'resolution_levels' => $resolutionLevels,
             'compliance' => $compliance,
         ];
     }

@@ -130,8 +130,8 @@ export function AppTopNavigation() {
                         </Link>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                <LocaleSwitcher />
                 <ThemeToggle />
+                <LocaleSwitcher />
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <button

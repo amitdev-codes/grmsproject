@@ -15,8 +15,8 @@ class SimilarGrievanceController extends Controller
         $data = $request->validate([
             'category_id' => ['required', 'integer', 'exists:grievance_categories,id'],
             'district_id' => ['required', 'integer', 'exists:districts,id'],
-            'description' => ['required', 'string', 'min:20', 'max:5000'],
-            'requested_resolution' => ['nullable', 'string', 'max:2000'],
+            'description' => ['required', 'string', 'min:20', 'max:500'],
+            'requested_resolution' => ['nullable', 'string', 'max:500'],
             'location_description' => ['nullable', 'string', 'max:500'],
             'incident_date' => ['nullable', 'date'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],

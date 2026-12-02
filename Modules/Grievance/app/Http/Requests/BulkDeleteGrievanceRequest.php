@@ -16,7 +16,7 @@ class BulkDeleteGrievanceRequest extends FormRequest
             return false;
         }
 
-        return $user->hasAnyRole(['Admin', 'Super Admin']);
+        return true;
     }
 
     public function rules(): array

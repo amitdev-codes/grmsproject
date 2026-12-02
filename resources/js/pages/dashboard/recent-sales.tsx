@@ -20,16 +20,23 @@ export function RecentSales({ data }: { data: ChannelData[] }) {
     }));
 
     return (
-        <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={chartData} layout="vertical">
-                <XAxis type="number" stroke="#888888" fontSize={11} />
-                <YAxis
-                    type="category"
+        <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={chartData} margin={{ bottom: 60 }}>
+                <XAxis
                     dataKey="name"
+                    stroke="#888888"
+                    fontSize={10}
+                    interval={0}
+                    angle={-35}
+                    textAnchor="end"
+                    height={60}
+                />
+                <YAxis
                     stroke="#888888"
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
+                    allowDecimals={false}
                 />
                 <Tooltip
                     contentStyle={{
@@ -39,7 +46,7 @@ export function RecentSales({ data }: { data: ChannelData[] }) {
                         color: '#0f172a',
                     }}
                 />
-                <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                     {chartData.map((entry, index) => (
                         <Cell
                             key={`channel-${entry.name}-${index}`}

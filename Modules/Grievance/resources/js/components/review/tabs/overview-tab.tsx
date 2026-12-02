@@ -111,6 +111,20 @@ export function OverviewTab() {
 
             <Panel title={t('Grievance intake details')} compact>
                 <dl className="grid gap-2.5 sm:grid-cols-2">
+                    <InfoItem label={t('Reference Number')}>
+                        <span className="font-mono">
+                            {grievance.reference_no || '—'}
+                        </span>
+                    </InfoItem>
+                    <InfoItem label={t('Category')}>
+                        {grievance.category?.name_en}
+                    </InfoItem>
+                    <InfoItem label={t('Lodged via')}>
+                        {grievance.channel?.name}
+                    </InfoItem>
+                    <InfoItem label={t('Date received')}>
+                        {new Date(grievance.created_at).toLocaleDateString()}
+                    </InfoItem>
                     <InfoItem label={t('Informal resolution attempted')}>
                         {yesNo(grievance.informal_resolution_attempted)}
                     </InfoItem>

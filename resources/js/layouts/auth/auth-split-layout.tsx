@@ -15,6 +15,7 @@ import { home } from '@/routes';
 import {
     MountainRoadBackdrop,
     RoadWatermark,
+    SYSTEM_FULL_NAME_EN,
     useApplicationSettings,
 } from '@modules/Frontend/pages/site-shared';
 
@@ -40,10 +41,15 @@ export default function AuthSplitLayout({
     description = '',
 }: PropsWithChildren<{ title?: string; description?: string }>) {
     const settings = useApplicationSettings();
+    const configuredProjectName = settings.project_name?.trim();
+    const projectName =
+        !configuredProjectName || configuredProjectName.toLowerCase() === 'grms'
+            ? SYSTEM_FULL_NAME_EN
+            : configuredProjectName;
 
     useEffect(() => {
-        if (settings.theme === 'roads') {
-            document.documentElement.setAttribute('data-theme', 'roads');
+        if (settings.theme && settings.theme !== 'default') {
+            document.documentElement.setAttribute('data-theme', settings.theme);
         } else {
             document.documentElement.removeAttribute('data-theme');
         }
@@ -56,7 +62,9 @@ export default function AuthSplitLayout({
         >
             <div
                 className="relative hidden overflow-hidden md:block"
-                style={{ background: INVERSE_BG }}
+                style={{
+                    background: `linear-gradient(135deg, ${INVERSE_BG}, color-mix(in srgb, var(--accent, #25A9E0) 22%, ${INVERSE_BG}) 55%, ${INVERSE_BG})`,
+                }}
             >
                 <div className="absolute inset-0" style={{ opacity: 0.28 }}>
                     <MountainRoadBackdrop />
@@ -64,7 +72,7 @@ export default function AuthSplitLayout({
                 <div
                     className="absolute inset-0"
                     style={{
-                        background: `linear-gradient(90deg, ${INVERSE_BG} 20%, rgba(16,32,61,0.94) 100%)`,
+                        background: `linear-gradient(135deg, color-mix(in srgb, var(--accent, #25A9E0) 16%, ${INVERSE_BG}), ${INVERSE_BG} 62%, color-mix(in srgb, var(--accent-dark, #176D91) 22%, ${INVERSE_BG}))`,
                     }}
                 />
                 <div className="absolute inset-0" style={{ opacity: 0.12 }}>
@@ -86,17 +94,15 @@ export default function AuthSplitLayout({
                         style={{ color: INVERSE_TEXT }}
                     >
                         <img
-                            src={settings.logo_url ?? '/logo.png'}
+                            src={settings.logo_url ?? '/images/rd-logo.png'}
                             alt={settings.short_name ?? 'GRMS'}
-                            className="h-10 w-10 rounded-full object-contain"
+                            className={`rd-brand-logo rd-brand-logo--compact rd-brand-logo-on-dark-surface ${settings.logo_url ? '' : 'rd-brand-logo--dark-variant'} rounded-sm object-contain`}
                         />
                         <span
                             className="font-display text-lg"
                             style={{ color: INVERSE_TEXT }}
                         >
-                            {settings.short_name ??
-                                settings.project_name ??
-                                'GRMS'}
+                            {projectName}
                         </span>
                     </Link>
 
@@ -145,28 +151,24 @@ export default function AuthSplitLayout({
                 id="main-content"
                 tabIndex={-1}
                 className="relative flex flex-col justify-center px-6 py-10 sm:px-10 md:px-16"
+                style={{
+                    background:
+                        'radial-gradient(720px 360px at 100% 0%, color-mix(in srgb, var(--accent, #2563eb) 12%, transparent), transparent 60%), radial-gradient(640px 340px at 0% 100%, color-mix(in srgb, var(--resolved, #16a34a) 10%, transparent), transparent 60%)',
+                }}
             >
                 <div className="mx-auto w-full max-w-md">
-                    <Link
-                        href={home()}
-                        className="mb-8 flex items-center gap-2 font-medium md:hidden"
-                    >
-                        <img
-                            src={settings.logo_url ?? '/logo.png'}
-                            alt={settings.short_name ?? 'GRMS'}
-                            className="h-9 w-9 rounded-full object-contain"
-                        />
-                        <span className="font-display text-lg">
-                            {settings.short_name ??
-                                settings.project_name ??
-                                'GRMS'}
-                        </span>
-                    </Link>
-
                     <Card
-                        className="rounded-xl border shadow-sm"
+                        className="relative overflow-hidden rounded-2xl border shadow-lg"
                         style={{ borderColor: 'var(--border, #E4E1D8)' }}
                     >
+                        <span
+                            aria-hidden="true"
+                            className="absolute inset-x-0 top-0 h-1"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, var(--accent, #2563eb), var(--accent-dark, #7c3aed), var(--resolved, #16a34a))',
+                            }}
+                        />
                         {(title || description) && (
                             <CardHeader className="px-8 pt-8 pb-0 text-center">
                                 {title && (

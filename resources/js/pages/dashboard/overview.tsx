@@ -23,11 +23,15 @@ export function Overview({ data }: { data: TrendData[] }) {
 
     return (
         <ResponsiveContainer width="100%" height={350}>
-            <BarChart data={chartData}>
+            <BarChart data={chartData} margin={{ bottom: 90 }}>
                 <XAxis
                     dataKey="name"
                     stroke="#888888"
-                    fontSize={12}
+                    fontSize={10}
+                    interval={0}
+                    angle={-60}
+                    textAnchor="end"
+                    height={90}
                     tickLine={false}
                     axisLine={false}
                 />
@@ -49,13 +53,11 @@ export function Overview({ data }: { data: TrendData[] }) {
                         <Cell
                             key={`bar-${entry.name}-${index}`}
                             fill={
-                                [
-                                    '#38bdf8',
-                                    '#60a5fa',
-                                    '#818cf8',
-                                    '#a78bfa',
-                                    '#34d399',
-                                ][index % 5]
+                                    [
+                                        '#2563eb', '#16a34a', '#dc2626', '#d97706',
+                                        '#7c3aed', '#0891b2', '#db2777', '#65a30d',
+                                        '#ea580c', '#4f46e5',
+                                    ][index % 10]
                             }
                         />
                     ))}

@@ -86,7 +86,7 @@ export function FileGrievanceWizard({
                 background: 'var(--bg-raised)',
             }}
         >
-            <CardContent className="p-6 md:p-8">
+            <CardContent className="p-4 md:p-6">
                 <StepIndicator step={step} />
 
                 {step === 1 && (

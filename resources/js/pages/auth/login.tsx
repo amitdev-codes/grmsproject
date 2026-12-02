@@ -16,8 +16,7 @@ import {
     LanguageContext,
     translations,
     useI18n,
-    LanguageToggle,
-    PRODUCT_NAME,
+    SYSTEM_FULL_NAME_EN,
     useApplicationSettings,
 } from '@modules/Frontend/pages/site-shared';
 import type { Lang } from '@modules/Frontend/pages/site-shared';
@@ -30,27 +29,26 @@ type Props = {
 function LoginContent({ status, canResetPassword }: Props) {
     const { t } = useI18n();
     const settings = useApplicationSettings();
+    const configuredProjectName = settings.project_name?.trim();
+    const projectName =
+        !configuredProjectName || configuredProjectName.toLowerCase() === 'grms'
+            ? SYSTEM_FULL_NAME_EN
+            : configuredProjectName;
 
     return (
         <>
             <Head title={t.auth.login.headTitle} />
 
             <div className="relative">
-                <div className="absolute top-0 right-0">
-                    <LanguageToggle />
-                </div>
-
                 <div className="flex flex-col items-center gap-2">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-col items-center gap-2 text-center">
                         <img
-                            src="/logo.png"
-                            alt={settings.short_name ?? PRODUCT_NAME}
-                            className="h-9 w-9 rounded-sm object-contain"
+                            src={settings.logo_url ?? '/images/rd-logo.png'}
+                            alt={projectName}
+                            className={`rd-brand-logo rd-brand-logo--login ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} object-contain`}
                         />
-                        <span className="font-display text-lg font-semibold tracking-tight text-foreground">
-                            {settings.short_name ??
-                                settings.project_name ??
-                                PRODUCT_NAME}
+                        <span className="max-w-full font-display text-center text-xl font-semibold tracking-tight text-foreground">
+                            {projectName}
                         </span>
                     </div>
                 </div>
@@ -75,7 +73,7 @@ function LoginContent({ status, canResetPassword }: Props) {
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="login">
-                                    {t.auth.login.identifierLabel}
+                                    {t.auth.login.emailLabel}
                                 </Label>
                                 <Input
                                     id="login"
@@ -86,7 +84,7 @@ function LoginContent({ status, canResetPassword }: Props) {
                                     tabIndex={1}
                                     autoComplete="username"
                                     placeholder={
-                                        t.auth.login.identifierPlaceholder
+                                        t.auth.login.emailLabel
                                     }
                                 />
                                 <InputError message={errors.login} />

@@ -79,7 +79,7 @@ export default function GrievanceIndex({
     const { t } = useTranslation();
     const columns = useGrievanceColumns(
         listType === 'pending' || listType === 'forwarded',
-        listType !== 'resolved',
+        listType !== 'resolved' && listType !== 'pending',
     );
     const page = usePage();
     const auth = page.props.auth as

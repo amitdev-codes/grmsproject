@@ -20,7 +20,7 @@ return [
         'enabled' => (bool) env('GRIEVANCE_USSD_ENABLED', true),
         'service_code' => env('GRIEVANCE_USSD_SERVICE_CODE'),
         'shared_secret' => env('GRIEVANCE_USSD_SHARED_SECRET'),
-        'max_description_length' => (int) env('GRIEVANCE_USSD_MAX_DESCRIPTION_LENGTH', 500),
+        'max_description_length' => (int) env('GRIEVANCE_USSD_MAX_DESCRIPTION_LENGTH', 200),
     ],
     'notifications' => [
         'enabled' => (bool) env('GRIEVANCE_NOTIFICATIONS_ENABLED', true),

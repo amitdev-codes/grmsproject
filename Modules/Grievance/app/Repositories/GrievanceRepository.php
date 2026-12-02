@@ -111,6 +111,10 @@ class GrievanceRepository implements GrievanceRepositoryInterface
                 $query->where('division_id', $v)
                     ->orWhereHas('project', fn ($project) => $project->where('division_id', $v));
             }))
+            ->when($filters['scope_division_id'] ?? null, fn ($q, $v) => $q->where(function ($query) use ($v) {
+                $query->where('division_id', $v)
+                    ->orWhereHas('project', fn ($project) => $project->where('division_id', $v));
+            }))
             ->when($filters['section_id'] ?? null, fn ($q, $v) => $q->where('section_id', $v))
             ->when($filters['assigned_officer_id'] ?? null, fn ($q, $v) => $q->where('assigned_officer_id', $v))
             ->when($filters['workflow_forwarded_by_user_id'] ?? null, fn ($q, $userId) => $q->whereHas(
@@ -244,15 +248,9 @@ class GrievanceRepository implements GrievanceRepositoryInterface
         return $this->findByPublicIdentifier((string) $matches->first()->tracking_no);
     }
 
-    public function findForPublicTracking(string $lookup): ?Grievance
-    {
-        return $this->findByPublicIdentifier($lookup)
-            ?? $this->findForTracking($lookup, null);
-    }
-
     protected function findByPublicIdentifier(string $identifier): ?Grievance
     {
-        return Grievance::with(['category', 'channel', 'district', 'statusHistories', 'messages', 'resolutions'])
+        return Grievance::with(['category', 'channel', 'district', 'division', 'section', 'statusHistories', 'messages', 'resolutions'])
             ->where(fn ($query) => $query
                 ->whereRaw('UPPER(tracking_no) = ?', [strtoupper(trim($identifier))])
                 ->orWhereRaw('UPPER(reference_no) = ?', [strtoupper(trim($identifier))]))

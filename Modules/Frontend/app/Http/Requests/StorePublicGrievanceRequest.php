@@ -25,19 +25,19 @@ class StorePublicGrievanceRequest extends FormRequest
             'district_id' => ['nullable', 'integer', 'exists:districts,id'],
             'division_id' => ['nullable', 'integer', 'exists:divisions,id'],
 
-            'description' => ['required', 'string', 'min:20', 'max:5000'],
-            'location_description' => ['nullable', 'string', 'max:255'],
+            'description' => ['required', 'string', 'min:20', 'max:500'],
+            'location_description' => ['nullable', 'string', 'max:50'],
 
             'is_anonymous' => ['required', Rule::in(['0', '1', 0, 1, true, false])],
 
-            'contact_name' => ['nullable', 'required_if:is_anonymous,0', 'string', 'max:255'],
-            'contact_phone' => ['nullable', 'required_without_if:is_anonymous,0,contact_email', 'string', 'max:30'],
-            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_name' => ['nullable', 'required_if:is_anonymous,0', 'string', 'max:50'],
+            'contact_phone' => ['nullable', 'required_without_if:is_anonymous,0,contact_email', 'string', 'max:50'],
+            'contact_email' => ['nullable', 'email', 'max:50'],
 
             'submitted_via' => ['nullable', 'string', 'in:web,phone,walk_in,email'],
 
             'metadata' => ['nullable', 'array'],
-            'metadata.*' => ['nullable', 'string', 'max:500'],
+            'metadata.*' => ['nullable', 'string', 'max:50'],
 
             'attachments' => ['nullable', 'array', 'max:'.self::MAX_ATTACHMENTS],
             'attachments.*' => [
