@@ -9,6 +9,7 @@ use Modules\Grievance\Enums\GrievanceStatus;
 use Modules\Grievance\Models\Grievance;
 use Modules\Grievance\Models\GrievanceCategory;
 use Modules\Grievance\Models\GrievanceChannel;
+use Modules\Grievance\Models\GrievanceWorkflowStep;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Project;
 
@@ -31,6 +32,8 @@ class GrievanceDashboardSeeder extends Seeder
 
         $registeredBy = DB::table('users')->where('email', 'helpdesk@grms.com')->value('id')
             ?? DB::table('users')->value('id');
+        $forwardedBy = DB::table('users')->where('email', 'communication.officer@grms.com')->value('id')
+            ?? $registeredBy;
 
         // A realistic spread of statuses (kept in sync with GrievanceStatus).
         $statuses = [
@@ -83,7 +86,7 @@ class GrievanceDashboardSeeder extends Seeder
 
             $createdAt = Carbon::now()->subMonths(($i - 1) % 12)->subDays(($i * 3) % 27);
 
-            Grievance::updateOrCreate(
+            $grievance = Grievance::updateOrCreate(
                 ['reference_no' => 'GRM-26-'.str_pad((string) $i, 4, '0', STR_PAD_LEFT)],
                 [
                     'tracking_no' => 'TRK-DEMO-'.str_pad((string) $i, 4, '0', STR_PAD_LEFT),
@@ -109,6 +112,32 @@ class GrievanceDashboardSeeder extends Seeder
                     'updated_at' => $createdAt,
                 ]
             );
+
+            if ($i === 4 && $forwardedBy) {
+                $fromStep = GrievanceWorkflowStep::query()
+                    ->where('workflow_key', 'default')
+                    ->where('step_number', 1)
+                    ->first();
+                $toStep = GrievanceWorkflowStep::query()
+                    ->where('workflow_key', 'default')
+                    ->where('step_number', 2)
+                    ->first();
+
+                if ($fromStep && $toStep) {
+                    $grievance->update(['current_workflow_step_id' => $toStep->id]);
+                    $grievance->workflowActions()->updateOrCreate(
+                        [
+                            'actor_id' => $forwardedBy,
+                            'decision' => 'approve',
+                        ],
+                        [
+                            'from_step_id' => $fromStep->id,
+                            'to_step_id' => $toStep->id,
+                            'reason' => 'Seeded example forwarded for project review.',
+                        ],
+                    );
+                }
+            }
         }
     }
 }

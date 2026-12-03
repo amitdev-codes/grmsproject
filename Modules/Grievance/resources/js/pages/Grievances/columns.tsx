@@ -65,6 +65,12 @@ export interface Grievance {
     id: number;
     reference_no: string | null;
     tracking_no: string;
+    source_grievance?: {
+        id: number;
+        reference_no: string | null;
+        tracking_no: string;
+        description: string;
+    } | null;
     complainant_acknowledged?: boolean;
     complainant_satisfaction?: 'satisfied' | 'not_satisfied' | null;
     complainant_satisfaction_at?: string | null;

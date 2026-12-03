@@ -40,6 +40,16 @@ export function GisLocationPicker({
 
         const map = L.map(containerRef.current).setView(DEFAULT_CENTER, 8);
 
+        if (!interactive) {
+            map.dragging.disable();
+            map.touchZoom.disable();
+            map.doubleClickZoom.disable();
+            map.scrollWheelZoom.disable();
+            map.boxZoom.disable();
+            map.keyboard.disable();
+            map.zoomControl.remove();
+        }
+
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors',
             maxZoom: 19,

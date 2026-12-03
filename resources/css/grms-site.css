@@ -134,6 +134,12 @@
 .grms-root textarea:focus {
     border-color: var(--accent);
 }
+
+.grms-root [data-slot='label']:not(.text-muted-foreground) {
+    color: var(--text-primary);
+    transition: color 0.2s ease;
+}
+
 .grms-hero-backdrop {
     inset: 0;
     height: 100%;

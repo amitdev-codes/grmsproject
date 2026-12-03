@@ -4,7 +4,15 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 import { statusLabel, statusVariant } from '@/types/grievance-status';
-import { FileWarning } from 'lucide-react';
+import {
+    Activity,
+    ClipboardList,
+    FileText,
+    FileWarning,
+    GitBranch,
+    History,
+    ShieldCheck,
+} from 'lucide-react';
 import { route } from 'ziggy-js';
 import {
     WorkflowFormContext,
@@ -107,6 +115,22 @@ export default function ReviewForm({
               : canSubmitWorkflow
                 ? 'action'
                 : 'overview';
+    const reviewTabs = [
+        { value: 'overview', label: t('Overview'), icon: ClipboardList },
+        { value: 'documents', label: t('Documents'), icon: FileText },
+        { value: 'history', label: t('History'), icon: History },
+        ...(!readOnly
+            ? [
+                  {
+                      value: 'investigation',
+                      label: t('Investigation'),
+                      icon: Activity,
+                  },
+              ]
+            : []),
+        { value: 'resolution', label: t('Resolution'), icon: ShieldCheck },
+        { value: 'action', label: t('Action'), icon: GitBranch },
+    ];
 
     return (
         <WorkflowFormContext.Provider value={ctx}>
@@ -140,22 +164,14 @@ export default function ReviewForm({
                     <ReviewHeader />
 
                     <Tabs defaultValue={defaultTab} className="w-full">
-                        <TabsList className="h-10 w-full justify-start gap-1 overflow-x-auto rounded-lg border bg-muted/40 p-1">
-                            {[
-                                ['overview', t('Overview')],
-                                ['documents', t('Documents')],
-                                ['history', t('History')],
-                                ...(!readOnly
-                                    ? [['investigation', t('Investigation')]]
-                                    : []),
-                                ['resolution', t('Resolution')],
-                                ['action', t('Action')],
-                            ].map(([value, label]) => (
+                        <TabsList className="grievance-workflow-tabs h-10 w-full justify-start gap-1 overflow-x-auto rounded-lg border p-1">
+                            {reviewTabs.map(({ value, label, icon: Icon }) => (
                                 <TabsTrigger
                                     key={value}
                                     value={value}
-                                    className="h-8 shrink-0 px-3 text-xs data-[state=active]:shadow-sm sm:text-sm"
+                                    className="group h-8 shrink-0 gap-1.5 rounded-md px-3 text-xs sm:text-sm"
                                 >
+                                    <Icon className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary" />
                                     {label}
                                 </TabsTrigger>
                             ))}
@@ -182,11 +198,21 @@ function ReviewHeader() {
         <div className="flex flex-wrap items-center gap-1.5 border-b pb-2">
             <div className="mr-auto min-w-0 pr-2">
                 <p className="text-xs font-medium text-muted-foreground">
-                    {t('Grievance reference')}
+                    {grievance.reference_no
+                        ? t('Grievance reference')
+                        : t('Tracking number')}
                 </p>
                 <h2 className="font-mono text-base font-semibold">
-                    {grievance.reference_no}
+                    {grievance.reference_no ?? grievance.tracking_no}
                 </h2>
+                {grievance.reference_no && grievance.tracking_no && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                        {t('Tracking number')}:{' '}
+                        <span className="font-mono font-medium text-foreground">
+                            {grievance.tracking_no}
+                        </span>
+                    </p>
+                )}
             </div>
             <Badge className="h-6" variant={statusVariant(grievance.status)}>
                 {statusLabel(grievance.status)}

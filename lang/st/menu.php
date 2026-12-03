@@ -53,6 +53,7 @@ return
         'projects' => 'Merero',
         'sla_policies' => 'Melao ea SLA',
         'escalation_rules' => 'Melao ea Keketso',
+        'filters' => 'Lisefa',
 
         // Dashboard (Sesotho)
         'total_grievances' => 'Linyenyefatso ka bobelo',
@@ -113,4 +114,8 @@ return
         'evidence_attachments' => 'Dikopanelo tsa Bopaki',
         'images_video_audio_or_pdf' => 'Litšoantšo, video, kapa audio — ho fihlela li 5, 20MB ka mong.',
         'update_case' => 'Nolofatsa :ref.',
+
+        'grievances_management' => 'Tsamaiso ya Ditletlebo',
+        'grievances_setup' => 'Tlhophiso ya Ditletlebo',
+    'contact_messages' => 'Melaetsa ya ho Iteanya',
     ];

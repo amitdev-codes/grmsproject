@@ -97,7 +97,7 @@ export default function GrievanceIndex({
     const roles =
         auth?.user?.role_names?.split(',').map((role) => role.trim()) ?? [];
     const isAdminReadOnly = roles.some((role) =>
-        ['Admin', 'Super Admin'].includes(role),
+        ['Admin', 'IT Admin', 'Super Admin'].includes(role),
     );
     const isWorkflowOfficer = roles.some((role) =>
         [
@@ -114,10 +114,10 @@ export default function GrievanceIndex({
         auth?.user?.permissions?.includes('grievances.delete') ?? false;
     const canDeleteAllGrievances =
         canDeleteGrievance &&
-        roles.some((role) => ['Admin', 'Super Admin'].includes(role));
+        roles.some((role) => ['Admin', 'IT Admin', 'Super Admin'].includes(role));
     const tableRoutes: DataTableRoutes = {
         ...routes,
-        view: listType === 'resolved' ? routes.view : undefined,
+        view: isAdminReadOnly || listType === 'resolved' ? routes.view : undefined,
         edit:
             isAdminReadOnly || listType === 'resolved'
                 ? undefined

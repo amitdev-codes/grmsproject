@@ -5,12 +5,25 @@ import {
     getCoreRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { Download, Upload, Settings2, Plus, Search } from 'lucide-react';
+import {
+    ArrowDown,
+    ArrowUp,
+    ArrowUpDown,
+    ChevronDown,
+    Download,
+    Filter,
+    Plus,
+    Search,
+    Settings2,
+    Upload,
+} from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { DataTableBulkActionsBar } from '@/components/data-table/data-table-bulk-actions-bar';
+import { DataTableFacetedFilter } from '@/components/data-table/data-table-faceted-filter';
 import { DataTableFilterRow } from '@/components/data-table/data-table-filter-row';
 import { DataTablePagination } from '@/components/data-table/data-table-pagination';
 import { DataTableRowActions } from '@/components/data-table/data-table-row-actions';
+import { DataTableTextFilter } from '@/components/data-table/data-table-text-filter';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -329,7 +342,7 @@ export function DataTable<TData extends { id: number | string }, TValue>({
     return (
         <Card className="gap-0 py-0">
             {/* ── Header: "List {Resource}" on the left, action cluster on the right ── */}
-            <CardHeader className="flex flex-row flex-nowrap items-center justify-between gap-2 border-b px-3 py-2.5!">
+            <CardHeader className="flex flex-col items-stretch justify-between gap-2 border-b px-3 py-2.5! sm:flex-row sm:flex-nowrap sm:items-center">
                 <div className="flex min-w-0 flex-col justify-center">
                     <CardTitle className="text-sm leading-tight font-semibold">
                         {t('menu.list_resource', {
@@ -343,16 +356,20 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                     )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex flex-wrap justify-end gap-1">
                     {showExport && (
                         <Button
                             variant="outline"
                             size="sm"
                             className="h-6.5 px-2 text-xs"
                             onClick={handleExport}
+                            aria-label={resolvedExportLabel}
+                            title={resolvedExportLabel}
                         >
                             <Download className="mr-1 h-3 w-3" />
-                            {resolvedExportLabel}
+                            <span className="hidden sm:inline">
+                                {resolvedExportLabel}
+                            </span>
                         </Button>
                     )}
                     {showImport && (
@@ -361,9 +378,13 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                             size="sm"
                             className="h-6.5 px-2 text-xs"
                             onClick={handleImport}
+                            aria-label={resolvedImportLabel}
+                            title={resolvedImportLabel}
                         >
                             <Upload className="mr-1 h-3 w-3" />
-                            {resolvedImportLabel}
+                            <span className="hidden sm:inline">
+                                {resolvedImportLabel}
+                            </span>
                         </Button>
                     )}
                     {/* View — column visibility toggle */}
@@ -373,9 +394,13 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                                 variant="outline"
                                 size="sm"
                                 className="h-6.5 px-2 text-xs"
+                                aria-label={t('menu.view_all')}
+                                title={t('menu.view_all')}
                             >
                                 <Settings2 className="mr-1 h-3 w-3" />
-                                {t('menu.view_all')}
+                                <span className="hidden sm:inline">
+                                    {t('menu.view_all')}
+                                </span>
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-44">
@@ -405,9 +430,13 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                             size="sm"
                             className="h-6.5 px-2 text-xs"
                             onClick={handleCreate}
+                            aria-label={resolvedResourceLabel}
+                            title={resolvedResourceLabel}
                         >
                             <Plus className="mr-1 h-3 w-3" />
-                            {resolvedResourceLabel}
+                            <span className="hidden sm:inline">
+                                {resolvedResourceLabel}
+                            </span>
                         </Button>
                     )}
                 </div>
@@ -465,9 +494,62 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                     </div>
                 </div>
 
+                {filterFields.length > 0 && (
+                    <details className="group rounded-md border p-2 md:hidden">
+                        <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium">
+                            <Filter className="size-4" />
+                            {t('menu.filters')}
+                            <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" />
+                        </summary>
+                        <div className="mt-3 grid min-w-0 grid-cols-1 gap-2">
+                            {filterFields.map((field) => (
+                                <div
+                                    key={field.id}
+                                    className="flex min-w-0 flex-col gap-1 overflow-hidden"
+                                >
+                                    <span className="text-xs font-medium text-muted-foreground">
+                                        {tLabel(field.title)}
+                                    </span>
+                                    {field.type === 'text' ? (
+                                        <DataTableTextFilter
+                                            title={tLabel(field.title)}
+                                            value={
+                                                dt.query.filters[field.id]?.[0] ??
+                                                ''
+                                            }
+                                            onChange={(value) =>
+                                                dt.setFilter(
+                                                    field.id,
+                                                    value ? [value] : [],
+                                                )
+                                            }
+                                        />
+                                    ) : (
+                                        <DataTableFacetedFilter
+                                            title={tLabel(field.title)}
+                                            options={(field.options ?? []).map(
+                                                (option) => ({
+                                                    ...option,
+                                                    label: tLabel(option.label),
+                                                }),
+                                            )}
+                                            selected={
+                                                dt.query.filters[field.id] ?? []
+                                            }
+                                            onChange={(values) =>
+                                                dt.setFilter(field.id, values)
+                                            }
+                                        />
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </details>
+                )}
+
                 {/* ── Table: header row + per-column filters + body ── */}
                 <div
-                    className={`dt-table-wrapper rounded-md border ${dt.isLoading ? 'opacity-60 transition-opacity' : ''}`}
+                    className={`dt-table-wrapper hidden rounded-md border md:block ${dt.isLoading ? 'opacity-60 transition-opacity' : ''}`}
                 >
                     <div className="dt-table-scroll">
                         <Table containerClassName="dt-table-container">
@@ -550,6 +632,112 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                         </Table>
                     </div>
                 </div>
+
+                <section
+                    className={`space-y-2 md:hidden ${dt.isLoading ? 'opacity-60 transition-opacity' : ''}`}
+                    role="list"
+                    aria-label={t('menu.list_resource', {
+                        resource: translatedTitle,
+                    })}
+                >
+                    {table.getRowModel().rows.length ? (
+                        table.getRowModel().rows.map((row) => (
+                            <article
+                                key={row.id}
+                                className="rounded-md border bg-card p-3"
+                                data-state={
+                                    row.getIsSelected() ? 'selected' : undefined
+                                }
+                                role="listitem"
+                            >
+                                <div className="space-y-2">
+                                    {row.getVisibleCells().map((cell) => {
+                                        const isActions =
+                                            cell.column.id === 'actions';
+                                        const isSelection =
+                                            cell.column.id === 'select';
+                                        const sortDirection =
+                                            cell.column.getIsSorted();
+                                        const cellLabel = isSelection
+                                            ? t('menu.select_row')
+                                            : tLabel(
+                                                  cell.column.id.replace(
+                                                      /_/g,
+                                                      ' ',
+                                                  ),
+                                              );
+
+                                        return (
+                                            <div
+                                                key={cell.id}
+                                                className={`grid min-w-0 items-start gap-2 border-b pb-2 last:border-b-0 last:pb-0 ${
+                                                    isActions
+                                                        ? 'grid-cols-1'
+                                                        : isSelection
+                                                          ? 'grid-cols-[minmax(0,1fr)_auto]'
+                                                          : 'grid-cols-[minmax(5.5rem,38%)_minmax(0,1fr)]'
+                                                }`}
+                                            >
+                                                {!isActions && (
+                                                    <span className="min-w-0 text-xs font-medium text-muted-foreground">
+                                                        {cell.column.getCanSort() ? (
+                                                            <button
+                                                                type="button"
+                                                                className="inline-flex max-w-full items-center gap-1 text-left hover:text-foreground"
+                                                                aria-label={`${cellLabel}: ${sortDirection || 'not sorted'}`}
+                                                                aria-pressed={
+                                                                    !!sortDirection
+                                                                }
+                                                                onClick={() =>
+                                                                    cell.column.toggleSorting(
+                                                                        sortDirection ===
+                                                                            'asc',
+                                                                    )
+                                                                }
+                                                            >
+                                                                <span className="break-words">
+                                                                    {cellLabel}
+                                                                </span>
+                                                                {sortDirection ===
+                                                                'asc' ? (
+                                                                    <ArrowUp className="size-3 shrink-0" />
+                                                                ) : sortDirection ===
+                                                                  'desc' ? (
+                                                                    <ArrowDown className="size-3 shrink-0" />
+                                                                ) : (
+                                                                    <ArrowUpDown className="size-3 shrink-0" />
+                                                                )}
+                                                            </button>
+                                                        ) : (
+                                                            cellLabel
+                                                        )}
+                                                    </span>
+                                                )}
+                                                <div
+                                                    className={`min-w-0 break-words text-sm ${
+                                                        isActions
+                                                            ? 'flex justify-end'
+                                                            : ''
+                                                    }`}
+                                                >
+                                                    {flexRender(
+                                                        cell.column.columnDef
+                                                            .cell,
+                                                        cell.getContext(),
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </article>
+                        ))
+                    ) : (
+                        <div className="rounded-md border py-8 text-center text-sm text-muted-foreground">
+                            {t('menu.no_results')}
+                        </div>
+                    )}
+                </section>
 
                 <DataTablePagination
                     meta={meta}

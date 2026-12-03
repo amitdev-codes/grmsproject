@@ -90,7 +90,7 @@ export function AppTopMenu() {
     );
     const isSuperAdmin = roleNames.includes('Super Admin');
     const isAdminListUser = roleNames.some((role) =>
-        ['Admin', 'Super Admin'].includes(role),
+        ['Admin', 'IT Admin', 'Super Admin'].includes(role),
     );
     const isDirector = roleNames.includes('Director');
     const canCreateGrievance =
@@ -142,7 +142,7 @@ export function AppTopMenu() {
         ...(isAdminListUser
             ? [
                   {
-                      label: 'Grievance Register',
+                      label: 'menu.grievances_management',
                       icon: ClipboardList,
                       items: [
                           ...(canCreateGrievance
@@ -168,12 +168,6 @@ export function AppTopMenu() {
                               permission: 'grievances.view',
                           },
                           {
-                              title: 'Rejected grievance',
-                              href: '/grievances?list=rejected',
-                              icon: FileText,
-                              permission: 'grievances.view',
-                          },
-                          {
                               title: 'Voice grievance',
                               href: '/voice-grievances',
                               icon: Mic,
@@ -192,7 +186,7 @@ export function AppTopMenu() {
             : isDirector
               ? [
                     {
-                        label: 'Grievance Register',
+                        label: 'menu.grievances_management',
                         icon: ClipboardList,
                         items: [
                             ...(canCreateGrievance
@@ -229,7 +223,7 @@ export function AppTopMenu() {
                 ]
               : [
                     {
-                        label: 'Grievance Register',
+                        label: 'menu.grievances_management',
                         icon: ClipboardList,
                         items: [
                             ...(canCreateGrievance
@@ -273,7 +267,7 @@ export function AppTopMenu() {
             visible: pendingGrievances.visible && !isAdminListUser,
         },
         {
-            label: 'menu.grievances',
+            label: 'menu.grievances_setup',
             icon: MessageSquareWarning,
             items: [
                 {
@@ -323,6 +317,12 @@ export function AppTopMenu() {
                     href: '/api/grievance-docs',
                     icon: FileText,
                     permission: 'grievances.view',
+                },
+                {
+                    title: 'menu.contact_messages',
+                    href: '/contact-messages',
+                    icon: Mail,
+                    permission: 'contacts.view',
                 },
             ],
             permission: 'grievances.view',
@@ -518,7 +518,7 @@ export function AppTopMenu() {
 
     return (
         <nav
-            className="sticky top-16 z-30 flex h-12 shrink-0 items-center justify-center gap-2 overflow-x-auto border-b border-sidebar-border bg-sidebar px-2 text-sidebar-foreground md:px-4"
+            className="sticky top-16 z-30 hidden h-12 shrink-0 items-center justify-start gap-2 overflow-x-auto border-b border-sidebar-border bg-sidebar px-2 text-sidebar-foreground md:flex md:justify-center md:px-4"
             aria-label="Primary navigation"
         >
             {groups.map((group) => {
@@ -566,13 +566,17 @@ export function AppTopMenu() {
                 return (
                     <div
                         key={group.label}
-                        onMouseEnter={() => {
+                        onPointerEnter={(e) => {
+                            if (e.pointerType !== 'mouse') return;
                             cancelClose();
                             setOpenMenu((current) =>
                                 current === group.label ? current : group.label,
                             );
                         }}
-                        onMouseLeave={scheduleClose}
+                        onPointerLeave={(e) => {
+                            if (e.pointerType !== 'mouse') return;
+                            scheduleClose();
+                        }}
                     >
                         <DropdownMenu
                             open={openMenu === group.label}
@@ -593,8 +597,14 @@ export function AppTopMenu() {
                             <DropdownMenuContent
                                 align="start"
                                 className="min-w-56 rounded-md border bg-popover p-1 text-popover-foreground shadow-lg data-[state=closed]:animate-none data-[state=open]:animate-none"
-                                onMouseEnter={cancelClose}
-                                onMouseLeave={scheduleClose}
+                                onPointerEnter={(e) => {
+                                    if (e.pointerType !== 'mouse') return;
+                                    cancelClose();
+                                }}
+                                onPointerLeave={(e) => {
+                                    if (e.pointerType !== 'mouse') return;
+                                    scheduleClose();
+                                }}
                             >
                                 {(group.items ?? []).map((item) => {
                                     const itemActive = isActiveHref(

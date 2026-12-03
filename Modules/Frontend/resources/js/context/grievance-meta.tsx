@@ -4,6 +4,7 @@ import {
 } from '@modules/Frontend/types/statusMeta';
 import { STATUS_ORDER } from '@modules/Frontend/constants/grievance';
 import { fetchCategories, fetchDistricts } from '@modules/Frontend/lib/grievance/api';
+import { useI18n } from '@modules/Frontend/pages/site-shared';
 import type {
     ApiCategory,
     ApiDistrict,
@@ -23,6 +24,7 @@ export function useGrievanceMeta(): GrievanceMetaContextValue {
 }
 
 export function GrievanceMetaProvider({ children }: { children: React.ReactNode }) {
+    const { t } = useI18n();
     const [categories, setCategories] = useState<ApiCategory[]>([]);
     const [districts, setDistricts] = useState<ApiDistrict[]>([]);
     const [loading, setLoading] = useState(true);
@@ -61,12 +63,23 @@ export function GrievanceMetaProvider({ children }: { children: React.ReactNode 
         () => ({
             categories,
             districts,
-            statusMeta: STATUS_META,
+            statusMeta: Object.fromEntries(
+                Object.entries(STATUS_META).map(([status, meta]) => {
+                    const translation = t.track.status[status];
+
+                    return [
+                        status,
+                        translation
+                            ? { ...meta, ...translation }
+                            : meta,
+                    ];
+                }),
+            ) as typeof STATUS_META,
             statusOrder: STATUS_ORDER,
             loading,
             error,
         }),
-        [categories, districts, loading, error],
+        [categories, districts, loading, error, t],
     );
 
     return <GrievanceMetaContext.Provider value={value}>{children}</GrievanceMetaContext.Provider>;

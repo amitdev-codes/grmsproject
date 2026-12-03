@@ -3,7 +3,9 @@ import {
     BarChart3,
     CheckCircle2,
     Clock3,
+    Minus,
     PieChart as PieChartIcon,
+    Plus,
     Sparkles,
     TrendingUp,
 } from 'lucide-react';
@@ -29,10 +31,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 import type { SharedData } from '@/types/shared-data';
 import { route } from 'ziggy-js';
+import { ChartControls, ChartDownload } from './chart-controls';
 import { ComplianceReport } from './compliance-report';
 import { Heatmap } from './heatmap';
-import { Overview } from './overview';
 import { CategoryBar, DoughnutChart, RankedBar } from './mini-charts';
+import { Overview } from './overview';
 import { RecentSales } from './recent-sales';
 
 interface DashboardData {
@@ -56,7 +59,12 @@ interface DashboardData {
     by_region: { name: string; count: number }[];
     by_division: { name: string; count: number }[];
     by_channel: { name: string; count: number }[];
-    projects: { name: string; district: string; total: number; resolved: number }[];
+    projects: {
+        name: string;
+        district: string;
+        total: number;
+        resolved: number;
+    }[];
     heatmap: { district: string; category: string; count: number }[];
     contractor_scores: {
         name: string;
@@ -77,6 +85,11 @@ interface DashboardData {
 export default function Dashboard() {
     const { t } = useTranslation();
     const [generatingSummary, setGeneratingSummary] = useState(false);
+    const [overviewChartsCollapsed, setOverviewChartsCollapsed] =
+        useState(false);
+    const [projectChartsCollapsed, setProjectChartsCollapsed] = useState(false);
+    const [analyticsChartsCollapsed, setAnalyticsChartsCollapsed] =
+        useState(false);
     const page = usePage<SharedData>();
     const { flash } = page.props;
     const {
@@ -90,9 +103,8 @@ export default function Dashboard() {
         heatmap,
         compliance,
         ai_summary_enabled = false,
-    } =
-        usePage<SharedData & { dashboard: DashboardData }>().props.dashboard ??
-        ({} as DashboardData);
+    } = usePage<SharedData & { dashboard: DashboardData }>().props.dashboard ??
+    ({} as DashboardData);
 
     const projectCountByRegion = Object.entries(
         (projects ?? []).reduce<Record<string, number>>((acc, p) => {
@@ -105,9 +117,7 @@ export default function Dashboard() {
         .sort((a, b) => b.count - a.count);
 
     return (
-        <IndexLayout
-            title="dashboard"
-        >
+        <IndexLayout title="dashboard">
             <div className="space-y-6">
                 {/* Summary cards */}
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -195,123 +205,470 @@ export default function Dashboard() {
                     </TabsList>
 
                     <TabsContent value="overview" className="space-y-4">
-                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>
-                                        {t('menu.recent_grievances') ||
-                                            'Recent Grievances'}
-                                    </CardTitle>
-                                    <CardDescription>
-                                        {t('menu.five_this_month') ||
-                                            '5 grievances this month.'}
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <RecentSales data={by_channel} />
+                        <Card className="gap-0 py-0">
+                            <CardHeader className="flex flex-row items-center justify-end px-3 py-1">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    aria-label={
+                                        overviewChartsCollapsed
+                                            ? 'Expand dashboard charts'
+                                            : 'Collapse dashboard charts'
+                                    }
+                                    title={
+                                        overviewChartsCollapsed
+                                            ? 'Expand charts'
+                                            : 'Collapse charts'
+                                    }
+                                    onClick={() =>
+                                        setOverviewChartsCollapsed(
+                                            (collapsed) => !collapsed,
+                                        )
+                                    }
+                                >
+                                    {overviewChartsCollapsed ? (
+                                        <Plus />
+                                    ) : (
+                                        <Minus />
+                                    )}
+                                </Button>
+                            </CardHeader>
+                            {!overviewChartsCollapsed && (
+                                <CardContent className="pt-0">
+                                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                                        <section className="min-w-0 rounded-md border p-3">
+                                            <header className="mb-2 flex min-h-9 items-start justify-between gap-2">
+                                                <div>
+                                                    <CardTitle className="text-base">
+                                                        {t(
+                                                            'menu.recent_grievances',
+                                                        ) ||
+                                                            'Recent Grievances'}
+                                                    </CardTitle>
+                                                    <CardDescription>
+                                                        {t(
+                                                            'menu.five_this_month',
+                                                        ) ||
+                                                            '5 grievances this month.'}
+                                                    </CardDescription>
+                                                </div>
+                                                <ChartDownload
+                                                    title="Grievances by channel"
+                                                    data={by_channel ?? []}
+                                                    chartId="dashboard-grievances-by-channel"
+                                                />
+                                            </header>
+                                            <ChartControls
+                                                title="Grievances by channel"
+                                                data={by_channel ?? []}
+                                                chartId="dashboard-grievances-by-channel"
+                                                showToolbar={false}
+                                            >
+                                                <RecentSales
+                                                    data={by_channel}
+                                                />
+                                            </ChartControls>
+                                        </section>
+                                        <section className="min-w-0 rounded-md border p-3">
+                                            <header className="mb-2 flex min-h-9 items-start justify-between gap-2">
+                                                <div>
+                                                    <CardTitle className="flex items-center gap-2 text-base">
+                                                        <PieChartIcon className="h-4 w-4 text-blue-600" />
+                                                        Grievance status
+                                                    </CardTitle>
+                                                    <CardDescription>
+                                                        Current distribution of
+                                                        all grievances
+                                                    </CardDescription>
+                                                </div>
+                                                <ChartDownload
+                                                    title="Grievance status"
+                                                    data={[
+                                                        {
+                                                            name: 'Pending',
+                                                            value:
+                                                                summary?.pending ??
+                                                                0,
+                                                        },
+                                                        {
+                                                            name: 'Resolved',
+                                                            value:
+                                                                summary?.resolved ??
+                                                                0,
+                                                        },
+                                                        {
+                                                            name: 'In progress',
+                                                            value:
+                                                                summary?.in_progress ??
+                                                                0,
+                                                        },
+                                                        {
+                                                            name: 'Closed',
+                                                            value:
+                                                                summary?.closed ??
+                                                                0,
+                                                        },
+                                                        {
+                                                            name: 'Rejected',
+                                                            value:
+                                                                summary?.rejected ??
+                                                                0,
+                                                        },
+                                                        {
+                                                            name: 'Escalated',
+                                                            value:
+                                                                summary?.escalated ??
+                                                                0,
+                                                        },
+                                                    ]}
+                                                    chartId="dashboard-grievance-status"
+                                                />
+                                            </header>
+                                            <ChartControls
+                                                title="Grievance status"
+                                                data={[
+                                                    {
+                                                        name: 'Pending',
+                                                        value:
+                                                            summary?.pending ??
+                                                            0,
+                                                    },
+                                                    {
+                                                        name: 'Resolved',
+                                                        value:
+                                                            summary?.resolved ??
+                                                            0,
+                                                    },
+                                                    {
+                                                        name: 'In progress',
+                                                        value:
+                                                            summary?.in_progress ??
+                                                            0,
+                                                    },
+                                                    {
+                                                        name: 'Closed',
+                                                        value:
+                                                            summary?.closed ??
+                                                            0,
+                                                    },
+                                                    {
+                                                        name: 'Rejected',
+                                                        value:
+                                                            summary?.rejected ??
+                                                            0,
+                                                    },
+                                                    {
+                                                        name: 'Escalated',
+                                                        value:
+                                                            summary?.escalated ??
+                                                            0,
+                                                    },
+                                                ]}
+                                                chartId="dashboard-grievance-status"
+                                                showToolbar={false}
+                                            >
+                                                <StatusDonut
+                                                    summary={summary}
+                                                />
+                                            </ChartControls>
+                                        </section>
+                                        <section className="min-w-0 rounded-md border p-3">
+                                            <header className="mb-2 flex min-h-9 items-start justify-between gap-2">
+                                                <div>
+                                                    <CardTitle className="flex items-center gap-2 text-base">
+                                                        <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                                        Action accepted by
+                                                        complainant
+                                                    </CardTitle>
+                                                    <CardDescription>
+                                                        Accepted, not accepted
+                                                        and pending review
+                                                    </CardDescription>
+                                                </div>
+                                                <ChartDownload
+                                                    title="Action accepted by complainant"
+                                                    data={[
+                                                        {
+                                                            name: 'Accepted',
+                                                            value:
+                                                                complainant_acceptance?.accepted ??
+                                                                0,
+                                                        },
+                                                        {
+                                                            name: 'Not accepted',
+                                                            value:
+                                                                complainant_acceptance?.not_accepted ??
+                                                                0,
+                                                        },
+                                                        {
+                                                            name: 'Pending review',
+                                                            value:
+                                                                complainant_acceptance?.pending_review ??
+                                                                0,
+                                                        },
+                                                    ]}
+                                                    chartId="dashboard-complainant-acceptance"
+                                                />
+                                            </header>
+                                            <ChartControls
+                                                title="Action accepted by complainant"
+                                                data={[
+                                                    {
+                                                        name: 'Accepted',
+                                                        value:
+                                                            complainant_acceptance?.accepted ??
+                                                            0,
+                                                    },
+                                                    {
+                                                        name: 'Not accepted',
+                                                        value:
+                                                            complainant_acceptance?.not_accepted ??
+                                                            0,
+                                                    },
+                                                    {
+                                                        name: 'Pending review',
+                                                        value:
+                                                            complainant_acceptance?.pending_review ??
+                                                            0,
+                                                    },
+                                                ]}
+                                                chartId="dashboard-complainant-acceptance"
+                                                showToolbar={false}
+                                            >
+                                                <AcceptanceChart
+                                                    data={
+                                                        complainant_acceptance
+                                                    }
+                                                />
+                                            </ChartControls>
+                                        </section>
+                                    </div>
                                 </CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        <PieChartIcon className="h-4 w-4 text-blue-600" />
-                                        Grievance status
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Current distribution of all grievances
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <StatusDonut summary={summary} />
-                                </CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        <CheckCircle2 className="h-4 w-4 text-green-600" />
-                                        Action accepted by complainant
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Accepted, not accepted and pending review
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <AcceptanceChart data={complainant_acceptance} />
-                                </CardContent>
-                            </Card>
-                        </div>
+                            )}
+                        </Card>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        <BarChart3 className="h-4 w-4 text-blue-600" />
-                                        Projects by Region
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Number of projects per district/region
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="pl-2">
-                                    <RankedBar
-                                        data={projectCountByRegion}
-                                        valueKey="count"
-                                    />
+                        <Card className="gap-0 py-0">
+                            <CardHeader className="flex flex-row items-center justify-end px-3 py-1">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    aria-label={
+                                        projectChartsCollapsed
+                                            ? 'Expand project charts'
+                                            : 'Collapse project charts'
+                                    }
+                                    title={
+                                        projectChartsCollapsed
+                                            ? 'Expand charts'
+                                            : 'Collapse charts'
+                                    }
+                                    onClick={() =>
+                                        setProjectChartsCollapsed(
+                                            (collapsed) => !collapsed,
+                                        )
+                                    }
+                                >
+                                    {projectChartsCollapsed ? (
+                                        <Plus />
+                                    ) : (
+                                        <Minus />
+                                    )}
+                                </Button>
+                            </CardHeader>
+                            {!projectChartsCollapsed && (
+                                <CardContent className="pt-0">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                        <Card className="gap-2 py-2">
+                                            <CardHeader className="flex flex-row items-start justify-between gap-2">
+                                                <div>
+                                                    <CardTitle className="flex items-center gap-2">
+                                                        <BarChart3 className="h-4 w-4 text-blue-600" />
+                                                        Projects by Region
+                                                    </CardTitle>
+                                                    <CardDescription>
+                                                        Number of projects per
+                                                        district/region
+                                                    </CardDescription>
+                                                </div>
+                                                <ChartDownload
+                                                    title="Projects by region"
+                                                    data={projectCountByRegion}
+                                                    chartId="dashboard-projects-by-region"
+                                                />
+                                            </CardHeader>
+                                            <CardContent className="pl-2">
+                                                <ChartControls
+                                                    title="Projects by region"
+                                                    data={projectCountByRegion}
+                                                    chartId="dashboard-projects-by-region"
+                                                    showToolbar={false}
+                                                >
+                                                    <RankedBar
+                                                        data={
+                                                            projectCountByRegion
+                                                        }
+                                                        valueKey="count"
+                                                    />
+                                                </ChartControls>
+                                            </CardContent>
+                                        </Card>
+                                        <Card className="gap-2 py-2">
+                                            <CardHeader className="flex flex-row items-start justify-between gap-2">
+                                                <div>
+                                                    <CardTitle className="flex items-center gap-2">
+                                                        <PieChartIcon className="h-4 w-4 text-blue-600" />
+                                                        Reports by category
+                                                    </CardTitle>
+                                                    <CardDescription>
+                                                        Grievances grouped by
+                                                        category
+                                                    </CardDescription>
+                                                </div>
+                                                <ChartDownload
+                                                    title="Reports by category"
+                                                    data={by_issue_type ?? []}
+                                                    chartId="dashboard-reports-by-category"
+                                                />
+                                            </CardHeader>
+                                            <CardContent className="pl-2">
+                                                <ChartControls
+                                                    title="Reports by category"
+                                                    data={by_issue_type ?? []}
+                                                    chartId="dashboard-reports-by-category"
+                                                    showToolbar={false}
+                                                >
+                                                    <CategoryBar
+                                                        data={by_issue_type}
+                                                    />
+                                                </ChartControls>
+                                            </CardContent>
+                                        </Card>
+                                        <Card className="gap-2 py-2">
+                                            <CardHeader className="flex flex-row items-start justify-between gap-2">
+                                                <div>
+                                                    <CardTitle>
+                                                        Regional — by district
+                                                    </CardTitle>
+                                                    <CardDescription>
+                                                        Grievances across
+                                                        districts and regions
+                                                    </CardDescription>
+                                                </div>
+                                                <ChartDownload
+                                                    title="Regional by district"
+                                                    data={by_region ?? []}
+                                                    chartId="dashboard-regional-by-district"
+                                                />
+                                            </CardHeader>
+                                            <CardContent className="pl-2">
+                                                <ChartControls
+                                                    title="Regional by district"
+                                                    data={by_region ?? []}
+                                                    chartId="dashboard-regional-by-district"
+                                                    showToolbar={false}
+                                                >
+                                                    <DoughnutChart
+                                                        data={by_region}
+                                                    />
+                                                </ChartControls>
+                                            </CardContent>
+                                        </Card>
+                                    </div>
                                 </CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center gap-2">
-                                        <PieChartIcon className="h-4 w-4 text-blue-600" />
-                                        Reports by category
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Grievances grouped by category
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="pl-2">
-                                    <CategoryBar data={by_issue_type} />
-                                </CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Regional — by district</CardTitle>
-                                    <CardDescription>
-                                        Grievances across districts and regions
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="pl-2">
-                                    <DoughnutChart data={by_region} />
-                                </CardContent>
-                            </Card>
-                        </div>
+                            )}
+                        </Card>
                     </TabsContent>
 
                     <TabsContent value="analytics" className="space-y-6">
                         <Heatmap data={heatmap} />
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>
-                                        {t('menu.by_issue_type') ||
-                                            'By Issue Type'}
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <Overview data={by_issue_type} />
+                        <Card className="gap-0 py-0">
+                            <CardHeader className="flex flex-row items-center justify-end px-3 py-1">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    aria-label={
+                                        analyticsChartsCollapsed
+                                            ? 'Expand analytics charts'
+                                            : 'Collapse analytics charts'
+                                    }
+                                    title={
+                                        analyticsChartsCollapsed
+                                            ? 'Expand charts'
+                                            : 'Collapse charts'
+                                    }
+                                    onClick={() =>
+                                        setAnalyticsChartsCollapsed(
+                                            (collapsed) => !collapsed,
+                                        )
+                                    }
+                                >
+                                    {analyticsChartsCollapsed ? (
+                                        <Plus />
+                                    ) : (
+                                        <Minus />
+                                    )}
+                                </Button>
+                            </CardHeader>
+                            {!analyticsChartsCollapsed && (
+                                <CardContent className="pt-0">
+                                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                                        <Card className="gap-2 py-2">
+                                            <CardHeader className="flex flex-row items-start justify-between gap-2">
+                                                <CardTitle>
+                                                    {t('menu.by_issue_type') ||
+                                                        'By Issue Type'}
+                                                </CardTitle>
+                                                <ChartDownload
+                                                    title="Grievances by issue type"
+                                                    data={by_issue_type ?? []}
+                                                    chartId="dashboard-analytics-issue-type"
+                                                />
+                                            </CardHeader>
+                                            <CardContent>
+                                                <ChartControls
+                                                    title="Grievances by issue type"
+                                                    data={by_issue_type ?? []}
+                                                    chartId="dashboard-analytics-issue-type"
+                                                    showToolbar={false}
+                                                >
+                                                    <Overview
+                                                        data={by_issue_type}
+                                                    />
+                                                </ChartControls>
+                                            </CardContent>
+                                        </Card>
+                                        <Card className="gap-2 py-2">
+                                            <CardHeader className="flex flex-row items-start justify-between gap-2">
+                                                <CardTitle>
+                                                    {t('menu.by_region') ||
+                                                        'By Region'}
+                                                </CardTitle>
+                                                <ChartDownload
+                                                    title="Grievances by division"
+                                                    data={by_division ?? []}
+                                                    chartId="dashboard-analytics-by-region"
+                                                />
+                                            </CardHeader>
+                                            <CardContent>
+                                                <ChartControls
+                                                    title="Grievances by division"
+                                                    data={by_division ?? []}
+                                                    chartId="dashboard-analytics-by-region"
+                                                    showToolbar={false}
+                                                >
+                                                    <DivisionDonut
+                                                        data={by_division}
+                                                    />
+                                                </ChartControls>
+                                            </CardContent>
+                                        </Card>
+                                    </div>
                                 </CardContent>
-                            </Card>
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>
-                                        {t('menu.by_region') || 'By Region'}
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <DivisionDonut data={by_division} />
-                                </CardContent>
-                            </Card>
-                        </div>
+                            )}
+                        </Card>
                     </TabsContent>
 
                     <TabsContent value="reports" className="space-y-6">
@@ -323,36 +680,49 @@ export default function Dashboard() {
                                         AI report summary
                                     </CardTitle>
                                     <CardDescription>
-                                        Generate a management summary from aggregate dashboard statistics. No individual grievance details are sent.
+                                        Generate a management summary from
+                                        aggregate dashboard statistics. No
+                                        individual grievance details are sent.
                                     </CardDescription>
                                 </div>
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    disabled={!ai_summary_enabled || generatingSummary}
+                                    disabled={
+                                        !ai_summary_enabled || generatingSummary
+                                    }
                                     onClick={() => {
                                         router.post(
                                             route('dashboard.ai-summary'),
                                             {},
                                             {
                                                 preserveScroll: true,
-                                                onStart: () => setGeneratingSummary(true),
-                                                onFinish: () => setGeneratingSummary(false),
+                                                onStart: () =>
+                                                    setGeneratingSummary(true),
+                                                onFinish: () =>
+                                                    setGeneratingSummary(false),
                                             },
                                         );
                                     }}
                                 >
                                     <Sparkles className="size-4" />
-                                    {generatingSummary ? 'Generating…' : 'Generate summary'}
+                                    {generatingSummary
+                                        ? 'Generating…'
+                                        : 'Generate summary'}
                                 </Button>
                             </CardHeader>
                             <CardContent>
                                 {!ai_summary_enabled ? (
                                     <p className="text-sm text-muted-foreground">
-                                        AI summaries are disabled. Set GRIEVANCE_AI_ENABLED=true and configure an AI provider API key to enable them.
+                                        AI summaries are disabled. Set
+                                        GRIEVANCE_AI_ENABLED=true and configure
+                                        an AI provider API key to enable them.
                                     </p>
                                 ) : flash.ai_error ? (
-                                    <p role="alert" className="text-sm text-destructive">
+                                    <p
+                                        role="alert"
+                                        className="text-sm text-destructive"
+                                    >
                                         {flash.ai_error}
                                     </p>
                                 ) : flash.ai_summary ? (
@@ -361,7 +731,9 @@ export default function Dashboard() {
                                     </div>
                                 ) : (
                                     <p className="text-sm text-muted-foreground">
-                                        Generate an AI summary of current workload, resolution trends, and report statistics.
+                                        Generate an AI summary of current
+                                        workload, resolution trends, and report
+                                        statistics.
                                     </p>
                                 )}
                             </CardContent>
@@ -397,7 +769,9 @@ function StatCard({
                     <Icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                    <div className="text-xl font-bold tracking-tight">{value}</div>
+                    <div className="text-xl font-bold tracking-tight">
+                        {value}
+                    </div>
                     <div className="truncate text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
                         {title}
                     </div>
@@ -409,21 +783,30 @@ function StatCard({
 
 function DivisionDonut({ data }: { data?: DashboardData['by_division'] }) {
     const colors = [
-        '#2563eb', '#16a34a', '#dc2626', '#d97706', '#7c3aed',
-        '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5',
+        '#2563eb',
+        '#16a34a',
+        '#dc2626',
+        '#d97706',
+        '#7c3aed',
+        '#0891b2',
+        '#db2777',
+        '#65a30d',
+        '#ea580c',
+        '#4f46e5',
     ];
     const chartData = (data ?? []).filter((d) => d.count > 0);
 
     if (chartData.length === 0) {
         return (
-            <div className="flex h-[350px] items-center justify-center text-sm text-muted-foreground">
+            <div className="flex h-[clamp(280px,85vw,350px)] items-center justify-center text-sm text-muted-foreground">
                 No division data available
             </div>
         );
     }
 
     return (
-        <ResponsiveContainer width="100%" height={350}>
+        <div className="h-[clamp(280px,85vw,350px)] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
             <PieChart>
                 <Pie
                     data={chartData}
@@ -444,9 +827,19 @@ function DivisionDonut({ data }: { data?: DashboardData['by_division'] }) {
                 </Pie>
                 <Tooltip
                     contentStyle={{
-                        backgroundColor: 'hsl(var(--card))',
-                        border: '1px solid hsl(var(--border))',
+                        backgroundColor: 'var(--popover)',
+                        border: '1px solid var(--border)',
                         borderRadius: '6px',
+                        color: 'var(--popover-foreground)',
+                        fontWeight: 600,
+                    }}
+                    labelStyle={{
+                        color: 'var(--popover-foreground)',
+                        fontWeight: 700,
+                    }}
+                    itemStyle={{
+                        color: 'var(--popover-foreground)',
+                        fontWeight: 600,
                     }}
                 />
                 <Legend
@@ -454,13 +847,14 @@ function DivisionDonut({ data }: { data?: DashboardData['by_division'] }) {
                     height={36}
                     iconType="circle"
                     formatter={(value) => (
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-xs font-semibold text-foreground">
                             {value}
                         </span>
                     )}
                 />
             </PieChart>
-        </ResponsiveContainer>
+            </ResponsiveContainer>
+        </div>
     );
 }
 
@@ -471,26 +865,49 @@ function AcceptanceChart({
 }) {
     const items = [
         { name: 'Accepted', value: data?.accepted ?? 0, color: '#22c55e' },
-        { name: 'Not accepted', value: data?.not_accepted ?? 0, color: '#ef4444' },
-        { name: 'Pending review', value: data?.pending_review ?? 0, color: '#f59e0b' },
+        {
+            name: 'Not accepted',
+            value: data?.not_accepted ?? 0,
+            color: '#ef4444',
+        },
+        {
+            name: 'Pending review',
+            value: data?.pending_review ?? 0,
+            color: '#f59e0b',
+        },
     ];
     const total = items.reduce((sum, item) => sum + item.value, 0);
+    const segments = items.reduce<
+        Array<{ name: string; color: string; x: number; width: number }>
+    >((result, item) => {
+        const width = total > 0 ? (item.value / total) * 300 : 0;
+        const x = result.length
+            ? result[result.length - 1].x + result[result.length - 1].width
+            : 0;
+        result.push({ name: item.name, color: item.color, x, width });
+
+        return result;
+    }, []);
 
     return (
         <div className="space-y-3">
-            <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
-                {total > 0 &&
-                    items.map((item) => (
-                        <div
-                            key={item.name}
-                            style={{
-                                width: `${(item.value / total) * 100}%`,
-                                backgroundColor: item.color,
-                            }}
-                            title={`${item.name}: ${item.value}`}
-                        />
-                    ))}
-            </div>
+            <svg
+                viewBox="0 0 300 12"
+                role="img"
+                aria-label="Complainant acceptance distribution"
+                className="h-3 w-full overflow-hidden rounded-full bg-muted"
+            >
+                {segments.map((segment) => (
+                    <rect
+                        key={segment.name}
+                        x={segment.x}
+                        y="0"
+                        width={segment.width}
+                        height="12"
+                        fill={segment.color}
+                    />
+                ))}
+            </svg>
             <div className="grid grid-cols-3 gap-2">
                 {items.map((item) => (
                     <div
@@ -555,9 +972,18 @@ function StatusDonut({ summary }: { summary: DashboardData['summary'] }) {
                             formatter={(value, name) => [value, name]}
                             contentStyle={{
                                 borderRadius: 10,
-                                border: '1px solid #e2e8f0',
-                                backgroundColor: '#ffffff',
-                                color: '#0f172a',
+                                border: '1px solid var(--border)',
+                                backgroundColor: 'var(--popover)',
+                                color: 'var(--popover-foreground)',
+                                fontWeight: 600,
+                            }}
+                            labelStyle={{
+                                color: 'var(--popover-foreground)',
+                                fontWeight: 700,
+                            }}
+                            itemStyle={{
+                                color: 'var(--popover-foreground)',
+                                fontWeight: 600,
                             }}
                         />
                         <Legend
@@ -565,7 +991,7 @@ function StatusDonut({ summary }: { summary: DashboardData['summary'] }) {
                             height={36}
                             iconType="circle"
                             formatter={(value) => (
-                                <span className="text-xs text-muted-foreground">
+                                <span className="text-xs font-semibold text-foreground">
                                     {value}
                                 </span>
                             )}

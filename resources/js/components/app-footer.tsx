@@ -11,10 +11,10 @@ export function AppFooter() {
     const siteTotal = settings?.site_total ?? null;
 
     return (
-        <footer className="sticky bottom-0 z-30 shrink-0 border-t border-sidebar-border bg-sidebar px-4 py-3 text-[13px] text-sidebar-foreground md:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium">{name}</span>
-                <div className="flex items-center gap-4">
+        <footer className="shrink-0 border-t border-sidebar-border bg-sidebar px-4 py-3 text-[13px] text-sidebar-foreground md:px-6">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <span className="min-w-0 font-medium">{name}</span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     {siteTotal !== null && siteTotal !== undefined && (
                         <span className="flex items-center gap-1.5 text-xs text-sidebar-foreground">
                             <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />

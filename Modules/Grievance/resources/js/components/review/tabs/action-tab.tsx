@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 import { usePage } from '@inertiajs/react';
+import { GitBranch, MessageSquareText } from 'lucide-react';
 import { WORKFLOW_FILE_ACCEPT } from '@modules/Grievance/constants/workflow';
 import { useWorkflowForm } from '../../../context/workflow-form-context';
 import type { WorkflowDecision } from '../../../types/grievance';
 import { NextActionSelect } from '../next-action-select';
 import { NextLevelAssignmentFields } from '../steps/next-level-assignment-fields';
 import { StepFields } from '../steps/step-fields';
+import { SectionHeading } from './section-heading';
 
 export function ActionTab() {
     const { t } = useTranslation();
@@ -27,12 +29,17 @@ export function ActionTab() {
     return (
         <TabsContent value="action" className="mt-3">
             <Panel
-                title={t('Workflow action')}
+                title={
+                    <SectionHeading icon={GitBranch}>
+                        {t('Workflow action')}
+                    </SectionHeading>
+                }
                 description={
                     workflowStep?.description ??
                     t('Review the workflow record and action history.')
                 }
                 compact
+                className="grievance-review-surface-blue"
             >
                 {page.props.errors?.workflow && (
                     <p role="alert" className="text-sm text-destructive">
@@ -57,7 +64,15 @@ export function ActionTab() {
                         )}
 
                         {workflowStep?.action_type !== 'investigation' && (
-                            <FormSection title={t('Remarks')} columns={false}>
+                            <FormSection
+                                title={
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <MessageSquareText className="size-4 text-primary" />
+                                        {t('Remarks')}
+                                    </span>
+                                }
+                                columns={false}
+                            >
                                 <TextareaField
                                     id="remarks"
                                     rows={3}

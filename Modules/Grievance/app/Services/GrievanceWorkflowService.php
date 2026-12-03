@@ -754,7 +754,16 @@ class GrievanceWorkflowService
             $project = Project::query()
                 ->with('projectType')
                 ->findOrFail((int) $data['project_id']);
-            $stepNumber = match ($project->projectType?->category) {
+            // Project type categories are editable master data and are seeded
+            // with display casing (for example, "Category1"). Normalize the
+            // value before matching so casing and spacing do not block handover.
+            $category = strtolower(preg_replace(
+                '/[^a-z0-9]/i',
+                '',
+                trim((string) $project->projectType?->category),
+            ) ?? '');
+
+            $stepNumber = match ($category) {
                 'category1', 'category2' => 2,
                 'category3' => 3,
                 'category4' => 4,

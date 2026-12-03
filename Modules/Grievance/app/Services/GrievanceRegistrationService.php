@@ -83,7 +83,7 @@ class GrievanceRegistrationService
 
             $grievance = $this->grievances->create([
                 'reference_no' => null,
-                'tracking_no' => $this->nextTrackingNumberFor($intakeData),
+                'tracking_no' => $this->nextTrackingNumberFor($data),
                 'grievance_category_id' => $data->categoryId ?? null,
                 'channel_id' => $channel?->id,
                 'district_id' => $data->districtId,
@@ -222,7 +222,7 @@ class GrievanceRegistrationService
 
         $this->routeGrievance($grievance, $category, $intakeData);
         if ($grievance->is_previously_lodged || $grievance->is_previously_finalized) {
-            Notification::send(User::role('Director')->get(), new GrievanceAllocated($grievance));
+            Notification::send($this->usersForRole('Director')->get(), new GrievanceAllocated($grievance));
         }
 
         event(new GrievanceRegistered($grievance));
@@ -314,7 +314,7 @@ class GrievanceRegistrationService
 
             $this->routeGrievance($grievance, $category, $data);
             if ($data->isPreviouslyLodged || $data->isPreviouslyFinalized) {
-                Notification::send(User::role('Director')->get(), new GrievanceAllocated($grievance));
+                Notification::send($this->usersForRole('Director')->get(), new GrievanceAllocated($grievance));
             }
 
             event(new GrievanceRegistered($grievance));
@@ -427,7 +427,7 @@ class GrievanceRegistrationService
             ? User::query()->whereKey($assignedOfficerId)->get()
             : ($firstStep->approver_user_id
             ? User::query()->whereKey($firstStep->approver_user_id)->get()
-            : User::role($firstStep->role_name)->get());
+            : $this->usersForRole($firstStep->role_name)->get());
 
         Notification::send($approvers, new GrievanceAllocated($grievance));
     }
@@ -489,7 +489,7 @@ class GrievanceRegistrationService
             ]);
 
             Notification::send(
-                User::role('Section Manager')->where('section_id', $data['section_id'])->get(),
+                $this->usersForRole('Section Manager')->where('section_id', $data['section_id'])->get(),
                 new GrievanceAllocated($grievance),
             );
         }
@@ -536,6 +536,26 @@ class GrievanceRegistrationService
         }
 
         $grievance->media()->whereIn('id', $mediaIds)->get()->each->delete();
+    }
+
+    /**
+     * Resolve role recipients without Spatie's throwing role-name scope.
+     * Workflow role names are configurable, so a missing role must not roll
+     * back an otherwise valid grievance registration.
+     */
+    private function usersForRole(?string $roleName): Builder
+    {
+        return User::query()->whereHas('roles', function (Builder $roles) use ($roleName): void {
+            $roles->where('guard_name', 'web');
+
+            if ($roleName === null || trim($roleName) === '') {
+                $roles->whereRaw('1 = 0');
+
+                return;
+            }
+
+            $roles->where('name', $roleName);
+        });
     }
 
     // -------------------------------------------------------------------

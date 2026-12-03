@@ -121,8 +121,7 @@ class GrievanceRepository implements GrievanceRepositoryInterface
                 'workflowActions',
                 fn ($actions) => $actions
                     ->where('actor_id', $userId)
-                    ->where('decision', 'approve')
-                    ->whereNotNull('to_step_id'),
+                    ->where('decision', 'approve'),
             ))
             ->when($filters['terminal_assigned_to'] ?? null, fn ($q, $v) => $q->where(function ($query) use ($v) {
                 $query->whereNotIn('status', ['resolved', 'closed'])

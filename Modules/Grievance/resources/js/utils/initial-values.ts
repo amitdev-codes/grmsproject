@@ -80,6 +80,7 @@ export function buildWorkflowData(
 
     return {
         ...Object.fromEntries(PASS_THROUGH.map((f) => [f, caseValue(f)])),
+        sufficient_information: caseValue('sufficient_information') || '1',
         ...Object.fromEntries(BLANK.map((f) => [f, ''])),
         ...Object.fromEntries(
             DATE_DEFAULTS.map((f) => [f, caseValue(f) || today]),

@@ -24,7 +24,7 @@ interface BreadcrumbProps {
 export default function Breadcrumb({ items = [], className }: BreadcrumbProps) {
     const { t, tLabel } = useTranslation();
     const all: BreadcrumbItem[] = [
-        { label: t('menu.home'), href: '/admin/dashboard', icon: Home },
+        { label: t('menu.home'), href: '/dashboard', icon: Home },
         ...items,
     ];
 

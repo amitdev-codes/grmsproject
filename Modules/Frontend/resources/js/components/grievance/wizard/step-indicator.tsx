@@ -35,7 +35,7 @@ export function StepIndicator({ step }: { step: number }) {
                                 )}
                             </div>
                             <span
-                                className="hidden text-[11px] sm:block"
+                                className="hidden text-[11px] font-semibold sm:block"
                                 style={{
                                     color: active
                                         ? 'var(--text-primary)'

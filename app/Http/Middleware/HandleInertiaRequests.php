@@ -61,9 +61,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => $locale,
             'locales' => config('locales.supported'),
             'translations' => $this->loadTranslations($locale),
-            'dynamicTranslations' => $user
-                ? app(ApplicationTranslationService::class)->all()
-                : [],
+            'dynamicTranslations' => $this->dynamicTranslations($user),
             'name' => config('app.name'),
             'app_author' => config('app.author', 'Roads Directorate · Government of Lesotho'),
             'applicationSettings' => $this->applicationSettings(),
@@ -110,6 +108,22 @@ class HandleInertiaRequests extends Middleware
     protected function applicationSettings(): array
     {
         return app(ApplicationSettingService::class)->publicData();
+    }
+
+    /** @return array<string, array{en: string, st: string}> */
+    protected function dynamicTranslations(?User $user): array
+    {
+        $translations = app(ApplicationTranslationService::class)->all();
+
+        if ($user) {
+            return $translations;
+        }
+
+        return array_filter(
+            $translations,
+            static fn (string $key): bool => str_starts_with($key, 'public_site.'),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /**

@@ -38,7 +38,7 @@ class StoreGrievanceRequest extends FormRequest
             'previous_grievance_details' => ['nullable', 'string', 'max:500'],
             'lodged_with_other_agency' => ['nullable', 'boolean'],
             'other_agency_name' => ['nullable', 'string', 'max:50'],
-            'incident_date' => ['nullable', 'date'],
+            'incident_date' => ['nullable', 'date', 'before_or_equal:today'],
             'location_description' => ['nullable', 'string', 'max:500'],
             'people_involved' => ['nullable', 'string', 'max:500'],
             'requested_resolution' => ['nullable', 'string', 'max:500'],

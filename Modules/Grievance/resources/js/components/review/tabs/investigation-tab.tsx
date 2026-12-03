@@ -2,10 +2,12 @@
 import { Panel } from '@/components/layout/panel';
 import { Button } from '@/components/ui/button';
 import { TabsContent } from '@/components/ui/tabs';
+import { ClipboardCheck } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { useWorkflowForm } from '../../../context/workflow-form-context';
 import { InvestigationEditor } from '../../review/investigation-editor';
 import { ActivityCard } from '../../shared/activity-card';
+import { SectionHeading } from './section-heading';
 
 export function InvestigationTab() {
     const { t } = useTranslation();
@@ -25,7 +27,11 @@ export function InvestigationTab() {
         <TabsContent value="investigation" className="mt-4 space-y-4">
             {actionType === 'investigation' && savedActivities.length > 0 && (
                 <Panel
-                    title={t('Your investigation activities')}
+                    title={
+                        <SectionHeading icon={ClipboardCheck}>
+                            {t('Your investigation activities')}
+                        </SectionHeading>
+                    }
                     description={
                         canSubmitWorkflow && actionType === 'investigation'
                             ? t(
@@ -33,6 +39,7 @@ export function InvestigationTab() {
                               )
                             : undefined
                     }
+                    className="grievance-review-surface-cyan"
                 >
                     <div className="space-y-2">
                         {savedActivities.map((activity) => (
@@ -99,7 +106,12 @@ export function InvestigationTab() {
 
             {actionType === 'investigation' && savedActivities.length === 0 && (
                 <Panel
-                    title={t('Your investigation activities')}
+                    title={
+                        <SectionHeading icon={ClipboardCheck}>
+                            {t('Your investigation activities')}
+                        </SectionHeading>
+                    }
+                    className="grievance-review-surface-cyan"
                     description={t(
                         'Activities recorded by other workflow levels are available in the History tab.',
                     )}
@@ -115,10 +127,13 @@ export function InvestigationTab() {
             {showPanel && (
                 <Panel
                     title={
-                        actionType === 'investigation'
-                            ? t('Record an investigation activity')
-                            : t('Corrective action')
+                        <SectionHeading icon={ClipboardCheck}>
+                            {actionType === 'investigation'
+                                ? t('Record an investigation activity')
+                                : t('Corrective action')}
+                        </SectionHeading>
                     }
+                    className="grievance-review-surface-cyan"
                 >
                     {actionType === 'investigation' && showForm && (
                         <InvestigationEditor />

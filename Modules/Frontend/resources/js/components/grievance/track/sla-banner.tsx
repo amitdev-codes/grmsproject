@@ -2,9 +2,11 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DANGER } from '@modules/Frontend/constants/grievance';
 import { useNow } from '@modules/Frontend/hooks/use-now';
 import { formatDate } from '@modules/Frontend/lib/grievance/format';
+import { useI18n } from '@modules/Frontend/pages/site-shared';
 import type { TrackedGrievance } from '@modules/Frontend/types/grievance';
 
 export function SlaBanner({ grievance }: { grievance: TrackedGrievance }) {
+    const { t } = useI18n();
     const now = useNow();
 
     if (
@@ -35,8 +37,13 @@ export function SlaBanner({ grievance }: { grievance: TrackedGrievance }) {
                 style={{ color: overdue ? DANGER : 'var(--text-secondary)' }}
             >
                 {overdue
-                    ? `This case is past its target response date (${formatDate(grievance.sla_due_at)}).`
-                    : `Target response by ${formatDate(grievance.sla_due_at)} - ${daysLeft} day${daysLeft === 1 ? '' : 's'} left.`}
+                    ? t.track.pastDue.replace(
+                          ':date',
+                          formatDate(grievance.sla_due_at),
+                      )
+                    : t.track.targetResponse
+                          .replace(':date', formatDate(grievance.sla_due_at))
+                          .replace(':days', String(daysLeft))}
             </AlertDescription>
         </Alert>
     );

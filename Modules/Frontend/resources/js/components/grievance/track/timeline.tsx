@@ -3,6 +3,7 @@ import React from 'react';
 import { STATUS_VISUALS } from '@modules/Frontend/constants/grievance';
 import { useGrievanceMeta } from '@modules/Frontend/context/grievance-meta';
 import { formatDateTime } from '@modules/Frontend/lib/grievance/format';
+import { useI18n } from '@modules/Frontend/pages/site-shared';
 import type {
     GrievanceStatus,
     StatusHistoryEntry,
@@ -16,6 +17,7 @@ export function Timeline({
     currentStatus: GrievanceStatus;
 }) {
     const { statusMeta, statusOrder } = useGrievanceMeta();
+    const { t } = useI18n();
     const byStatus = new Map(history.map((h) => [h.to_status, h]));
     const currentIndex = statusOrder.indexOf(currentStatus);
     const offTrack =
@@ -94,7 +96,7 @@ export function Timeline({
                                             color: 'var(--text-secondary)',
                                         }}
                                     >
-                                        current stage
+                                        {t.track.current}
                                     </span>
                                 )}
                             </p>

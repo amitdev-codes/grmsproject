@@ -4,12 +4,14 @@ import { RichTextEditor } from '@/components/rich-text-editor';
 import { TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 import { usePage } from '@inertiajs/react';
+import { ShieldCheck } from 'lucide-react';
 import { useWorkflowForm } from '../../../context/workflow-form-context';
 import {
     InvestigationOutcomeFields,
     ResolutionDraftProposal,
 } from '../investigation-editor';
 import { PrepareResolutionStep } from '../steps/prepare-resolution-step';
+import { SectionHeading } from './section-heading';
 
 const APPROVAL_STAGES = [
     'final_approval',
@@ -29,7 +31,15 @@ export function ResolutionTab() {
 
     return (
         <TabsContent value="resolution" className="mt-3">
-            <Panel title={t('Resolution')} compact>
+            <Panel
+                title={
+                    <SectionHeading icon={ShieldCheck}>
+                        {t('Resolution')}
+                    </SectionHeading>
+                }
+                compact
+                className="grievance-review-surface-violet"
+            >
                 {readOnly && resolutionDraft ? (
                     <ResolutionPreview
                         title={t('Approved resolution')}

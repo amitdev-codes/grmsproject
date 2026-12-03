@@ -14,23 +14,26 @@ export default function AppLogo() {
     const configuredLogo = applicationSettings?.logo_url;
 
     return (
-        <div className="app-brand-lockup flex min-w-0 items-center gap-2.5">
+        <div className="app-brand-lockup flex min-w-0 items-center gap-2">
             <img
                 src={configuredLogo ?? '/images/rd-logo.png'}
                 alt={applicationSettings?.short_name ?? projectName}
-                className={`rd-brand-logo rd-brand-logo--compact ${configuredLogo ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} shrink-0 rounded-md object-contain`}
+                className={`rd-brand-logo rd-brand-logo--compact ${configuredLogo ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} h-8 w-8 shrink-0 rounded-md object-contain sm:h-9 sm:w-9`}
                 loading="eager"
             />
             <div className="min-w-0 text-left leading-tight">
-                <span className="block whitespace-nowrap text-sm font-semibold tracking-tight" title={projectName}>
+                <span
+                    className="line-clamp-2 whitespace-normal break-words text-xs font-semibold tracking-tight sm:line-clamp-1 sm:truncate sm:text-sm"
+                    title={projectName}
+                >
                     {firstLine}
                 </span>
                 {secondLine && (
-                    <span className="block whitespace-nowrap text-xs font-semibold tracking-tight">
+                    <span className="block truncate text-xs font-semibold tracking-tight">
                         {secondLine}
                     </span>
                 )}
-                <span className="mt-0.5 block whitespace-nowrap text-[10px] font-medium opacity-80">
+                <span className="mt-0.5 hidden truncate text-[10px] font-medium opacity-80 md:block">
                     {applicationSettings?.tagline ??
                         'Roads Directorate · Government of Lesotho'}
                 </span>

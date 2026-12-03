@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { useI18n } from '@modules/Frontend/pages/site-shared';
 import { submitSatisfaction } from '@modules/Frontend/lib/grievance/api';
 import {
     formatDate,
@@ -21,6 +22,7 @@ export function RatingWidget({
 }) {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const { t } = useI18n();
 
     async function handleResponse(satisfied: boolean) {
         setSubmitting(true);
@@ -37,7 +39,7 @@ export function RatingWidget({
             setError(
                 reason instanceof Error
                     ? reason.message
-                    : 'Unable to record your response. Please try again.',
+                    : t.track.responseFailed,
             );
         } finally {
             setSubmitting(false);
@@ -57,7 +59,7 @@ export function RatingWidget({
                     className="h-4 w-4"
                     style={{ color: 'var(--resolved)' }}
                 />
-                Resolution recorded
+                {t.track.resolutionRecorded}
             </p>
             {grievance.resolution?.summary && (
                 <p
@@ -72,7 +74,10 @@ export function RatingWidget({
                     className="mb-4 text-xs"
                     style={{ color: 'var(--text-secondary)' }}
                 >
-                    Resolved {formatDate(grievance.resolution.resolved_at)}
+                    {t.track.resolved.replace(
+                        ':date',
+                        formatDate(grievance.resolution.resolved_at),
+                    )}
                 </p>
             )}
             <Separator
@@ -108,12 +113,12 @@ export function RatingWidget({
                             />
                         )}
                         <span>
-                            Your response:{' '}
+                            {t.track.yourResponse}{' '}
                             <strong>
                                 {grievance.complainant_satisfaction ===
                                 'satisfied'
-                                    ? 'Satisfied'
-                                    : 'Not Satisfied'}
+                                    ? t.track.satisfied
+                                    : t.track.notSatisfied}
                             </strong>
                         </span>
                     </p>
@@ -127,7 +132,7 @@ export function RatingWidget({
                                     : '#92400e',
                         }}
                     >
-                        Thank you. Your acknowledgement has been recorded
+                        {t.track.acknowledgementRecorded}
                         {grievance.complainant_satisfaction_at
                             ? ` on ${formatDateTime(grievance.complainant_satisfaction_at)}`
                             : ''}
@@ -137,7 +142,7 @@ export function RatingWidget({
             ) : (
                 <>
                     <p className="mb-2 text-sm font-medium">
-                        Are you satisfied with the outcome of your grievance?
+                        {t.track.satisfactionQuestion}
                     </p>
                     <div className="flex gap-2">
                         <Button
@@ -148,7 +153,7 @@ export function RatingWidget({
                             {submitting && (
                                 <Loader2 className="h-4 w-4 animate-spin" />
                             )}
-                            Satisfied
+                            {t.track.satisfied}
                         </Button>
                         <Button
                             type="button"
@@ -156,7 +161,7 @@ export function RatingWidget({
                             onClick={() => handleResponse(false)}
                             disabled={submitting}
                         >
-                            Not Satisfied
+                            {t.track.notSatisfied}
                         </Button>
                     </div>
                     {error && (

@@ -44,7 +44,7 @@ class StorePublicGrievanceRequest extends FormRequest
             ],
             'description' => ['required', 'string', 'min:20', 'max:500'],
             'location_description' => ['nullable', 'string', 'max:50'],
-            'incident_date' => ['nullable', 'date'],
+            'incident_date' => ['nullable', 'date', 'before_or_equal:today'],
             'people_involved' => ['nullable', 'string', 'max:500'],
             'requested_resolution' => ['nullable', 'string', 'max:500'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],

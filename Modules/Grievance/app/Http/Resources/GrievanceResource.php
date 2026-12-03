@@ -76,6 +76,12 @@ class GrievanceResource extends JsonResource
                     'office' => $this->project->projectType->office,
                 ] : null,
             ] : null),
+            'source_grievance' => $this->whenLoaded('sourceGrievance', fn () => $this->sourceGrievance ? [
+                'id' => $this->sourceGrievance->id,
+                'reference_no' => $this->sourceGrievance->reference_no,
+                'tracking_no' => $this->sourceGrievance->tracking_no,
+                'description' => $this->sourceGrievance->description,
+            ] : null),
             'assigned_officer_id' => $this->assigned_officer_id,
             'registered_by' => $this->registered_by,
             'assigned_officer' => $this->whenLoaded('assignedOfficer', fn () => $this->assignedOfficer ? [

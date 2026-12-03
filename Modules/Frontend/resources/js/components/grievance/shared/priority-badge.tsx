@@ -1,16 +1,10 @@
 import { Badge } from '@/components/ui/badge';
 import { DANGER } from '@modules/Frontend/constants/grievance';
 import type { Priority } from '@modules/Frontend/types/grievance';
-
-const LABELS: Record<Priority, string> = {
-    high: 'High priority',
-    medium: 'Medium priority',
-    normal: 'Normal priority',
-    low: 'Low priority',
-    sensitive: 'Sensitive',
-};
+import { useI18n } from '@modules/Frontend/pages/site-shared';
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
+    const { t } = useI18n();
     const color =
         priority === 'high' || priority === 'sensitive'
             ? DANGER
@@ -22,7 +16,7 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
             className="font-mono text-xs"
             style={{ borderColor: color, color }}
         >
-            {LABELS[priority]}
+            {t.track.priority[priority]}
         </Badge>
     );
 }

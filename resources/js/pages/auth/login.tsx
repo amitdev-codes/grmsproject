@@ -43,9 +43,9 @@ function LoginContent({ status, canResetPassword }: Props) {
                 <div className="flex flex-col items-center gap-2">
                     <div className="flex flex-col items-center gap-2 text-center">
                         <img
-                            src={settings.logo_url ?? '/images/rd-logo.png'}
+                            src={settings.logo_url ?? '/logo.png'}
                             alt={projectName}
-                            className={`rd-brand-logo rd-brand-logo--login ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} object-contain`}
+                            className="h-19.5 w-26.5 rounded-lg bg-white p-1.5 object-contain"
                         />
                         <span className="max-w-full font-display text-center text-xl font-semibold tracking-tight text-foreground">
                             {projectName}
@@ -83,9 +83,7 @@ function LoginContent({ status, canResetPassword }: Props) {
                                     autoFocus
                                     tabIndex={1}
                                     autoComplete="username"
-                                    placeholder={
-                                        t.auth.login.emailLabel
-                                    }
+                                    placeholder={t.auth.login.emailLabel}
                                 />
                                 <InputError message={errors.login} />
                             </div>
@@ -139,12 +137,12 @@ function LoginContent({ status, canResetPassword }: Props) {
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
-                            {t.auth.login.noAccount}{' '}
-                            <TextLink href={register()} tabIndex={5}>
-                                {t.auth.login.signUp}
-                            </TextLink>
-                        </div>
+                        {/*<div className="text-center text-sm text-muted-foreground">*/}
+                        {/*    {t.auth.login.noAccount}{' '}*/}
+                        {/*    <TextLink href={register()} tabIndex={5}>*/}
+                        {/*        {t.auth.login.signUp}*/}
+                        {/*    </TextLink>*/}
+                        {/*</div>*/}
                     </>
                 )}
             </Form>

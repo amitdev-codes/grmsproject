@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, MapPin, Search, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
+import { useI18n } from '@modules/Frontend/pages/site-shared';
 import { DANGER } from '@modules/Frontend/constants/grievance';
 import { useTrackGrievance } from '@modules/Frontend/hooks/use-track-grievance';
 import { formatDate } from '@modules/Frontend/lib/grievance/format';
@@ -28,6 +29,7 @@ export function TrackGrievancePanel({
     prefillContact: string;
 }) {
     const [reference, setReference] = useState(prefillRef ?? '');
+    const { t } = useI18n();
     const { loading, notFound, grievance, track, recordSatisfaction } =
         useTrackGrievance(prefillRef, prefillContact);
 
@@ -38,13 +40,12 @@ export function TrackGrievancePanel({
                     <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                         <div>
                             <Label className="mb-2 block text-sm font-semibold">
-                                Tracking number, grievance reference, phone or
-                                email
+                                {t.track.searchLabel}
                             </Label>
                             <Input
                                 value={reference}
                                 onChange={(e) => setReference(e.target.value)}
-                                placeholder="Enter TRK/GRM number, filing phone or email"
+                                placeholder={t.track.searchPlaceholder}
                                 className="font-mono"
                             />
                         </div>
@@ -61,7 +62,7 @@ export function TrackGrievancePanel({
                             ) : (
                                 <Search className="h-4 w-4" />
                             )}
-                            <span className="ml-1.5">Track</span>
+                            <span className="ml-1.5">{t.track.searchButton}</span>
                         </Button>
                     </div>
                 </CardContent>
@@ -70,11 +71,7 @@ export function TrackGrievancePanel({
             {notFound && (
                 <Alert style={{ borderColor: DANGER }}>
                     <AlertDescription style={{ color: DANGER }}>
-                        We couldn't find a grievance matching those details.
-                        Search using a tracking number, formal grievance
-                        reference, or the phone or email used when filing. If a
-                        phone or email matches multiple grievances, search by
-                        the specific grievance number.
+                        {t.track.notFound} {t.track.notFoundHelp}
                     </AlertDescription>
                 </Alert>
             )}
@@ -95,9 +92,10 @@ export function TrackGrievancePanel({
                                 style={{ color: DANGER }}
                             />
                             <AlertDescription style={{ color: DANGER }}>
-                                Escalated to {grievance.escalation.level} on{' '}
-                                {formatDate(grievance.escalation.escalated_at)}:{' '}
-                                {grievance.escalation.reason}
+                                {t.track.escalation
+                                    .replace(':level', String(grievance.escalation.level))
+                                    .replace(':date', formatDate(grievance.escalation.escalated_at))
+                                    .replace(':reason', grievance.escalation.reason)}
                             </AlertDescription>
                         </Alert>
                     )}
@@ -128,7 +126,7 @@ export function TrackGrievancePanel({
                                                     color: 'var(--text-secondary)',
                                                 }}
                                             >
-                                                Formal reference:{' '}
+                                                {t.track.formalReference}{' '}
                                                 {grievance.reference_number}
                                             </p>
                                         )}
@@ -157,7 +155,7 @@ export function TrackGrievancePanel({
                                 >
                                     {grievance.division_name && (
                                         <span>
-                                            Handled by {grievance.division_name}
+                                            {t.track.handledBy} {grievance.division_name}
                                         </span>
                                     )}
                                     {grievance.location_description && (
@@ -174,7 +172,7 @@ export function TrackGrievancePanel({
                             <CardContent className="space-y-6 p-6">
                                 <div>
                                     <h3 className="mb-4 text-sm font-semibold">
-                                        Case timeline
+                                        {t.track.timeline}
                                     </h3>
                                     <Timeline
                                         history={grievance.history}

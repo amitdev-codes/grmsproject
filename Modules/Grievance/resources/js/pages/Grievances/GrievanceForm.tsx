@@ -1,10 +1,10 @@
 import { FileDropzone } from '@/components/file-dropzone';
 import { Select2Field, StatusField, TextField } from '@/components/form-fields';
-import {CheckboxField} from '@/components/form-fields/checkbox-field';
+import { CheckboxField } from '@/components/form-fields/checkbox-field';
 import { FormSection } from '@/components/form-fields/form-section';
 import { PhoneField } from '@/components/form-fields/phone-field';
-import {RadioField} from '@/components/form-fields/radio-field';
-import {SelectField} from '@/components/form-fields/select-field';
+import { RadioField } from '@/components/form-fields/radio-field';
+import { SelectField } from '@/components/form-fields/select-field';
 import { TextareaField } from '@/components/form-fields/textarea-field';
 import { FormLayout } from '@/components/form-layout';
 import { InfoItem } from '@/components/layout/info-item';
@@ -43,24 +43,29 @@ import type {
     InvestigationActivity,
     Option,
 } from '@modules/Grievance/types/grievance';
-import { hasWorkflowValue, isInvestigationActivity } from '@modules/Grievance/utils/workflow';
+import {
+    hasWorkflowValue,
+    isInvestigationActivity,
+} from '@modules/Grievance/utils/workflow';
+import { todayIso } from '@modules/Grievance/utils/dates';
 
 export default function Form({
-                                 grievance = null,
-                                 categories,
-                                 channels,
-                                 districts,
-                                 divisions,
-                                 sections,
-                                 offices = [],
-                                 officers = [],
-                                 workflowStep = null,
-                                 workflowActions = [],
-                                 resolutionDraft = null,
-                             }: GrievanceFormProps) {
+    grievance = null,
+    categories,
+    channels,
+    districts,
+    divisions,
+    sections,
+    offices = [],
+    officers = [],
+    workflowStep = null,
+    workflowActions = [],
+    resolutionDraft = null,
+}: GrievanceFormProps) {
     'use no memo';
 
-    const isEdit = grievance !== null && grievance !== undefined && Boolean(grievance.id);
+    const isEdit =
+        grievance !== null && grievance !== undefined && Boolean(grievance.id);
     const referenceNo = grievance?.reference_no ?? '';
     const { t } = useTranslation();
     const page = usePage();
@@ -72,11 +77,13 @@ export default function Form({
     const isWorkflowApprover =
         !!workflowStep &&
         ((workflowStep.approver_user_id !== null &&
-                workflowStep.approver_user_id === user?.id) ||
+            workflowStep.approver_user_id === user?.id) ||
             (workflowStep.approver_user_id === null &&
                 !!workflowStep.role_name &&
                 roles.includes(workflowStep.role_name)) ||
-            (['prepare_resolution', 'investigation', 'acknowledge'].includes(workflowStep.action_type) &&
+            (['prepare_resolution', 'investigation', 'acknowledge'].includes(
+                workflowStep.action_type,
+            ) &&
                 grievance?.assigned_officer_id === user?.id));
     const canOperateWorkflow =
         !!grievance &&
@@ -85,8 +92,8 @@ export default function Form({
         (grievance.status !== 'resolved' ||
             workflowStep?.action_type === 'monitoring') &&
         (!['prepare_resolution', 'investigation', 'acknowledge'].includes(
-                workflowStep?.action_type ?? '',
-            ) ||
+            workflowStep?.action_type ?? '',
+        ) ||
             grievance.assigned_officer_id === user?.id) &&
         (workflowStep?.action_type !== 'review' ||
             workflowStep.role_name !== 'Helpdesk Officer' ||
@@ -124,21 +131,28 @@ export default function Form({
             .split(',')
             .filter(Boolean),
     });
-    const assignmentAction = [...workflowActions].reverse().find((action) => action.data?.officer_id);
+    const assignmentAction = [...workflowActions]
+        .reverse()
+        .find((action) => action.data?.officer_id);
     const savedInvestigationActivities = workflowActions.flatMap((action) => {
         const activities = action.data?.investigation_activities;
 
         return Array.isArray(activities)
-            ? activities.map((activity, index): InvestigationActivity & {
-                saved_by: string | null;
-                saved_at: string;
-                key: string;
-            } => ({
-                ...(activity as InvestigationActivity),
-                saved_by: action.actor,
-                saved_at: action.created_at,
-                key: `${action.id}-${index}`,
-            }))
+            ? activities.map(
+                  (
+                      activity,
+                      index,
+                  ): InvestigationActivity & {
+                      saved_by: string | null;
+                      saved_at: string;
+                      key: string;
+                  } => ({
+                      ...(activity as InvestigationActivity),
+                      saved_by: action.actor,
+                      saved_at: action.created_at,
+                      key: `${action.id}-${index}`,
+                  }),
+              )
             : [];
     });
 
@@ -174,17 +188,20 @@ export default function Form({
         complainant_address: grievance?.complainant_address ?? '',
         complainant_postcode: grievance?.complainant_postcode ?? '',
         complainant_mobile_phone: grievance?.complainant_mobile_phone ?? '',
-        complainant_acknowledged: grievance?.complainant_acknowledged ? '1' : '0',
+        complainant_acknowledged: grievance?.complainant_acknowledged
+            ? '1'
+            : '0',
         complainant_signature_name: grievance?.complainant_signature_name ?? '',
         complainant_signature_date:
-            grievance?.complainant_signature_date ?? new Date().toISOString().slice(0, 10),
+            grievance?.complainant_signature_date ??
+            new Date().toISOString().slice(0, 10),
         preferred_contact_method: grievance?.preferred_contact_method ?? '',
         informal_resolution_attempted:
             grievance?.informal_resolution_attempted == null
                 ? ''
                 : grievance.informal_resolution_attempted
-                    ? '1'
-                    : '0',
+                  ? '1'
+                  : '0',
         informal_resolution_details:
             grievance?.informal_resolution_details ?? '',
         is_previously_lodged: grievance?.is_previously_lodged ? '1' : '0',
@@ -193,8 +210,8 @@ export default function Form({
             grievance?.lodged_with_other_agency == null
                 ? ''
                 : grievance.lodged_with_other_agency
-                    ? '1'
-                    : '0',
+                  ? '1'
+                  : '0',
         other_agency_name: grievance?.other_agency_name ?? '',
         incident_date: grievance?.incident_date ?? '',
         people_involved: grievance?.people_involved ?? '',
@@ -210,22 +227,25 @@ export default function Form({
         resolution_html: resolutionDraft?.resolution_text ?? '',
         remove_attachment_ids: [],
         officer_id: '',
-        office_id: String(offices.find((office) => office.name === 'Consultant')?.id ?? ''),
+        office_id: String(
+            offices.find((office) => office.name === 'Consultant')?.id ?? '',
+        ),
         officer_role: '',
         investigation_activities: [],
         workflow_decision:
             workflowStep?.action_type === 'informal_resolution'
                 ? 'reject'
                 : workflowStep?.action_type === 'acknowledge' ||
-                (grievance?.status === 'assigned_officer' &&
-                    ['prepare_resolution', 'investigation'].includes(
-                        workflowStep?.action_type ?? '',
-                    ))
-                    ? 'acknowledge'
-                    : 'approve',
+                    (grievance?.status === 'assigned_officer' &&
+                        ['prepare_resolution', 'investigation'].includes(
+                            workflowStep?.action_type ?? '',
+                        ))
+                  ? 'acknowledge'
+                  : 'approve',
         workflow_data: {
             informal_outcome: caseValue('informal_outcome'),
-            registration_outcome: caseValue('registration_outcome') || 'not_resolved',
+            registration_outcome:
+                caseValue('registration_outcome') || 'not_resolved',
             severity: '',
             repeat_case: '',
             requested_remedy: '',
@@ -241,7 +261,8 @@ export default function Form({
             case_received_at:
                 caseValue('case_received_at') ||
                 new Date().toISOString().slice(0, 10),
-            lodged_via: caseValue('lodged_via') || grievance?.channel?.code || '',
+            lodged_via:
+                caseValue('lodged_via') || grievance?.channel?.code || '',
             registered_on_register: caseValue('registered_on_register'),
             registration_not_done_reason: caseValue(
                 'registration_not_done_reason',
@@ -437,14 +458,14 @@ export default function Form({
             complainant_name: isAnonymous
                 ? null
                 : [
-                    formData.complainant_title,
-                    formData.complainant_first_name,
-                    formData.complainant_surname,
-                ]
-                    .filter(Boolean)
-                    .join(' ') ||
-                formData.complainant_name ||
-                null,
+                      formData.complainant_title,
+                      formData.complainant_first_name,
+                      formData.complainant_surname,
+                  ]
+                      .filter(Boolean)
+                      .join(' ') ||
+                  formData.complainant_name ||
+                  null,
             complainant_phone: isAnonymous ? null : formData.complainant_phone,
             complainant_email: isAnonymous ? null : formData.complainant_email,
             complainant_title: isAnonymous ? null : formData.complainant_title,
@@ -464,7 +485,8 @@ export default function Form({
                 ? null
                 : formData.complainant_mobile_phone,
             complainant_acknowledged: formData.complainant_acknowledged === '1',
-            complainant_signature_name: formData.complainant_signature_name || null,
+            complainant_signature_name:
+                formData.complainant_signature_name || null,
             preferred_contact_method: isAnonymous
                 ? null
                 : formData.preferred_contact_method,
@@ -474,9 +496,9 @@ export default function Form({
             metadata:
                 formData.latitude || formData.longitude
                     ? {
-                        latitude: formData.latitude || null,
-                        longitude: formData.longitude || null,
-                    }
+                          latitude: formData.latitude || null,
+                          longitude: formData.longitude || null,
+                      }
                     : null,
             latitude: undefined,
             longitude: undefined,
@@ -523,13 +545,20 @@ export default function Form({
             value: String(officer.id),
             label: officer.name,
         }));
-    const availableAssignmentOffices = workflowStep?.role_name === 'Communication Officer'
-        ? offices.filter((office) => office.name === 'Consultant')
-        : offices;
-    const officeOptions = availableAssignmentOffices.map((office) => ({ value: String(office.id), label: office.name }));
-    const officeUsers = officers.filter((officer) => String(officer.office_id ?? '') === data.office_id);
-    const officerRoleOptions = [...new Set(officeUsers.flatMap((officer) => officer.roles))]
-        .map((role) => ({ value: role, label: role }));
+    const availableAssignmentOffices =
+        workflowStep?.role_name === 'Communication Officer'
+            ? offices.filter((office) => office.name === 'Consultant')
+            : offices;
+    const officeOptions = availableAssignmentOffices.map((office) => ({
+        value: String(office.id),
+        label: office.name,
+    }));
+    const officeUsers = officers.filter(
+        (officer) => String(officer.office_id ?? '') === data.office_id,
+    );
+    const officerRoleOptions = [
+        ...new Set(officeUsers.flatMap((officer) => officer.roles)),
+    ].map((role) => ({ value: role, label: role }));
     const officeRoleUsers = officeUsers
         .filter((officer) => officer.roles.includes(data.officer_role))
         .map((officer) => ({ value: String(officer.id), label: officer.name }));
@@ -569,11 +598,11 @@ export default function Form({
                 const msg =
                     err.code === err.PERMISSION_DENIED
                         ? t(
-                            'Location permission denied. Please enable it in your browser settings.',
-                        )
+                              'Location permission denied. Please enable it in your browser settings.',
+                          )
                         : err.code === err.TIMEOUT
-                            ? t('Location request timed out. Please try again.')
-                            : t('Unable to retrieve location. Please try again.');
+                          ? t('Location request timed out. Please try again.')
+                          : t('Unable to retrieve location. Please try again.');
                 setLocError(msg);
                 setLocating(false);
             },
@@ -593,11 +622,12 @@ export default function Form({
             actionType === 'acknowledge' ||
             (grievance.status === 'assigned_officer' &&
                 actionType === 'prepare_resolution');
-        const selectedWorkflowOutcome = actionType === 'investigation'
-            ? data.workflow_data.investigation_outcome
-            : actionType === 'assign_officer' && isCommunicationOfficerStep
-                ? data.workflow_data.registration_outcome
-                : '';
+        const selectedWorkflowOutcome =
+            actionType === 'investigation'
+                ? data.workflow_data.investigation_outcome
+                : actionType === 'assign_officer' && isCommunicationOfficerStep
+                  ? data.workflow_data.registration_outcome
+                  : '';
         const defaultDecisionLabel = (
             {
                 final_approval: t('Approve and resolve'),
@@ -608,13 +638,19 @@ export default function Form({
                 monitoring: t('Complete monitoring report'),
             } as Record<string, string>
         )[actionType];
-        const decisionLabel = selectedWorkflowOutcome === 'resolved'
-            ? t('Resolved — forward to final review')
-            : selectedWorkflowOutcome === 'not_resolved'
-                ? t(actionType === 'investigation' ? 'Not resolved — escalate to next level' : 'Not resolved — assign to Consultant')
-                : defaultDecisionLabel ?? (workflowStep?.approval_action === 'resolve'
-                ? t('Resolve and close grievance')
-                : t('Forward to next workflow step'));
+        const decisionLabel =
+            selectedWorkflowOutcome === 'resolved'
+                ? t('Resolved — forward to final review')
+                : selectedWorkflowOutcome === 'not_resolved'
+                  ? t(
+                        actionType === 'investigation'
+                            ? 'Not resolved — escalate to next level'
+                            : 'Not resolved — assign to Consultant',
+                    )
+                  : (defaultDecisionLabel ??
+                    (workflowStep?.approval_action === 'resolve'
+                        ? t('Resolve and close grievance')
+                        : t('Forward to next workflow step')));
 
         const yesNo: Option[] = [
             { value: '1', label: t('Yes') },
@@ -644,7 +680,8 @@ export default function Form({
                 ),
             );
         const uploadedActivityFileCount = data.investigation_activities.reduce(
-            (count, activity) => count + (activity.supporting_files?.length ?? 0),
+            (count, activity) =>
+                count + (activity.supporting_files?.length ?? 0),
             0,
         );
         const remainingActivityFileSlots = Math.max(
@@ -653,25 +690,52 @@ export default function Form({
         );
 
         const strategyOptions: Option[] = [
-            { value: 'meeting_with_complainant', label: t('Meeting(s) with complainant') },
+            {
+                value: 'meeting_with_complainant',
+                label: t('Meeting(s) with complainant'),
+            },
             { value: 'internal_review', label: t('Internal review') },
-            { value: 'review_available_material', label: t('Review of available materials/documents') },
-            { value: 'investigation', label: t('Investigation / Site inspection') },
-            { value: 'telephone_interview', label: t('Telephone interview(s) with complainant') },
-            { value: 'interview_relevant_persons', label: t('Interview with relevant persons') },
+            {
+                value: 'review_available_material',
+                label: t('Review of available materials/documents'),
+            },
+            {
+                value: 'investigation',
+                label: t('Investigation / Site inspection'),
+            },
+            {
+                value: 'telephone_interview',
+                label: t('Telephone interview(s) with complainant'),
+            },
+            {
+                value: 'interview_relevant_persons',
+                label: t('Interview with relevant persons'),
+            },
             { value: 'other', label: t('Other') },
         ];
         const recommendationOptions: Option[] = [
-            { value: 'written_verbal_apology', label: t('Written/verbal apology') },
+            {
+                value: 'written_verbal_apology',
+                label: t('Written/verbal apology'),
+            },
             { value: 'explanation', label: t('Explanation') },
-            { value: 'policy_procedure_review', label: t('Policy/procedure review') },
+            {
+                value: 'policy_procedure_review',
+                label: t('Policy/procedure review'),
+            },
             { value: 'change_to_service', label: t('Change to service') },
             { value: 'staff_training', label: t('Staff training') },
             { value: 'other', label: t('Other') },
         ];
         const timeframeOptions: Option[] = [
-            { value: 'standard', label: t('Standard (within 30 working days)') },
-            { value: 'complex', label: t('Complex (more than 30 working days)') },
+            {
+                value: 'standard',
+                label: t('Standard (within 30 working days)'),
+            },
+            {
+                value: 'complex',
+                label: t('Complex (more than 30 working days)'),
+            },
         ];
 
         const officeAssignmentFields = (
@@ -985,7 +1049,7 @@ export default function Form({
 
                         {/* ───────────── DOCUMENTS ───────────── */}
                         <TabsContent value="documents" className="mt-4">
-                            <Panel title={t('Original documents and evidence')}>
+                            <Panel title={t('Original Documents & Evidence')}>
                                 {(grievance.attachments ?? []).length === 0 ? (
                                     <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
                                         {t(
@@ -4071,6 +4135,7 @@ export default function Form({
                         id="incident_date"
                         label={t('Incident date')}
                         type="date"
+                        max={todayIso()}
                         value={data.incident_date}
                         onChange={(value) => setData('incident_date', value)}
                         error={errors.incident_date}

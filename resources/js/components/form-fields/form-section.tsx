@@ -4,7 +4,7 @@ export function FormSection({
     columns = true,
     compact = false,
 }: {
-    title?: string;
+    title?: React.ReactNode;
     children: React.ReactNode;
     columns?: boolean;
     compact?: boolean;

@@ -31,10 +31,10 @@ export function FieldWrapper({
                 {label}
                 {required && <span className="text-destructive"> *</span>}
             </Label>
+            {children}
             {helperText && (
                 <p className="text-xs text-muted-foreground">{helperText}</p>
             )}
-            {children}
             {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
     );

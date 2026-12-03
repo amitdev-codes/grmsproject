@@ -42,7 +42,7 @@ class GrievanceController extends Controller
     {
         $listType = $request->query('list');
         $user = $request->user();
-        $isAdmin = $user->hasAnyRole(['Admin', 'Super Admin']);
+        $isAdmin = $user->hasAnyRole(['Admin', 'IT Admin', 'Super Admin']);
         $canViewRegion = $user->can('grievances.view_region') && $user->division_id !== null;
         $isDirectorResolvedList = $listType === 'resolved' && $user->hasRole('Director');
         $isGrievanceManagerResolvedList = $listType === 'resolved' && $user->hasRole('Grievance Manager');
@@ -105,7 +105,7 @@ class GrievanceController extends Controller
 
         if ($isAdminList) {
             if ($listType === 'pending') {
-                $filters['exclude_statuses'] = ['resolved', 'closed', 'rejected'];
+                $filters['exclude_statuses'] = ['resolved', 'closed'];
             } elseif ($listType === 'resolved') {
                 $filters['status'] = $listType === 'resolved' ? ['resolved', 'closed'] : 'rejected';
 
@@ -120,7 +120,7 @@ class GrievanceController extends Controller
             }
             $listTitle = ucfirst($listType).' Grievances';
         } elseif ($listType === 'forwarded') {
-            if ($user->hasAnyRole(['Admin', 'Super Admin'])) {
+            if ($user->hasAnyRole(['Admin', 'IT Admin', 'Super Admin'])) {
                 abort(403);
             }
 
@@ -143,6 +143,7 @@ class GrievanceController extends Controller
             'division',
             'section',
             'project.projectType',
+            'sourceGrievance',
         ]);
         $this->attachWorkflowRecipients($grievances);
 
@@ -250,7 +251,7 @@ class GrievanceController extends Controller
             //        return Inertia::render('Grievance::Grievances/GrievanceForm', [
             'grievance' => null,
             'channels' => GrievanceChannel::active()->get(['id', 'code', 'name']),
-            'categories' => GrievanceCategory::active()->get(['id', 'code', 'name_en']),
+            'categories' => GrievanceCategory::active()->get(['id', 'code', 'name_en', 'name_st']),
             'districts' => District::orderBy('name')->get(['id', 'code', 'name']),
             'divisions' => Division::orderBy('name')->get(['id', 'code', 'name']),
             'sections' => Section::orderBy('name')->get(['id', 'code', 'name']),
@@ -317,7 +318,7 @@ class GrievanceController extends Controller
 
     public function edit(Request $request, Grievance $grievance): Response|RedirectResponse
     {
-        abort_if($request->user()->hasAnyRole(['Admin', 'Super Admin']), 403);
+        abort_if($request->user()->hasAnyRole(['Admin', 'IT Admin', 'Super Admin']), 403);
         $this->ensureRegionAccess($request, $grievance);
 
         return $this->renderReview($request, $grievance, false);
@@ -330,7 +331,7 @@ class GrievanceController extends Controller
             && $user->division_id !== null
             && ((int) $grievance->division_id === (int) $user->division_id
                 || $grievance->project()->where('division_id', $user->division_id)->exists());
-        $isAdmin = $user->hasAnyRole(['Admin', 'Super Admin']);
+        $isAdmin = $user->hasAnyRole(['Admin', 'IT Admin', 'Super Admin']);
         $canViewTerminal = in_array($grievance->status, ['resolved', 'closed'], true);
         abort_unless($canViewTerminal || $regionScoped || $isAdmin, 404);
 
@@ -537,7 +538,7 @@ class GrievanceController extends Controller
 
     public function update(UpdateGrievanceRequest $request, Grievance $grievance): RedirectResponse
     {
-        abort_if($request->user()->hasAnyRole(['Admin', 'Super Admin']), 403);
+        abort_if($request->user()->hasAnyRole(['Admin', 'IT Admin', 'Super Admin']), 403);
 
         $data = $request->safe()->except(['attachments', 'remove_attachment_ids']);
         $this->ensureRegionAccess($request, $grievance);
@@ -578,7 +579,7 @@ class GrievanceController extends Controller
 
         return $user !== null
             && $user->can('grievances.delete')
-            && $user->hasAnyRole(['Admin', 'Super Admin']);
+            && $user->hasAnyRole(['Admin', 'IT Admin', 'Super Admin']);
     }
 
     private function ensureRegionAccess(Request $request, Grievance $grievance): void

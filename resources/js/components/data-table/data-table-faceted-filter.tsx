@@ -36,9 +36,9 @@ export function DataTableFacetedFilter({ title, options, selected, onChange }: D
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 border-dashed">
-          <PlusCircle className="mr-2 h-4 w-4" />
-          {title}
+        <Button variant="outline" size="sm" className="h-8 max-w-full min-w-0 border-dashed">
+          <PlusCircle className="mr-2 h-4 w-4 shrink-0" />
+          <span className="truncate">{title}</span>
           {selectedSet.size > 0 && (
             <>
               <Separator orientation="vertical" className="mx-2 h-4" />

@@ -36,44 +36,14 @@ export function CategoryStep({
             setFields({ latitude, longitude }),
         [setFields],
     );
-    const setCurrentLocation = useCallback(
-        async (latitude: string, longitude: string) => {
-            setCoords(latitude, longitude);
-
-            const query = new URLSearchParams({ latitude, longitude });
-            const response = await fetch(
-                `/grievances/district-from-location?${query}`,
-                { headers: { Accept: 'application/json' } },
-            );
-
-            if (!response.ok) {
-                const result = (await response.json().catch(() => null)) as {
-                    message?: string;
-                } | null;
-
-                throw new Error(
-                    result?.message ??
-                        'Coordinates were saved, but the district could not be identified. Please select it manually.',
-                );
-            }
-
-            const result = (await response.json()) as {
-                data?: { district_id?: number };
-            };
-
-            if (result.data?.district_id) {
-                setField('district_id', result.data.district_id);
-            }
-        },
-        [setCoords, setField],
-    );
-    const geo = useGeolocation(setCurrentLocation);
+    const geo = useGeolocation(setCoords);
 
     return (
         <div className="space-y-6">
             <div>
                 <Label className="mb-2 block text-sm font-semibold">
-                    {gp.category}<RequiredMark />
+                    {gp.category}
+                    <RequiredMark />
                 </Label>
                 <Select
                     value={
@@ -168,7 +138,8 @@ export function CategoryStep({
                         className="mb-2 block text-xs font-medium"
                         style={{ color: 'var(--text-secondary)' }}
                     >
-                        {gp.district}<RequiredMark />
+                        {gp.district}
+                        <RequiredMark />
                     </Label>
                     <div className="flex flex-wrap gap-2">
                         {districts.map((d) => {

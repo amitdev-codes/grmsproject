@@ -172,6 +172,11 @@ class Grievance extends Model implements Auditable, HasMedia
         return $this->belongsTo(Project::class);
     }
 
+    public function sourceGrievance(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'source_grievance_id');
+    }
+
     public function assignedOfficer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_officer_id');

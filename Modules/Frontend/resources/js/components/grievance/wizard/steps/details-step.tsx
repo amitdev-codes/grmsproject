@@ -21,6 +21,10 @@ export function DetailsStep({
     const gp = useGrievanceText();
     const { categories } = useGrievanceMeta();
     const { lang } = useI18n();
+    const currentDate = new Date();
+    const maxIncidentDate = `${currentDate.getFullYear()}-${String(
+        currentDate.getMonth() + 1,
+    ).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
 
     const speech = useSpeechToText(
         lang === 'st' ? 'st-LS' : 'en-ZA',
@@ -47,6 +51,7 @@ export function DetailsStep({
                 <DatePicker
                     id="incidentDate"
                     value={form.incident_date}
+                    max={maxIncidentDate}
                     onChange={(v: string) => setField('incident_date', v)}
                 />
             </div>
@@ -103,12 +108,19 @@ export function DetailsStep({
 
                 <Textarea
                     value={form.description}
-                    onChange={(e) => setField('description', e.target.value.slice(0, 500))}
+                    onChange={(e) =>
+                        setField('description', e.target.value.slice(0, 500))
+                    }
                     placeholder={gp.describePlaceholder}
                     className="min-h-35"
                     maxLength={500}
                 />
-                <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 500 characters.</p>
+                <p
+                    className="mt-1 text-xs"
+                    style={{ color: 'var(--text-secondary)' }}
+                >
+                    Maximum 500 characters.
+                </p>
                 <p
                     className="mt-1 text-xs"
                     style={{ color: 'var(--text-secondary)' }}
@@ -133,13 +145,21 @@ export function DetailsStep({
                     id="peopleInvolved"
                     value={form.people_involved}
                     onChange={(e) =>
-                        setField('people_involved', e.target.value.slice(0, 500))
+                        setField(
+                            'people_involved',
+                            e.target.value.slice(0, 500),
+                        )
                     }
                     placeholder={gp.peopleInvolvedPlaceholder}
                     className="min-h-20"
                     maxLength={500}
                 />
-                <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 500 characters.</p>
+                <p
+                    className="mt-1 text-xs"
+                    style={{ color: 'var(--text-secondary)' }}
+                >
+                    Maximum 500 characters.
+                </p>
             </div>
 
             <div>
@@ -153,13 +173,21 @@ export function DetailsStep({
                     id="requestedResolution"
                     value={form.requested_resolution}
                     onChange={(e) =>
-                        setField('requested_resolution', e.target.value.slice(0, 500))
+                        setField(
+                            'requested_resolution',
+                            e.target.value.slice(0, 500),
+                        )
                     }
                     placeholder={gp.requestedResolutionPlaceholder}
                     className="min-h-20"
                     maxLength={500}
                 />
-                <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 500 characters.</p>
+                <p
+                    className="mt-1 text-xs"
+                    style={{ color: 'var(--text-secondary)' }}
+                >
+                    Maximum 500 characters.
+                </p>
             </div>
 
             {category?.form_fields?.map((f) => (
@@ -173,7 +201,12 @@ export function DetailsStep({
                         placeholder={f.placeholder}
                         maxLength={50}
                     />
-                    <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 50 characters.</p>
+                    <p
+                        className="mt-1 text-xs"
+                        style={{ color: 'var(--text-secondary)' }}
+                    >
+                        Maximum 50 characters.
+                    </p>
                 </div>
             ))}
         </div>

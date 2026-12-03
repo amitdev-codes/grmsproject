@@ -28,17 +28,6 @@ export function HelpdeskReviewStep() {
                 ]}
             />
             <WfSelect
-                name="registered_on_register"
-                label={t('Has the grievance been registered?')}
-                options={yesNo}
-            />
-            {wd.registered_on_register === '0' && (
-                <WfText
-                    name="registration_not_done_reason"
-                    label={t('If no, why not?')}
-                />
-            )}
-            <WfSelect
                 name="grievance_type"
                 label={t('Type of grievance')}
                 options={[

@@ -54,7 +54,6 @@ export default function RegisterForm({
 }: RegisterFormProps) {
     const { t } = useTranslation();
     const { yesNo } = useGrievanceOptions();
-
     const {
         data,
         setData,
@@ -102,32 +101,15 @@ export default function RegisterForm({
         attachments: [],
     });
 
-    const geo = useGeolocation(async (latitude, longitude) => {
-        setData((cur) => ({ ...cur, latitude, longitude }));
+    const updateLocation = (latitude: string, longitude: string) => {
+        setData((cur) => ({
+            ...cur,
+            latitude,
+            longitude,
+        }));
+    };
 
-        try {
-            const query = new URLSearchParams({ latitude, longitude });
-            const response = await fetch(
-                `/grievances/district-from-location?${query}`,
-                { headers: { Accept: 'application/json' } },
-            );
-
-            if (response.ok) {
-                const result = (await response.json()) as {
-                    data?: { district_id?: number };
-                };
-
-                if (result.data?.district_id) {
-                    setData((cur) => ({
-                        ...cur,
-                        district_id: String(result.data?.district_id),
-                    }));
-                }
-            }
-        } catch {
-            // Ignore — the officer can pick the district manually.
-        }
-    });
+    const geo = useGeolocation(updateLocation);
 
     const isAnonymous = data.is_anonymous === '1';
 
@@ -144,10 +126,18 @@ export default function RegisterForm({
         extra: Partial<ComponentProps<typeof TextField>> = {},
     ) => <TextField {...bind(name)} label={label} {...extra} />;
 
-    const categoryOptions = categories.map((c) => ({
-        value: String(c.id),
-        label: c.is_sensitive ? `${c.name_en} (Sensitive)` : c.name_en,
-    }));
+    const categoryOptions = categories.map((category) => {
+        const label = category.name_st
+            ? `${category.name_en} / ${category.name_st}`
+            : category.name_en;
+
+        return {
+            value: String(category.id),
+            label: category.is_sensitive
+                ? `${label} (${t('Sensitive')})`
+                : label,
+        };
+    });
     const channelOptions = channels.map((c) => ({
         value: String(c.id),
         label: c.name,
@@ -248,13 +238,18 @@ export default function RegisterForm({
             onSubmit={submit}
             processing={processing}
             submitLabel={t('Register Grievance')}
-            submitDisabled={data.complainant_acknowledged !== '1'}
         >
             <Panel
                 title={t('Category and place')}
-                className="col-span-full"
+                className="col-span-full bg-sky-50/50 dark:bg-sky-950/10"
             >
                 <div className="space-y-4">
+                    {text('incident_date', t('Incident date'), {
+                        type: 'date',
+                        required: true,
+                        max: todayIso(),
+                    })}
+
                     <Select2Field
                         {...bind('grievance_category_id')}
                         onChange={handleCategoryChange}
@@ -319,12 +314,12 @@ export default function RegisterForm({
                                             key={d.id}
                                             type="button"
                                             aria-pressed={selected}
-                                            onClick={() =>
+                                            onClick={() => {
                                                 setData(
                                                     'district_id',
                                                     String(d.id),
-                                                )
-                                            }
+                                                );
+                                            }}
                                             className="rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors"
                                             style={{
                                                 borderColor: selected
@@ -382,10 +377,7 @@ export default function RegisterForm({
                                 <Input
                                     value={data.latitude}
                                     onChange={(event) =>
-                                        setData(
-                                            'latitude',
-                                            event.target.value,
-                                        )
+                                        setData('latitude', event.target.value)
                                     }
                                     placeholder="-29.316700"
                                     className="font-mono text-xs"
@@ -398,10 +390,7 @@ export default function RegisterForm({
                                 <Input
                                     value={data.longitude}
                                     onChange={(event) =>
-                                        setData(
-                                            'longitude',
-                                            event.target.value,
-                                        )
+                                        setData('longitude', event.target.value)
                                     }
                                     placeholder="27.483300"
                                     className="font-mono text-xs"
@@ -416,13 +405,7 @@ export default function RegisterForm({
                             <GisLocationPicker
                                 latitude={data.latitude}
                                 longitude={data.longitude}
-                                onLocationSelect={(latitude, longitude) =>
-                                    setData((cur) => ({
-                                        ...cur,
-                                        latitude,
-                                        longitude,
-                                    }))
-                                }
+                                onLocationSelect={updateLocation}
                             />
                         </div>
                     </div>
@@ -431,14 +414,9 @@ export default function RegisterForm({
 
             <Panel
                 title={t('Incident and resolution — Appendix 3')}
-                className="col-span-full"
+                className="col-span-full bg-violet-50/40 dark:bg-violet-950/10"
             >
                 <div className="space-y-4">
-                    {text('incident_date', t('Incident date'), {
-                        type: 'date',
-                        required: true,
-                    })}
-
                     <div
                         className={
                             data.informal_resolution_attempted === '1'
@@ -505,7 +483,7 @@ export default function RegisterForm({
 
             <Panel
                 title={t('Evidence Attachments')}
-                className="col-span-full"
+                className="col-span-full bg-amber-50/40 dark:bg-amber-950/10"
             >
                 <div className="space-y-3">
                     <FileDropzone
@@ -535,7 +513,7 @@ export default function RegisterForm({
 
             <Panel
                 title={t('Complainant details — Appendix 3')}
-                className="col-span-full"
+                className="col-span-full bg-emerald-50/40 dark:bg-emerald-950/10"
             >
                 <StatusField
                     id="is_anonymous"
@@ -607,7 +585,7 @@ export default function RegisterForm({
 
             <Panel
                 title={t('Complainant acknowledgement — Appendix 3')}
-                className="col-span-full"
+                className="col-span-full bg-indigo-50/40 dark:bg-indigo-950/10"
             >
                 <label className="flex cursor-pointer items-start gap-3 text-sm">
                     <input

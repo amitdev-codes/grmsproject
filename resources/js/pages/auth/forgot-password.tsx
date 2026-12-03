@@ -15,6 +15,7 @@ import {
     useI18n,
     LanguageToggle,
     PRODUCT_NAME,
+    SYSTEM_FULL_NAME_EN,
     useApplicationSettings,
 } from '@modules/Frontend/pages/site-shared';
 import type { Lang } from '@modules/Frontend/pages/site-shared';
@@ -26,27 +27,26 @@ type Props = {
 function ForgotPasswordContent({ status }: Props) {
     const { t } = useI18n();
     const settings = useApplicationSettings();
+    const configuredProjectName = settings.project_name?.trim();
+    const projectName =
+        !configuredProjectName || configuredProjectName.toLowerCase() === 'grms'
+            ? SYSTEM_FULL_NAME_EN
+            : configuredProjectName;
 
     return (
         <>
-            <Head title={t.auth.forgotPassword.headTitle} />
+            {/* <Head title={t.auth.forgotPassword.headTitle} /> */}
 
             <div className="relative">
-                <div className="absolute top-0 right-0">
-                    <LanguageToggle />
-                </div>
-
                 <div className="flex flex-col items-center gap-2">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-col items-center gap-2 text-center">
                         <img
-                            src="/logo.png"
-                            alt={settings.short_name ?? PRODUCT_NAME}
-                            className="h-9 w-9 rounded-sm object-contain"
+                            src={settings.logo_url ?? '/logo.png'}
+                            alt={projectName}
+                            className="h-19.5 w-26.5 rounded-lg bg-white object-contain p-1.5"
                         />
-                        <span className="font-display text-lg font-semibold tracking-tight text-foreground">
-                            {settings.short_name ??
-                                settings.project_name ??
-                                PRODUCT_NAME}
+                        <span className="max-w-full text-center font-display text-xl font-semibold tracking-tight text-foreground">
+                            {projectName}
                         </span>
                     </div>
                 </div>
@@ -70,10 +70,7 @@ function ForgotPasswordContent({ status }: Props) {
                 </div>
             )}
 
-            <Form
-                {...email.form()}
-                className="mt-6 flex flex-col gap-6"
-            >
+            <Form {...email.form()} className="mt-6 flex flex-col gap-6">
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
@@ -131,8 +128,3 @@ export default function ForgotPassword(props: Props) {
         </LanguageContext.Provider>
     );
 }
-
-ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
-};

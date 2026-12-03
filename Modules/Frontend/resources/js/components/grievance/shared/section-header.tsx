@@ -26,8 +26,8 @@ export function SectionHeader({
                 {title}
             </h1>
             <p
-                className="mx-auto max-w-lg text-sm"
-                style={{ color: 'var(--text-secondary)' }}
+                className="mx-auto max-w-lg text-sm leading-relaxed font-semibold"
+                style={{ color: 'var(--text-primary)' }}
             >
                 {sub}
             </p>

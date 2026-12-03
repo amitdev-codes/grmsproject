@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Setting\Http\Controllers\ApplicationSettingController;
 use Modules\Setting\Http\Controllers\ApplicationTranslationController;
+use Modules\Setting\Http\Controllers\ContactMessageController;
 use Modules\Setting\Http\Controllers\EmailSettingController;
 use Modules\Setting\Http\Controllers\GrievanceIntakeSecuritySettingController;
 use Modules\Setting\Http\Controllers\OptimizeAppController;
@@ -10,6 +11,15 @@ use Modules\Setting\Http\Controllers\ProfileUpdateController;
 use Modules\Setting\Http\Controllers\SmsSettingController;
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('contact-messages', [ContactMessageController::class, 'index'])
+        ->middleware('permission:contacts.view')->name('contact-messages.index');
+    Route::get('contact-messages/{contactMessage}', [ContactMessageController::class, 'show'])
+        ->middleware('permission:contacts.view')->name('contact-messages.show');
+    Route::get('contact-messages/{contactMessage}/edit', [ContactMessageController::class, 'edit'])
+        ->middleware('permission:contacts.edit')->name('contact-messages.edit');
+    Route::put('contact-messages/{contactMessage}', [ContactMessageController::class, 'update'])
+        ->middleware('permission:contacts.edit')->name('contact-messages.update');
+
     Route::get('edit-profile', [ProfileUpdateController::class, 'edit'])->name('profile.edit');
     Route::patch('update-profile', [ProfileUpdateController::class, 'update'])->name('profile.update');
 

@@ -276,6 +276,25 @@ export interface Translations {
         statusPending: string;
         unresolved: string;
         resolvedLabel: string;
+        reportByChannels: string;
+        complaintsByChannel: string;
+        complaints: string;
+        monthByMonth: string;
+        reportByCategory: string;
+        complaintsByCategory: string;
+        reportByRegions: string;
+        grievancesByDistrict: string;
+        pendingVsResolved: string;
+        reportByProjects: string;
+        projectsByRegion: string;
+        projects: string;
+        overallTotals: string;
+        total: string;
+        pending: string;
+        download: string;
+        csv: string;
+        png: string;
+        jpeg: string;
     };
     problem: {
         heading: string;
@@ -288,10 +307,52 @@ export interface Translations {
         sub: string;
         items: { title: string; desc: string }[];
     };
-    how: { heading: string; steps: { title: string; desc: string }[] };
+    how: { heading: string; journey: string; steps: { title: string; desc: string }[] };
     audiences: { heading: string; tabs: { label: string; points: string[] }[] };
     security: { heading: string; items: { title: string; desc: string }[] };
     cta: { heading: string; sub: string; button: string };
+    gallery: {
+        label: string;
+        slides: { caption: string; category: string }[];
+        showImage: string;
+        showCategory: string;
+    };
+    track: {
+        intro: string;
+        privacy: string;
+        searchLabel: string;
+        searchPlaceholder: string;
+        searchButton: string;
+        notFound: string;
+        notFoundHelp: string;
+        formalReference: string;
+        handledBy: string;
+        timeline: string;
+        filesSubmitted: string;
+        messages: string;
+        noMessages: string;
+        replyPlaceholder: string;
+        send: string;
+        noMoreMessages: string;
+        you: string;
+        officer: string;
+        messageFailed: string;
+        closedMessage: string;
+        pastDue: string;
+        targetResponse: string;
+        resolutionRecorded: string;
+        resolved: string;
+        yourResponse: string;
+        satisfied: string;
+        notSatisfied: string;
+        acknowledgementRecorded: string;
+        satisfactionQuestion: string;
+        responseFailed: string;
+        escalation: string;
+        current: string;
+        priority: Record<string, string>;
+        status: Record<string, { label: string; description: string }>;
+    };
     combobox: {
         placeholder: string;
         searchPlaceholder: string;
@@ -359,6 +420,23 @@ export interface Translations {
             submit: string;
             haveAccount: string;
             signIn: string;
+        };
+        forgotPassword: {
+            headTitle: string;
+            title: string;
+            subtitle: string;
+            emailLabel: string;
+            submit: string;
+            backToLogin: string;
+        };
+        resetPassword: {
+            headTitle: string;
+            title: string;
+            subtitle: string;
+            emailLabel: string;
+            passwordLabel: string;
+            confirmPasswordLabel: string;
+            submit: string;
         };
     };
     grievancePage: {
@@ -537,6 +615,25 @@ export const translations: Record<Lang, Translations> = {
             statusPending: 'Pending',
             unresolved: 'Unresolved',
             resolvedLabel: 'Resolved',
+            reportByChannels: 'Report by channels / month',
+            complaintsByChannel: 'Complaints by channel',
+            complaints: 'Complaints',
+            monthByMonth: 'month by month',
+            reportByCategory: 'Report by category / year',
+            complaintsByCategory: 'Complaints by category',
+            reportByRegions: 'Report by region / district',
+            grievancesByDistrict: 'Grievances by district',
+            pendingVsResolved: 'Pending vs resolved by district',
+            reportByProjects: 'Report by projects',
+            projectsByRegion: 'Projects by region',
+            projects: 'Projects',
+            overallTotals: 'Overall totals',
+            total: 'Total',
+            pending: 'Pending',
+            download: 'Download',
+            csv: 'CSV (.csv)',
+            png: 'PNG (.png)',
+            jpeg: 'JPEG (.jpg)',
         },
         problem: {
             heading: 'The gap between a complaint and a resolution',
@@ -589,6 +686,7 @@ export const translations: Record<Lang, Translations> = {
         },
         how: {
             heading: `How a grievance moves through ${PRODUCT_NAME}`,
+            journey: 'GRMS case journey',
             steps: [
                 {
                     title: 'Submit',
@@ -671,6 +769,75 @@ export const translations: Record<Lang, Translations> = {
             sub: "File a grievance in minutes, or sign in to track a case you've already submitted.",
             button: 'File a grievance',
         },
+        gallery: {
+            label: 'Lesotho roads',
+            slides: [
+                { caption: 'Mountain roads of Lesotho', category: 'Roads and maintenance' },
+                { caption: 'Roads connecting communities', category: 'Land and resettlement' },
+                { caption: 'Lesotho road infrastructure', category: 'Water and sanitation' },
+                { caption: 'Community access roads', category: 'Environment' },
+                { caption: 'Rural road upgrades', category: 'Community services' },
+            ],
+            showImage: 'Show road image :number',
+            showCategory: 'Show :category',
+        },
+        track: {
+            intro: 'Enter a tracking number, formal reference, phone or email to see the grievance status and updates.',
+            privacy: 'Your information is kept confidential and only shared with the office handling your case.',
+            searchLabel: 'Tracking number, grievance reference, phone or email',
+            searchPlaceholder: 'Enter TRK/GRM number, filing phone or email',
+            searchButton: 'Track',
+            notFound: "We couldn't find a grievance matching those details.",
+            notFoundHelp: 'Search using a tracking number, formal grievance reference, or the phone or email used when filing. If a phone or email matches multiple grievances, search by the specific grievance number.',
+            formalReference: 'Formal reference:',
+            handledBy: 'Handled by',
+            timeline: 'Case timeline',
+            filesSubmitted: 'Files submitted',
+            messages: 'Messages',
+            noMessages: 'No messages yet.',
+            replyPlaceholder: 'Write a reply...',
+            send: 'Send',
+            noMoreMessages: 'This case is closed and no longer accepting messages.',
+            you: 'You',
+            officer: 'Officer',
+            messageFailed: 'Your message could not be sent.',
+            closedMessage: 'This case is closed and no longer accepting messages.',
+            pastDue: 'This case is past its target response date (:date).',
+            targetResponse: 'Target response by :date — :days day(s) left.',
+            resolutionRecorded: 'Resolution recorded',
+            resolved: 'Resolved :date',
+            yourResponse: 'Your response:',
+            satisfied: 'Satisfied',
+            notSatisfied: 'Not satisfied',
+            acknowledgementRecorded: 'Thank you. Your acknowledgement has been recorded',
+            satisfactionQuestion: 'Are you satisfied with the outcome of your grievance?',
+            responseFailed: 'Unable to record your response. Please try again.',
+            escalation: 'Escalated to :level on :date: :reason',
+            current: 'Current',
+            priority: {
+                high: 'High priority',
+                medium: 'Medium priority',
+                normal: 'Normal priority',
+                low: 'Low priority',
+                sensitive: 'Sensitive',
+            },
+            status: {
+                submitted: { label: 'Submitted', description: 'Received and waiting to be reviewed.' },
+                acknowledged: { label: 'Acknowledged', description: 'A district officer has reviewed your case.' },
+                allocated_division: { label: 'Allocated to division', description: 'Sent to the responsible division.' },
+                allocated_section: { label: 'Allocated to section', description: 'Sent to the responsible section.' },
+                reallocation_required: { label: 'Reallocation required', description: 'The case is being reassigned to the appropriate office.' },
+                assigned_officer: { label: 'Assigned to officer', description: 'An investigating officer has been assigned.' },
+                assigned: { label: 'Assigned', description: 'Assigned to the responsible office.' },
+                in_progress: { label: 'In progress', description: 'Work on your case is underway.' },
+                pending_approval: { label: 'Pending final approval', description: 'The case is awaiting final approval.' },
+                escalated: { label: 'Escalated', description: 'Raised to a higher office for action.' },
+                resolved: { label: 'Resolved', description: 'An outcome has been recorded for your case.' },
+                closed: { label: 'Closed', description: 'This case is closed.' },
+                rejected: { label: 'Rejected', description: 'This case could not be actioned. See the note below.' },
+                reopened: { label: 'Reopened', description: 'This case has been reopened for further action.' },
+            },
+        },
         combobox: {
             placeholder: 'Select a category…',
             searchPlaceholder: 'Search categories…',
@@ -749,8 +916,8 @@ export const translations: Record<Lang, Translations> = {
             login: {
                 headTitle: 'Log in',
                 title: 'Log in to your account',
-                subtitle: 'Enter your email and password below to log in',
-                emailLabel: 'Email address',
+                subtitle: 'Enter your username or email and password below to log in',
+                emailLabel: 'Username or Email address',
                 passwordLabel: 'Password',
                 forgotPassword: 'Forgot your password?',
                 rememberMe: 'Remember me',
@@ -769,6 +936,23 @@ export const translations: Record<Lang, Translations> = {
                 submit: 'Create account',
                 haveAccount: 'Already have an account?',
                 signIn: 'Log in',
+            },
+            forgotPassword: {
+                headTitle: 'Forgot password',
+                title: 'Forgot your password?',
+                subtitle: 'Enter your email address and we will send you a link to reset your password',
+                emailLabel: 'Email address',
+                submit: 'Send reset link',
+                backToLogin: 'Back to login',
+            },
+            resetPassword: {
+                headTitle: 'Reset password',
+                title: 'Reset your password',
+                subtitle: 'Enter your new password below',
+                emailLabel: 'Email address',
+                passwordLabel: 'New password',
+                confirmPasswordLabel: 'Confirm new password',
+                submit: 'Reset password',
             },
         },
         grievancePage: {
@@ -986,6 +1170,25 @@ export const translations: Record<Lang, Translations> = {
             statusPending: 'Tse emetseng',
             unresolved: 'Tse sa rarolloang',
             resolvedLabel: 'Tse rarolotsoeng',
+            reportByChannels: 'Tlaleho ka mocha / khoeli',
+            complaintsByChannel: 'Litletlebo ka mocha',
+            complaints: 'Litletlebo',
+            monthByMonth: 'khoeli le khoeli',
+            reportByCategory: 'Tlaleho ka sehlopha / selemo',
+            complaintsByCategory: 'Litletlebo ka sehlopha',
+            reportByRegions: 'Tlaleho ka sebaka / setereke',
+            grievancesByDistrict: 'Litletlebo ka setereke',
+            pendingVsResolved: 'Tse emetseng le tse rarolotsoeng ka setereke',
+            reportByProjects: 'Tlaleho ka merero',
+            projectsByRegion: 'Merero ka sebaka',
+            projects: 'Merero',
+            overallTotals: 'Kakaretso',
+            total: 'Kakaretso',
+            pending: 'Tse emetseng',
+            download: 'Khoasolla',
+            csv: 'CSV (.csv)',
+            png: 'PNG (.png)',
+            jpeg: 'JPEG (.jpg)',
         },
         problem: {
             heading: 'Sekhala pakeng tsa tletlebo le tharollo',
@@ -1038,6 +1241,7 @@ export const translations: Record<Lang, Translations> = {
         },
         how: {
             heading: `Kamoo tletlebo e tsamaeang ka ${PRODUCT_NAME}`,
+            journey: 'Leeto la nyeoe ea GRMS',
             steps: [
                 {
                     title: 'Romela',
@@ -1121,6 +1325,75 @@ export const translations: Record<Lang, Translations> = {
             sub: 'Ngola tletlebo ka metsotso, kapa u kene ho latela nyeoe eo u seng u e ile ua e romela.',
             button: 'Ngola tletlebo',
         },
+        gallery: {
+            label: 'Litsela tsa Lesotho',
+            slides: [
+                { caption: 'Litsela tsa lithaba tsa Lesotho', category: 'Litsela le tlhokomelo' },
+                { caption: 'Litsela tse kopanyang metse', category: 'Mobu le phalliso' },
+                { caption: 'Meaho ea litsela Lesotho', category: 'Metsi le tsamaiso ea likhoerekhoere' },
+                { caption: 'Litsela tsa phihlello ea sechaba', category: 'Tikoloho' },
+                { caption: 'Ntlafatso ea litsela tsa mahaeng', category: 'Litšebeletso tsa sechaba' },
+            ],
+            showImage: 'Bontša setšoantšo sa tsela :number',
+            showCategory: 'Bontša :category',
+        },
+        track: {
+            intro: 'Kenya nomoro ea ho latela, tšupiso ea tletlebo, mohala kapa imeile ho bona boemo le lintlafatso tsa tletlebo.',
+            privacy: 'Lintlha tsa hau li bolokoa e le lekunutu ’me li arolelanoa feela le ofisi e sebetsanang le nyeoe ea hau.',
+            searchLabel: 'Nomoro ea ho latela, tšupiso ea tletlebo, mohala kapa imeile',
+            searchPlaceholder: 'Kenya nomoro ea TRK/GRM, mohala kapa imeile eo u e sebelisitseng ha u kenya tletlebo',
+            searchButton: 'Latela',
+            notFound: 'Ha rea fumana tletlebo e lumellanang le lintlha tseo.',
+            notFoundHelp: 'Batla ka nomoro ea ho latela, tšupiso ea tletlebo, kapa mohala kapa imeile e sebelisitsoeng ha ho ne ho kenngoa tletlebo. Ha mohala kapa imeile e lumellana le litletlebo tse ngata, sebelisa nomoro e ikhethileng ea tletlebo.',
+            formalReference: 'Tšupiso ea semmuso:',
+            handledBy: 'E sebetsoa ke',
+            timeline: 'Tatelano ea nyeoe',
+            filesSubmitted: 'Lifaele tse rometsoeng',
+            messages: 'Melaetsa',
+            noMessages: 'Ha ho na melaetsa hajoale.',
+            replyPlaceholder: 'Ngola karabo...',
+            send: 'Romela',
+            noMoreMessages: 'Nyeoe ena e koetsoe, ha e sa amohela melaetsa.',
+            you: 'Uena',
+            officer: 'Ofisiri',
+            messageFailed: 'Molaetsa oa hau ha oa romeloa. Leka hape.',
+            closedMessage: 'Nyeoe ena e koetsoe, ha e sa amohela melaetsa.',
+            pastDue: 'Nako e reriloeng ea ho araba nyeoe ena e fetile (:date).',
+            targetResponse: 'Karabo e reretsoe ka :date — ho setse matsatsi a :days.',
+            resolutionRecorded: 'Tharollo e tlalehiloe',
+            resolved: 'E rarollotsoe ka :date',
+            yourResponse: 'Karabo ea hau:',
+            satisfied: 'Ke khotsofetse',
+            notSatisfied: 'Ha kea khotsofala',
+            acknowledgementRecorded: 'Kea leboha. Kamohelo ea hau e tlalehiloe',
+            satisfactionQuestion: 'Na u khotsofetse ke sephetho sa tletlebo ea hau?',
+            responseFailed: 'Karabo ea hau ha ea tlalehoa. Ka kopo, leka hape.',
+            escalation: 'E phahamiselitsoe ho :level ka :date: :reason',
+            current: 'Hajoale',
+            priority: {
+                high: 'Bohlokoa haholo',
+                medium: 'Bohlokoa bo mahareng',
+                normal: 'Bo tloaelehileng',
+                low: 'Bohlokoa bo tlase',
+                sensitive: 'E hlokolosi',
+            },
+            status: {
+                submitted: { label: 'E kentsoe', description: 'E amohetsoe, e emetse tlhahlobo.' },
+                acknowledged: { label: 'E amohetsoe', description: 'Ofisiri ea setereke e hlahlobile nyeoe ea hau.' },
+                allocated_division: { label: 'E abetsoe lefapha', description: 'E rometsoe lefapheng le ikarabellang.' },
+                allocated_section: { label: 'E abetsoe karolo', description: 'E rometsoe karolong e ikarabellang.' },
+                reallocation_required: { label: 'E hloka ho abeloa bocha', description: 'Nyeoe e abeloa ofisi e loketseng.' },
+                assigned_officer: { label: 'E abetsoe ofisiri', description: 'Ofisiri ea lipatlisiso e abetsoe nyeoe.' },
+                assigned: { label: 'E abetsoe', description: 'E abetsoe ofisi e ikarabellang.' },
+                in_progress: { label: 'E ntse e sebetsoa', description: 'Mosebetsi oa nyeoe ea hau o ntse o tsoela pele.' },
+                pending_approval: { label: 'E emetse tumello ea ho qetela', description: 'Nyeoe e emetse tumello ea ho qetela.' },
+                escalated: { label: 'E phahamisitsoe', description: 'E isitsoe ofising e phahameng hore e sebetsoe.' },
+                resolved: { label: 'E rarollotsoe', description: 'Sephetho sa nyeoe ea hau se tlalehiloe.' },
+                closed: { label: 'E koetsoe', description: 'Nyeoe ena e koetsoe.' },
+                rejected: { label: 'E hannoe', description: 'Nyeoe ena ha ea ka ea sebetsoa. Sheba molaetsa o ka tlase.' },
+                reopened: { label: 'E butsoe hape', description: 'Nyeoe ena e butsoe hape hore ho nkoe mehato e meng.' },
+            },
+        },
         combobox: {
             placeholder: 'Khethaa khonopo…',
             searchPlaceholder: 'Karoha khonopo…',
@@ -1199,8 +1472,8 @@ export const translations: Record<Lang, Translations> = {
             login: {
                 headTitle: 'Kena',
                 title: "Kena ho ak'aonto ea hau",
-                subtitle: 'Kenya imeile le password ea hau ho kena',
-                emailLabel: 'Aterese ea imeile',
+                subtitle: 'Kenya lebitso la mosebedisi kapa imeile le password ho kena',
+                emailLabel: 'Lebitso la mosebedisi kapa aterese ya imeile',
                 passwordLabel: 'Password',
                 forgotPassword: 'U lebetse password ea hau?',
                 rememberMe: 'Nkgopotse',
@@ -1220,6 +1493,23 @@ export const translations: Record<Lang, Translations> = {
                 submit: "Theha ak'aonto",
                 haveAccount: "Na u se u na le ak'aonto?",
                 signIn: 'Kena',
+            },
+            forgotPassword: {
+                headTitle: 'U lebetse password',
+                title: 'U lebetse password ea hau?',
+                subtitle: 'Kenya aterese ea hau ya imeile, re tla u romela linkeng ea ho fetola password',
+                emailLabel: 'Aterese ea imeile',
+                submit: 'Romela linkeng ea ho fetola',
+                backToLogin: 'Boela ho kena',
+            },
+            resetPassword: {
+                headTitle: 'Fetola password',
+                title: 'Fetola password ea hau',
+                subtitle: 'Kenya password ea hau e ntjha ka tlase',
+                emailLabel: 'Aterese ea imeile',
+                passwordLabel: 'Password e ntjha',
+                confirmPasswordLabel: 'Netefatsa password e ntjha',
+                submit: 'Fetola password',
             },
         },
         grievancePage: {
@@ -1396,7 +1686,72 @@ export const LanguageContext = createContext<{
     t: translations.en,
     toggle: () => {},
 });
-export const useI18n = () => useContext(LanguageContext);
+
+function cloneTranslationTree(value: unknown): any {
+    if (Array.isArray(value)) {
+        return value.map(cloneTranslationTree);
+    }
+
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(
+            Object.entries(value).map(([key, child]) => [
+                key,
+                cloneTranslationTree(child),
+            ]),
+        );
+    }
+
+    return value;
+}
+
+function applyDatabaseTranslations(
+    base: Translations,
+    entries: Record<string, { en: string; st: string }>,
+    lang: Lang,
+): Translations {
+    const result = cloneTranslationTree(base) as Record<string, any>;
+
+    Object.entries(entries).forEach(([key, values]) => {
+        if (!key.startsWith('public_site.')) {
+            return;
+        }
+
+        const value = values[lang];
+        if (!value?.trim()) {
+            return;
+        }
+
+        const path = key.slice('public_site.'.length).split('.');
+        let current = result;
+
+        path.slice(0, -1).forEach((part) => {
+            current = current[part] as Record<string, any>;
+        });
+        current[path[path.length - 1]] = value;
+    });
+
+    return result as Translations;
+}
+
+export const useI18n = () => {
+    const context = useContext(LanguageContext);
+    const page = usePage();
+    const dynamicTranslations = (page.props as Record<string, unknown>)
+        .dynamicTranslations as
+        | Record<string, { en: string; st: string }>
+        | undefined;
+    const t = useMemo(
+        () =>
+            applyDatabaseTranslations(
+                context.t,
+                dynamicTranslations ?? {},
+                context.lang,
+            ),
+        [context.t, context.lang, dynamicTranslations],
+    );
+
+    return { ...context, t };
+};
 
 // ---------- Global styles ----------
 //
@@ -1638,7 +1993,7 @@ export function LanguageToggle() {
         <div
             role="group"
             aria-label="Language"
-            className="flex h-8 items-center rounded-full border p-0.5 sm:h-9"
+            className="flex h-8 shrink-0 items-center rounded-full border p-0.5 sm:h-9"
             style={{ borderColor: 'var(--border)' }}
         >
             <button
@@ -1646,16 +2001,16 @@ export function LanguageToggle() {
                 aria-label="English"
                 aria-pressed={lang === 'en'}
                 onClick={() => lang !== 'en' && toggle()}
-                className="flex h-full items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors"
+                className="flex h-full items-center gap-1 rounded-full px-1.5 text-[11px] font-semibold transition-colors sm:px-2"
                 style={{
                     background: lang === 'en' ? 'var(--accent)' : 'transparent',
                     color: lang === 'en' ? '#fff' : 'var(--text-secondary)',
                 }}
             >
                 <span aria-hidden="true" className="text-sm leading-none">🇬🇧</span>
-                EN
+                <span className="hidden sm:inline">EN</span>
             </button>
-            <span aria-hidden="true" className="text-xs text-muted-foreground">
+            <span aria-hidden="true" className="hidden text-xs text-muted-foreground sm:inline">
                 |
             </span>
             <button
@@ -1663,14 +2018,14 @@ export function LanguageToggle() {
                 aria-label={t.voicePage.languageSesotho}
                 aria-pressed={lang === 'st'}
                 onClick={() => lang !== 'st' && toggle()}
-                className="flex h-full items-center gap-1 rounded-full px-2 text-[11px] font-semibold transition-colors"
+                className="flex h-full items-center gap-1 rounded-full px-1.5 text-[11px] font-semibold transition-colors sm:px-2"
                 style={{
                     background: lang === 'st' ? 'var(--accent)' : 'transparent',
                     color: lang === 'st' ? '#fff' : 'var(--text-secondary)',
                 }}
             >
                 <span aria-hidden="true" className="text-sm leading-none">🇱🇸</span>
-                LS
+                <span className="hidden sm:inline">LS</span>
             </button>
         </div>
     );
@@ -1777,18 +2132,18 @@ export function NavBar() {
                     <img
                         src={settings.logo_url ?? '/images/rd-logo.png'}
                         alt={projectTitle}
-                        className={`rd-brand-logo ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} grms-brand-logo shrink-0 rounded-sm object-contain ${colorTheme === 'lesotho-2' ? '' : 'h-14 w-14 sm:h-16 sm:w-16'}`}
+                        className={`rd-brand-logo ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} grms-brand-logo shrink-0 rounded-sm object-contain ${colorTheme === 'lesotho-2' ? '' : 'h-10 w-10 sm:h-16 sm:w-16'}`}
                     />
                     <div className="min-w-0 leading-tight">
-                        <div className="text-[9px] font-semibold tracking-[0.08em] text-[var(--text-secondary)] uppercase sm:text-[10px]">
+                        <div className="hidden text-[9px] font-semibold tracking-[0.08em] text-[var(--text-secondary)] uppercase sm:block sm:text-[10px]">
                             Roads Directorate
                         </div>
                         <div className="font-display text-[11px] font-semibold tracking-tight sm:text-[15px]">
-                            <span className="block whitespace-nowrap">
+                            <span className="block truncate whitespace-nowrap">
                                 {projectTitleLines.firstLine}
                             </span>
                             {projectTitleLines.secondLine && (
-                                <span className="block text-[11px] font-medium sm:text-sm">
+                                <span className="block truncate text-[11px] font-medium sm:text-sm">
                                     {projectTitleLines.secondLine}
                                 </span>
                             )}
@@ -1815,17 +2170,17 @@ export function NavBar() {
             </div>
 
             <nav
-                className="border-t"
+                className="overflow-x-auto border-t"
                 style={{ borderColor: 'var(--border)' }}
                 aria-label="Main navigation"
             >
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6">
-                    <div className="flex w-full items-center justify-between gap-4">
+                <div className="mx-auto flex max-w-7xl items-center justify-start gap-4 px-4 py-1.5 sm:px-6 md:justify-between">
+                    <div className="flex w-full items-center justify-start gap-4 md:justify-between md:gap-6">
                         {[links.slice(0, 3), links.slice(3)].map(
                             (group, index) => (
                                 <div
                                     key={index}
-                                    className="flex items-center gap-3 sm:gap-6"
+                                    className="flex shrink-0 items-center gap-3 sm:gap-6"
                                 >
                                     {group.map((link) => (
                                         <Link

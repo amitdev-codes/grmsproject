@@ -13,17 +13,13 @@ import {
 
 import { home } from '@/routes';
 import {
-    MountainRoadBackdrop,
-    RoadWatermark,
     SYSTEM_FULL_NAME_EN,
     useApplicationSettings,
 } from '@modules/Frontend/pages/site-shared';
 
-const INVERSE_BG = 'var(--bg-inverse, #10203D)';
-const INVERSE_TEXT = 'var(--text-on-inverse, #FFFFFF)';
-const INVERSE_TEXT_SECONDARY =
-    'var(--text-on-inverse-secondary, rgba(255,255,255,0.72))';
-const ACCENT = 'var(--accent, #D4A017)';
+const BRAND_TEXT = '#16324A';
+const BRAND_MUTED = '#496779';
+const BRAND_ACCENT = '#24799B';
 
 const BRAND_EYEBROW = 'Grievance Redress Management System';
 const BRAND_HEADLINE =
@@ -63,44 +59,46 @@ export default function AuthSplitLayout({
             <div
                 className="relative hidden overflow-hidden md:block"
                 style={{
-                    background: `linear-gradient(135deg, ${INVERSE_BG}, color-mix(in srgb, var(--accent, #25A9E0) 22%, ${INVERSE_BG}) 55%, ${INVERSE_BG})`,
+                    background: 'linear-gradient(145deg, #F6FAFC 0%, #E3F0F5 55%, #D4E8F0 100%)',
                 }}
             >
-                <div className="absolute inset-0" style={{ opacity: 0.28 }}>
-                    <MountainRoadBackdrop />
-                </div>
                 <div
                     className="absolute inset-0"
                     style={{
-                        background: `linear-gradient(135deg, color-mix(in srgb, var(--accent, #25A9E0) 16%, ${INVERSE_BG}), ${INVERSE_BG} 62%, color-mix(in srgb, var(--accent-dark, #176D91) 22%, ${INVERSE_BG}))`,
+                        backgroundImage:
+                            'radial-gradient(circle at 16% 18%, rgba(255,255,255,.9), transparent 38%), linear-gradient(145deg, transparent 40%, rgba(36,121,155,.05))',
                     }}
                 />
-                <div className="absolute inset-0" style={{ opacity: 0.12 }}>
-                    <RoadWatermark />
-                </div>
-                <div
-                    className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full"
-                    style={{
-                        background: ACCENT,
-                        opacity: 0.12,
-                        filter: 'blur(80px)',
-                    }}
-                />
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 800 900"
+                    preserveAspectRatio="xMidYMid slice"
+                    className="pointer-events-none absolute inset-0 h-full w-full"
+                    style={{ color: BRAND_ACCENT, opacity: 0.13 }}
+                >
+                    <g fill="none" stroke="currentColor" strokeWidth="3">
+                        <path d="M0 590H800M70 590Q400 120 730 590M155 470V720M645 470V720" />
+                        <path d="M70 590H730L645 710H155Z" />
+                        <path d="M70 590L155 710 240 590 325 710 410 590 495 710 580 590 645 710 730 590" />
+                        <path d="M155 470V590M220 390V590M285 320V590M350 275V590M415 275V590M480 320V590M545 390V590M645 470V590" />
+                        <path d="M95 555L155 590M160 490L220 590M230 410L285 590M300 345L350 590M500 345L480 590M570 410L545 590M640 490L645 590M705 555L645 590" />
+                    </g>
+                </svg>
 
                 <div className="relative z-10 flex h-full flex-col justify-between p-12">
                     <Link
                         href={home()}
                         className="flex items-center gap-3 font-medium"
-                        style={{ color: INVERSE_TEXT }}
+                        style={{ color: BRAND_TEXT }}
                     >
                         <img
-                            src={settings.logo_url ?? '/images/rd-logo.png'}
+                            src={settings.logo_url ?? '/logo.png'}
                             alt={settings.short_name ?? 'GRMS'}
-                            className={`rd-brand-logo rd-brand-logo--compact rd-brand-logo-on-dark-surface ${settings.logo_url ? '' : 'rd-brand-logo--dark-variant'} rounded-sm object-contain`}
+                            className="h-19 w-26.5 shrink-0 rounded-lg bg-white p-1.5 object-contain"
                         />
                         <span
-                            className="font-display text-lg"
-                            style={{ color: INVERSE_TEXT }}
+                            className="font-display text-xl font-semibold"
+                            style={{ color: BRAND_TEXT }}
                         >
                             {projectName}
                         </span>
@@ -110,13 +108,13 @@ export default function AuthSplitLayout({
                         <Badge
                             variant="outline"
                             className="mb-4 border-none font-mono text-xs font-semibold"
-                            style={{ color: '#10203D', background: ACCENT }}
+                            style={{ color: '#FFFFFF', background: BRAND_ACCENT }}
                         >
                             {settings.project_name ?? BRAND_EYEBROW}
                         </Badge>
                         <h2
                             className="mb-6 max-w-sm font-display text-3xl leading-tight font-semibold"
-                            style={{ color: INVERSE_TEXT }}
+                            style={{ color: BRAND_TEXT }}
                         >
                             {settings.tagline ?? BRAND_HEADLINE}
                         </h2>
@@ -125,11 +123,11 @@ export default function AuthSplitLayout({
                                 <li
                                     key={point}
                                     className="flex items-start gap-2.5 text-sm"
-                                    style={{ color: INVERSE_TEXT_SECONDARY }}
+                                    style={{ color: BRAND_MUTED }}
                                 >
                                     <ShieldCheck
                                         className="mt-0.5 h-4 w-4 shrink-0"
-                                        style={{ color: ACCENT }}
+                                        style={{ color: BRAND_ACCENT }}
                                     />
                                     <span>{point}</span>
                                 </li>
@@ -139,7 +137,7 @@ export default function AuthSplitLayout({
 
                     <p
                         className="text-xs"
-                        style={{ color: INVERSE_TEXT_SECONDARY }}
+                        style={{ color: BRAND_MUTED }}
                     >
                         {settings.footer_text ?? BRAND_FOOTER}
                     </p>

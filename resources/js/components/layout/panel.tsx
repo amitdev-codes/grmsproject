@@ -6,7 +6,7 @@ export function Panel({
     className = '',
     compact = false,
 }: {
-    title?: string;
+    title?: React.ReactNode;
     description?: string;
     actions?: React.ReactNode;
     children: React.ReactNode;

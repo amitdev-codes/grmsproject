@@ -5,6 +5,7 @@ import { useWorkflowForm } from '../../../context/workflow-form-context';
 import { useGrievanceOptions } from '../../../hooks/use-grievance-options';
 import { WfSelect, WfText, WfTextarea, WfRadio } from '../wf-fields';
 import { ProjectAssignmentFields } from './project-assignment-fields';
+import { ArrowRightLeft, MessageSquareText } from 'lucide-react';
 
 export function CommunicationAssignStep() {
     const { t } = useTranslation();
@@ -14,7 +15,15 @@ export function CommunicationAssignStep() {
     return (
         <>
             <section className="rounded-lg border border-primary/20 bg-primary/[0.03] p-3">
-                <FormSection title={t('Registration and handover')} compact>
+                <FormSection
+                    title={
+                        <span className="inline-flex items-center gap-1.5">
+                            <ArrowRightLeft className="size-4 text-primary" />
+                            {t('Registration and handover')}
+                        </span>
+                    }
+                    compact
+                >
                     <ProjectAssignmentFields />
                     <WfSelect
                         name="priority"
@@ -27,16 +36,19 @@ export function CommunicationAssignStep() {
                             { value: 'sensitive', label: t('Sensitive') },
                         ]}
                     />
-                    <WfSelect
-                        name="registered_on_register"
-                        label={t('Registered in grievance register?')}
-                        options={yesNo}
-                    />
                 </FormSection>
             </section>
 
             <section className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 dark:border-emerald-900 dark:bg-emerald-950/20">
-                <FormSection title={t('Initial acknowledgement')} compact>
+                <FormSection
+                    title={
+                        <span className="inline-flex items-center gap-1.5">
+                            <MessageSquareText className="size-4 text-primary" />
+                            {t('Initial acknowledgement')}
+                        </span>
+                    }
+                    compact
+                >
                     <WfText
                         name="acknowledgement_date"
                         type="date"

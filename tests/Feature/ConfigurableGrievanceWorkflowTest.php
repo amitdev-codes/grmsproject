@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Grievance\Database\Seeders\GrievanceDashboardSeeder;
 use Modules\Grievance\Database\Seeders\GrievanceWorkflowSeeder;
 use Modules\Grievance\DataTransferObjects\GrievanceIntakeData;
 use Modules\Grievance\Http\Resources\GrievanceResource;
@@ -230,6 +231,7 @@ it('registers Appendix 3 intake details through the shared staff intake service'
     $this->withoutMiddleware(HandleInertiaRequests::class);
     $this->seed(GrievanceWorkflowSeeder::class);
     $staff = workflowTestUser('Helpdesk Officer', ['grievances.view', 'grievances.create']);
+    workflowTestUser('Communication Officer', ['grievances.view']);
     workflowTestUser('RD Officer', ['grievances.view']);
     workflowTestUser('Director', ['grievances.view']);
     $categoryId = workflowTestCategory();
@@ -276,6 +278,37 @@ it('registers Appendix 3 intake details through the shared staff intake service'
         ->and($grievance->previous_grievance_details)->toBe('Previously reported last month.')
         ->and($grievance->incident_date->format('Y-m-d'))->toBe('2026-10-01')
         ->and($grievance->requested_resolution)->toBe('Repair the access road.');
+});
+
+it('registers anonymous Appendix 3 intake from a Communication Officer without complainant details', function () {
+    $this->withoutMiddleware(HandleInertiaRequests::class);
+    $this->seed(GrievanceWorkflowSeeder::class);
+    $staff = workflowTestUser('Communication Officer', ['grievances.view', 'grievances.create']);
+    $categoryId = workflowTestCategory();
+    $channelId = workflowTestChannel();
+
+    $this->actingAs($staff)
+        ->post(route('grievances.store'), [
+            'grievance_category_id' => $categoryId,
+            'channel_id' => $channelId,
+            'description' => 'The complainant requested that their identity remain confidential.',
+            'is_anonymous' => '1',
+            'complainant_acknowledged' => '1',
+            'complainant_signature_date' => now()->toDateString(),
+            'incident_date' => now()->subDay()->toDateString(),
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $grievance = Grievance::query()
+        ->where('registered_by', $staff->id)
+        ->firstOrFail();
+
+    expect($grievance->is_anonymous)->toBeTrue()
+        ->and($grievance->complainant_acknowledged)->toBeTrue()
+        ->and($grievance->complainant_name)->toBeNull()
+        ->and($grievance->complainant_phone)->toBeNull()
+        ->and($grievance->complainant_email)->toBeNull();
 });
 
 it('rejects RD Officer intake until the complainant confirms the Appendix 3 acknowledgement', function () {
@@ -1223,6 +1256,26 @@ it('shows workflow cases forwarded by the signed-in officer after they leave the
         ->assertInertia(fn ($page) => $page
             ->where('listType', 'forwarded')
             ->where('meta.total', 0));
+});
+
+it('shows a dashboard-seeded forwarded grievance to its registered staff actor', function () {
+    $this->withoutMiddleware(HandleInertiaRequests::class);
+    $this->seed(GrievanceWorkflowSeeder::class);
+    workflowTestUser('Helpdesk Officer', ['grievances.view'], ['email' => 'helpdesk@grms.com']);
+    $staff = workflowTestUser('Communication Officer', ['grievances.view'], [
+        'email' => 'communication.officer@grms.com',
+    ]);
+    workflowTestCategory();
+    workflowTestChannel();
+    $this->seed(GrievanceDashboardSeeder::class);
+
+    $this->actingAs($staff)
+        ->get('/grievances?list=forwarded')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('listType', 'forwarded')
+            ->where('meta.total', 1)
+            ->where('data.0.reference_no', 'GRM-26-0004'));
 });
 
 it('offers unassigned helpdesk officers for a section and accepts the section manager assignment', function () {

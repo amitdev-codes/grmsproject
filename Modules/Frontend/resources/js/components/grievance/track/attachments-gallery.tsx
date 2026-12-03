@@ -1,4 +1,5 @@
 import { FileText, ImagePlus } from 'lucide-react';
+import { useI18n } from '@modules/Frontend/pages/site-shared';
 import type { AttachmentT } from '@modules/Frontend/types/grievance';
 
 const IMAGE_EXT = /\.(jpe?g|png|webp|heic|gif)$/i;
@@ -8,6 +9,8 @@ export function AttachmentsGallery({
 }: {
     attachments: AttachmentT[];
 }) {
+    const { t } = useI18n();
+
     if (attachments.length === 0) {
         return null;
     }
@@ -15,7 +18,7 @@ export function AttachmentsGallery({
     return (
         <div>
             <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
-                <ImagePlus className="h-3.5 w-3.5" /> Files submitted
+                <ImagePlus className="h-3.5 w-3.5" /> {t.track.filesSubmitted}
             </h3>
             <div className="flex flex-wrap gap-2">
                 {attachments.map((a) => (
