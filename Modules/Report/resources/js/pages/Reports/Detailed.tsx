@@ -57,14 +57,6 @@ export default function Detailed({
         >
             <ReportFilters options={options} filters={filters} />
             <section className="overflow-hidden rounded-lg border bg-card">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/20 px-4 py-3">
-                    <h2 className="text-sm font-semibold text-foreground">
-                        Finalized grievances
-                    </h2>
-                    <span className="text-sm text-muted-foreground">
-                        {grievances.total.toLocaleString()} records
-                    </span>
-                </div>
                 <div className="dt-table-wrapper rounded-none border-0">
                     <div className="dt-table-scroll max-h-none overflow-x-auto">
                         <table className="w-full min-w-[900px] text-left text-sm">

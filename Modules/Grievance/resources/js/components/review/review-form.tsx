@@ -164,7 +164,7 @@ export default function ReviewForm({
                     <ReviewHeader />
 
                     <Tabs defaultValue={defaultTab} className="w-full">
-                        <TabsList className="grievance-workflow-tabs h-10 w-full justify-start gap-1 overflow-x-auto rounded-lg border p-1">
+                        <TabsList className="grievance-workflow-tabs h-auto w-full flex-wrap justify-start gap-1 overflow-visible rounded-lg border p-1 md:h-10 md:flex-nowrap md:overflow-x-auto">
                             {reviewTabs.map(({ value, label, icon: Icon }) => (
                                 <TabsTrigger
                                     key={value}

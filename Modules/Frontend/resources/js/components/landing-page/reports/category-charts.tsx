@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     BarChart,
     Bar,
@@ -23,6 +24,8 @@ export function CategoryCharts({
 }) {
     const { t } = useI18n();
     const categoryChartData = withColors(categoryData);
+    const [categoryChartWidth, setCategoryChartWidth] = useState(0);
+    const isNarrowChart = categoryChartWidth < 480;
 
     return (
         <div className="grid gap-5 pt-2 md:grid-cols-2">
@@ -114,27 +117,63 @@ export function CategoryCharts({
                 data={categoryData}
                 fileName="report-by-category"
             >
-                <div style={{ width: '100%', height: 320 }}>
-                    <ResponsiveContainer>
+                <div
+                    className="min-w-0"
+                    style={{
+                        width: '100%',
+                        height: isNarrowChart
+                            ? Math.max(320, categoryChartData.length * 36)
+                            : 320,
+                    }}
+                >
+                    <ResponsiveContainer
+                        onResize={(width) => setCategoryChartWidth(width)}
+                    >
                         <BarChart
                             data={categoryChartData}
-                            margin={{ bottom: 70 }}
+                            layout={isNarrowChart ? 'vertical' : 'horizontal'}
+                            margin={
+                                isNarrowChart
+                                    ? { left: 4, right: 12 }
+                                    : { bottom: 70 }
+                            }
                         >
-                            <XAxis
-                                dataKey="name"
-                                stroke="var(--text-secondary)"
-                                fontSize={10}
-                                interval={0}
-                                angle={-35}
-                                textAnchor="end"
-                                height={70}
-                                tick={AXIS_TICK}
-                            />
-                            <YAxis
-                                stroke="var(--text-secondary)"
-                                fontSize={11}
-                                tick={AXIS_TICK}
-                            />
+                            {isNarrowChart ? (
+                                <>
+                                    <XAxis
+                                        type="number"
+                                        stroke="var(--text-secondary)"
+                                        fontSize={10}
+                                        tick={AXIS_TICK}
+                                    />
+                                    <YAxis
+                                        type="category"
+                                        dataKey="name"
+                                        width={130}
+                                        stroke="var(--text-secondary)"
+                                        fontSize={9}
+                                        tick={AXIS_TICK}
+                                    />
+                                </>
+                            ) : (
+                                <>
+                                    <XAxis
+                                        dataKey="name"
+                                        stroke="var(--text-secondary)"
+                                        fontSize={10}
+                                        interval={0}
+                                        angle={-35}
+                                        textAnchor="end"
+                                        height={70}
+                                        tick={AXIS_TICK}
+                                    />
+                                    <YAxis
+                                        stroke="var(--text-secondary)"
+                                        fontSize={11}
+                                        tick={AXIS_TICK}
+                                    />
+                                </>
+                            )}
                             <Tooltip {...TOOLTIP_PROPS} />
                             <Bar
                                 dataKey="value"

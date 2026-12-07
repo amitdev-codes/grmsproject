@@ -190,6 +190,11 @@ html.high-contrast .dt-thead-row > .dt-th {
     overflow-wrap: anywhere;
 }
 
+.dt-actions-col {
+    width: 1%;
+    white-space: nowrap;
+}
+
 /* Sortable header button — compact, no default button chrome */
 .dt-th-sort {
     display: inline-flex;

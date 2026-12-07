@@ -3,6 +3,8 @@ import {
     BarChart3,
     CheckCircle2,
     Clock3,
+    FileText,
+    LayoutDashboard,
     Minus,
     PieChart as PieChartIcon,
     Plus,
@@ -171,40 +173,46 @@ export default function Dashboard() {
                             ? 'reports'
                             : 'overview'
                     }
-                    className="space-y-4"
+                    className="w-full overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm"
                 >
-                    <TabsList className="grid w-full max-w-md grid-cols-3 rounded-full border border-border/60 bg-muted/40 p-1">
+                    <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-none border-0 border-b border-border/70 bg-muted/20 p-2 shadow-none">
                         <TabsTrigger
                             value="overview"
-                            className="rounded-full text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                            className="group flex min-w-0 flex-col gap-1 rounded-md border border-transparent px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition-all data-[state=active]:border-border/70 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm sm:min-h-10 sm:flex-row sm:items-center sm:justify-center sm:gap-2 sm:px-3 sm:text-sm"
                         >
+                            <LayoutDashboard className="size-4 shrink-0 text-muted-foreground group-data-[state=active]:text-primary" />
                             <span className="flex items-center gap-1.5">
                                 {t('menu.overview') || 'Overview'}
-                                <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-primary">
                                     {summary?.total ?? 0}
                                 </span>
                             </span>
                         </TabsTrigger>
                         <TabsTrigger
                             value="analytics"
-                            className="rounded-full text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                            className="group flex min-w-0 flex-col gap-1 rounded-md border border-transparent px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition-all data-[state=active]:border-border/70 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm sm:min-h-10 sm:flex-row sm:items-center sm:justify-center sm:gap-2 sm:px-3 sm:text-sm"
                         >
-                            {t('menu.analytics') || 'Analytics'}
+                            <BarChart3 className="size-4 shrink-0 text-muted-foreground group-data-[state=active]:text-primary" />
+                            <span>{t('menu.analytics') || 'Analytics'}</span>
                         </TabsTrigger>
                         <TabsTrigger
                             value="reports"
-                            className="rounded-full text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                            className="group flex min-w-0 flex-col gap-1 rounded-md border border-transparent px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition-all data-[state=active]:border-border/70 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm sm:min-h-10 sm:flex-row sm:items-center sm:justify-center sm:gap-2 sm:px-3 sm:text-sm"
                         >
+                            <FileText className="size-4 shrink-0 text-muted-foreground group-data-[state=active]:text-primary" />
                             <span className="flex items-center gap-1.5">
                                 {t('menu.reports') || 'Reports'}
-                                <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                                <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-primary">
                                     {(compliance ?? []).length}
                                 </span>
                             </span>
                         </TabsTrigger>
                     </TabsList>
 
-                    <TabsContent value="overview" className="space-y-4">
+                    <TabsContent
+                        value="overview"
+                        className="mt-0 space-y-4 p-3 sm:p-5"
+                    >
                         <Card className="gap-0 py-0">
                             <CardHeader className="flex flex-row items-center justify-end px-3 py-1">
                                 <Button
@@ -235,7 +243,7 @@ export default function Dashboard() {
                                 </Button>
                             </CardHeader>
                             {!overviewChartsCollapsed && (
-                                <CardContent className="pt-0">
+                                <CardContent className="pt-0 pb-4">
                                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                                         <section className="min-w-0 rounded-md border p-3">
                                             <header className="mb-2 flex min-h-9 items-start justify-between gap-2">
@@ -478,7 +486,7 @@ export default function Dashboard() {
                                 </Button>
                             </CardHeader>
                             {!projectChartsCollapsed && (
-                                <CardContent className="pt-0">
+                                <CardContent className="pt-0 pb-4">
                                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                         <Card className="gap-2 py-2">
                                             <CardHeader className="flex flex-row items-start justify-between gap-2">
@@ -581,7 +589,10 @@ export default function Dashboard() {
                         </Card>
                     </TabsContent>
 
-                    <TabsContent value="analytics" className="space-y-6">
+                    <TabsContent
+                        value="analytics"
+                        className="mt-0 space-y-6 p-3 sm:p-5"
+                    >
                         <Heatmap data={heatmap} />
                         <Card className="gap-0 py-0">
                             <CardHeader className="flex flex-row items-center justify-end px-3 py-1">
@@ -613,7 +624,7 @@ export default function Dashboard() {
                                 </Button>
                             </CardHeader>
                             {!analyticsChartsCollapsed && (
-                                <CardContent className="pt-0">
+                                <CardContent className="pt-0 pb-4">
                                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                                         <Card className="gap-2 py-2">
                                             <CardHeader className="flex flex-row items-start justify-between gap-2">
@@ -671,7 +682,10 @@ export default function Dashboard() {
                         </Card>
                     </TabsContent>
 
-                    <TabsContent value="reports" className="space-y-6">
+                    <TabsContent
+                        value="reports"
+                        className="mt-0 space-y-6 p-3 sm:p-5"
+                    >
                         <Card>
                             <CardHeader className="flex flex-row items-start justify-between gap-4">
                                 <div className="space-y-1.5">

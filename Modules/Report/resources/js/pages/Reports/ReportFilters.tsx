@@ -42,14 +42,14 @@ export function ReportFilters({
     return (
         <form
             onSubmit={submit}
-            className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5"
+            className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-2 lg:grid-cols-6"
         >
             <label className="space-y-1 text-sm">
                 <span className="font-medium">District</span>
                 <select
                     name="district_id"
                     defaultValue={filters.district_id}
-                    className="h-10 w-full rounded-md border bg-background px-3"
+                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
                     <option value="">All districts</option>
                     {options.districts.map((district) => (
@@ -64,7 +64,7 @@ export function ReportFilters({
                 <select
                     name="division_id"
                     defaultValue={filters.division_id}
-                    className="h-10 w-full rounded-md border bg-background px-3"
+                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
                     <option value="">All divisions</option>
                     {options.divisions.map((division) => (
@@ -79,7 +79,7 @@ export function ReportFilters({
                 <select
                     name="category_id"
                     defaultValue={filters.category_id}
-                    className="h-10 w-full rounded-md border bg-background px-3"
+                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
                     <option value="">All categories</option>
                     {options.categories.map((category) => (
@@ -94,7 +94,7 @@ export function ReportFilters({
                 <select
                     name="status"
                     defaultValue={filters.status}
-                    className="h-10 w-full rounded-md border bg-background px-3"
+                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
                     <option value="">All statuses</option>
                     {options.statuses.map((status) => (
@@ -110,7 +110,7 @@ export function ReportFilters({
                     <select
                         name="group_by"
                         defaultValue={filters.group_by ?? 'year'}
-                        className="h-10 w-full rounded-md border bg-background px-3"
+                        className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                     >
                         {groupingOptions.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -120,8 +120,8 @@ export function ReportFilters({
                     </select>
                 </label>
             )}
-            <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-5">
-                <Button type="submit">Apply filters</Button>
+            <div className="flex items-end gap-2">
+                <Button type="submit" size="sm">Apply filters</Button>
                 <Button
                     type="button"
                     variant="outline"

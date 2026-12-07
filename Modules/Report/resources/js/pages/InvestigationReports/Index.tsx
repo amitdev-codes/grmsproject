@@ -1,5 +1,10 @@
 import { DataTable } from '@/components/data-table/data-table';
 import { Button } from '@/components/ui/button';
+import {
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import type { PaginationMeta } from '@/types/data-table';
 import { Link, router } from '@inertiajs/react';
@@ -145,17 +150,29 @@ export default function InvestigationReportIndex({
                 )}
                 viewContent={(row) => (
                     <div className="space-y-5">
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <DialogHeader className="border-b pr-8 pb-4 text-left">
+                            <div className="flex items-start gap-3">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-primary/10 text-primary">
+                                    <FileText className="size-5" />
+                                </span>
+                                <div className="min-w-0">
+                                    <DialogTitle>
+                                        {t('Investigation report')}
+                                    </DialogTitle>
+                                    <DialogDescription className="mt-1 font-mono">
+                                        {row.reference_no}
+                                    </DialogDescription>
+                                </div>
+                            </div>
+                        </DialogHeader>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
                             <ReportDetail
-                                label={t('Reference')}
-                                value={row.reference_no}
-                            />
-                            <ReportDetail
-                                label={t('Complainant')}
+                                label={t('Name of complainant')}
                                 value={row.complainant_name ?? t('Anonymous')}
                             />
                             <ReportDetail
-                                label={t('Investigating officer')}
+                                label={t('Name of investigating officer')}
                                 value={row.investigating_officer_name}
                             />
                             <ReportDetail
@@ -163,34 +180,32 @@ export default function InvestigationReportIndex({
                                 value={row.report_date}
                             />
                             <ReportDetail
-                                label={t('Finding')}
-                                value={row.finding}
+                                label={t('Overall finding')}
+                                value={t(row.finding.replaceAll('_', ' '))}
                             />
                         </div>
-                        <ReportDetail
+
+                        <ReportSection
                             label={t('Details of grievance')}
                             value={row.grievance_details}
-                            richText
                         />
-                        <ReportDetail
+                        <ReportSection
                             label={t('Investigation process')}
                             value={row.investigation_process}
-                            richText
                         />
-                        <ReportDetail
-                            label={t('Review details')}
+                        <ReportSection
+                            label={t('Review of grievance and reasoning')}
                             value={row.review_details}
-                            richText
                         />
                         {row.proposed_resolution && (
-                            <ReportDetail
+                            <ReportSection
                                 label={t('Proposed resolution')}
                                 value={row.proposed_resolution}
-                                richText
                             />
                         )}
                     </div>
                 )}
+                viewDialogClassName="sm:max-w-4xl"
                 title={t('Appendix 6 (A6) Investigation Reports')}
                 description={t(
                     'Create and manage the investigating officer’s report for a registered grievance.',
@@ -209,30 +224,33 @@ export default function InvestigationReportIndex({
     );
 }
 
-function ReportDetail({
-    label,
-    value,
-    richText = false,
-}: {
-    label: string;
-    value: string;
-    richText?: boolean;
-}) {
+function ReportDetail({ label, value }: { label: string; value: string }) {
     return (
-        <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase">
+        <div className="min-w-0 rounded-lg border bg-muted/20 p-3">
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {label}
             </p>
-            {richText && value ? (
+            <p className="mt-1 text-sm font-medium break-words">
+                {value || '—'}
+            </p>
+        </div>
+    );
+}
+
+function ReportSection({ label, value }: { label: string; value: string }) {
+    return (
+        <section className="min-w-0 overflow-hidden rounded-lg border bg-card">
+            <h3 className="border-b bg-muted/30 px-4 py-2.5 text-sm font-semibold">
+                {label}
+            </h3>
+            {value ? (
                 <div
-                    className="mt-1 text-sm whitespace-pre-wrap [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6"
+                    className="px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6"
                     dangerouslySetInnerHTML={{ __html: value }}
                 />
             ) : (
-                <p className="mt-1 text-sm whitespace-pre-wrap">
-                    {value || '—'}
-                </p>
+                <p className="px-4 py-3 text-sm text-muted-foreground">—</p>
             )}
-        </div>
+        </section>
     );
 }

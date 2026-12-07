@@ -60,6 +60,7 @@ import {
 } from '@/components/ui/table';
 import { useDataTable } from '@/hooks/use-data-table';
 import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
 import type {
     DataTableFilterField,
     DataTableRoutes,
@@ -89,6 +90,8 @@ interface DataTableProps<TData, TValue> {
     getRowLabel?: (row: TData) => string | undefined;
     /** If provided, "View" (row action) opens a Dialog rendering this instead of navigating to routes.view */
     viewContent?: (row: TData, close: () => void) => React.ReactNode;
+    /** Additional classes for the view dialog when a caller needs a custom layout. */
+    viewDialogClassName?: string;
     /** Allows callers to hide destructive actions for rows the current user cannot delete. */
     canDelete?: (row: TData) => boolean;
     onCreate?: () => void;
@@ -120,6 +123,7 @@ export function DataTable<TData extends { id: number | string }, TValue>({
     getRowId = (row) => String(row.id),
     getRowLabel,
     viewContent,
+    viewDialogClassName,
     canDelete,
     onCreate,
     onEdit,
@@ -562,7 +566,11 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                                     {headerGroup.headers.map((header) => (
                                         <TableHead
                                             key={header.id}
-                                            className="dt-th h-8 py-1.5 text-[11px] font-semibold tracking-wide uppercase"
+                                            className={`dt-th h-8 py-1.5 text-[11px] font-semibold tracking-wide uppercase ${
+                                                header.column.id === 'actions'
+                                                    ? 'dt-actions-col'
+                                                    : ''
+                                            }`}
                                         >
                                             {header.isPlaceholder
                                                 ? null
@@ -603,7 +611,11 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                                         {row.getVisibleCells().map((cell) => (
                                             <TableCell
                                                 key={cell.id}
-                                                className="dt-td py-1.5 text-sm"
+                                                className={`dt-td py-1.5 text-sm ${
+                                                    cell.column.id === 'actions'
+                                                        ? 'dt-actions-col'
+                                                        : ''
+                                                }`}
                                                 title={
                                                     typeof cell.getValue() === 'string' ||
                                                     typeof cell.getValue() === 'number'
@@ -754,7 +766,12 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                     open={!!viewRow}
                     onOpenChange={(open) => !open && setViewRow(null)}
                 >
-                    <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+                    <DialogContent
+                        className={cn(
+                            'max-h-[85vh] overflow-y-auto sm:max-w-2xl',
+                            viewDialogClassName,
+                        )}
+                    >
                         {viewRow &&
                             viewContent(viewRow, () => setViewRow(null))}
                     </DialogContent>

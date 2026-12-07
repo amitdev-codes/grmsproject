@@ -1,5 +1,13 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
+import {
+    Sheet,
+    SheetClose,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Sun,
@@ -10,6 +18,7 @@ import {
     CircleHelp,
     Mail,
     Search,
+    Menu,
     Phone,
     MessageCircle,
     MapPin,
@@ -2060,6 +2069,7 @@ function ThemeToggle() {
 export function NavBar() {
     const [activeHref, setActiveHref] = useState('');
     const { t } = useI18n();
+    const { theme } = useTheme();
     const { colorTheme } = useColorTheme();
     const settings = useApplicationSettings();
     const links = useMemo(
@@ -2129,31 +2139,117 @@ export function NavBar() {
             }}
         >
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-                <Link
-                    href={HOME_URL}
-                    className="flex min-w-0 items-center gap-2.5"
-                >
-                    <img
-                        src={settings.logo_url ?? '/images/rd-logo.png'}
-                        alt={projectTitle}
-                        className={`rd-brand-logo ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} grms-brand-logo shrink-0 rounded-sm object-contain ${colorTheme === 'lesotho-2' ? '' : 'h-10 w-10 sm:h-16 sm:w-16'}`}
-                    />
-                    <div className="min-w-0 leading-tight">
-                        <div className="hidden text-[9px] font-semibold tracking-[0.08em] text-[var(--text-secondary)] uppercase sm:block sm:text-[10px]">
-                            Roads Directorate
-                        </div>
-                        <div className="font-display text-[11px] font-semibold tracking-tight sm:text-[15px]">
-                            <span className="block truncate whitespace-nowrap">
-                                {projectTitleLines.firstLine}
-                            </span>
-                            {projectTitleLines.secondLine && (
-                                <span className="block truncate text-[11px] font-medium sm:text-sm">
-                                    {projectTitleLines.secondLine}
+                <div className="flex min-w-0 items-center gap-2">
+                    <Sheet>
+                        <SheetTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-9 w-9 shrink-0 md:hidden"
+                                aria-label="Open navigation menu"
+                            >
+                                <Menu className="h-5 w-5" />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent
+                            side="left"
+                            className={`grms-root w-72 max-w-[85vw] gap-0 border-r p-0 md:hidden ${
+                                theme === 'dark' ? 'dark' : ''
+                            }`}
+                            data-theme={
+                                colorTheme === 'default' ? undefined : colorTheme
+                            }
+                            style={{
+                                borderColor: 'var(--border)',
+                                background: 'var(--bg-raised)',
+                                color: 'var(--text-primary)',
+                            }}
+                        >
+                            <SheetHeader
+                                className="border-b px-5 py-5"
+                                style={{ borderColor: 'var(--border)' }}
+                            >
+                                <SheetTitle
+                                    className="text-left"
+                                    style={{ color: 'var(--text-primary)' }}
+                                >
+                                    Navigation
+                                </SheetTitle>
+                            </SheetHeader>
+                            <nav
+                                className="flex flex-col gap-1 p-3"
+                                aria-label="Main navigation"
+                            >
+                                {links.map((link, index) => (
+                                    <React.Fragment key={link.href}>
+                                        {index === 3 && (
+                                            <div
+                                                className="my-2 border-t"
+                                                style={{
+                                                    borderColor:
+                                                        'var(--border)',
+                                                }}
+                                            />
+                                        )}
+                                        <SheetClose asChild>
+                                            <Link
+                                                href={link.href}
+                                                className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors"
+                                                style={{
+                                                    color:
+                                                        activeHref === link.href
+                                                            ? 'var(--accent)'
+                                                            : 'var(--text-primary)',
+                                                    background:
+                                                        activeHref === link.href
+                                                            ? 'color-mix(in srgb, var(--accent) 10%, transparent)'
+                                                            : undefined,
+                                                }}
+                                                aria-current={
+                                                    activeHref === link.href
+                                                        ? 'page'
+                                                        : undefined
+                                                }
+                                                onClick={() =>
+                                                    setActiveHref(link.href)
+                                                }
+                                            >
+                                                <link.Icon className="h-4 w-4 shrink-0" />
+                                                <span>{link.label}</span>
+                                            </Link>
+                                        </SheetClose>
+                                    </React.Fragment>
+                                ))}
+                            </nav>
+                        </SheetContent>
+                    </Sheet>
+                    <Link
+                        href={HOME_URL}
+                        className="flex min-w-0 items-center gap-2.5"
+                    >
+                        <img
+                            src={settings.logo_url ?? '/images/rd-logo.png'}
+                            alt={projectTitle}
+                            className={`rd-brand-logo ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} grms-brand-logo shrink-0 rounded-sm object-contain ${colorTheme === 'lesotho-2' ? '' : 'h-10 w-10 sm:h-16 sm:w-16'}`}
+                        />
+                        <div className="min-w-0 leading-tight">
+                            <div className="hidden text-[9px] font-semibold tracking-[0.08em] text-[var(--text-secondary)] uppercase sm:block sm:text-[10px]">
+                                Roads Directorate
+                            </div>
+                            <div className="font-display text-[11px] font-semibold tracking-tight sm:text-[15px]">
+                                <span className="block truncate whitespace-nowrap">
+                                    {projectTitleLines.firstLine}
                                 </span>
-                            )}
+                                {projectTitleLines.secondLine && (
+                                    <span className="block truncate text-[11px] font-medium sm:text-sm">
+                                        {projectTitleLines.secondLine}
+                                    </span>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                </Link>
+                    </Link>
+                </div>
 
                 <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                     <ThemeToggle />
@@ -2174,23 +2270,27 @@ export function NavBar() {
             </div>
 
             <nav
-                className="overflow-x-auto border-t"
+                className="hidden border-t md:block"
                 style={{ borderColor: 'var(--border)' }}
                 aria-label="Main navigation"
             >
                 <div className="mx-auto flex max-w-7xl items-center justify-start gap-4 px-4 py-1.5 sm:px-6 md:justify-between">
-                    <div className="flex w-full items-center justify-start gap-4 md:justify-between md:gap-6">
+                    <div className="flex w-full flex-col gap-1 md:flex-row md:items-center md:justify-between md:gap-6">
                         {[links.slice(0, 3), links.slice(3)].map(
                             (group, index) => (
                                 <div
                                     key={index}
-                                    className="flex shrink-0 items-center gap-3 sm:gap-6"
+                                    className={`flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-6 ${
+                                        index === 0
+                                            ? 'justify-start'
+                                            : 'justify-end'
+                                    }`}
                                 >
                                     {group.map((link) => (
                                         <Link
                                             key={link.href}
                                             href={link.href}
-                                            className="grms-navlink flex items-center gap-1 border-b-2 py-1 text-[10px] font-medium transition-colors sm:gap-1.5 sm:text-sm"
+                                            className="grms-navlink flex shrink-0 items-center gap-1 border-b-2 py-1 text-[10px] font-medium whitespace-nowrap transition-colors sm:gap-1.5 sm:text-sm"
                                             data-active={activeHref === link.href}
                                             aria-current={
                                                 activeHref === link.href

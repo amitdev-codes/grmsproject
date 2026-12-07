@@ -332,11 +332,16 @@ class GrievanceController extends Controller
             && ((int) $grievance->division_id === (int) $user->division_id
                 || $grievance->project()->where('division_id', $user->division_id)->exists());
         $isAdmin = $user->hasAnyRole(['Admin', 'IT Admin', 'Super Admin']);
-        $canViewTerminal = in_array($grievance->status, ['resolved', 'closed'], true);
+        $isForwardedByUser = $grievance->workflowActions()
+            ->where('actor_id', $user->id)
+            ->exists();
+        $canViewTerminal = in_array($grievance->status, ['resolved', 'closed'], true)
+            || $isForwardedByUser;
         abort_unless($canViewTerminal || $regionScoped || $isAdmin, 404);
 
         $canView = $regionScoped
             || $isAdmin
+            || $isForwardedByUser
             || ($user->hasRole('Grievance Manager') && $user->division_id === null && $canViewTerminal)
             || ($user->hasAnyRole([
                 'Project Supervisor',

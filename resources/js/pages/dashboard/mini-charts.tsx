@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     Bar,
     BarChart,
@@ -55,10 +56,16 @@ export function DoughnutChart({ data }: { data: NameCount[] }) {
         name: d.name,
         count: d.count,
     }));
+    const [chartWidth, setChartWidth] = useState(0);
+    const showSliceLabels = chartWidth >= 480;
 
     return (
         <div className="h-[clamp(260px,82vw,340px)] w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer
+                width="100%"
+                height="100%"
+                onResize={(width) => setChartWidth(width)}
+            >
                 <PieChart>
                     <Pie
                         data={chartData}
@@ -69,11 +76,15 @@ export function DoughnutChart({ data }: { data: NameCount[] }) {
                         innerRadius={55}
                         outerRadius={85}
                         paddingAngle={1}
-                        label={{
-                            fontSize: 11,
-                            fill: 'var(--foreground)',
-                            fontWeight: 700,
-                        }}
+                        label={
+                            showSliceLabels
+                                ? {
+                                      fontSize: 11,
+                                      fill: 'var(--foreground)',
+                                      fontWeight: 700,
+                                  }
+                                : false
+                        }
                     >
                         {chartData.map((entry, index) => (
                             <Cell
@@ -167,26 +178,74 @@ export function CategoryBar({ data }: { data: NameCount[] }) {
         name: d.name,
         count: d.count,
     }));
+    const [chartWidth, setChartWidth] = useState(0);
+    const isNarrowChart = chartWidth < 480;
 
     return (
-        <div className="h-[clamp(270px,78vw,320px)] w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ bottom: 80 }}>
-                    <XAxis
-                        dataKey="name"
-                        stroke="#888888"
-                        fontSize={10}
-                        interval={0}
-                        angle={-75}
-                        textAnchor="end"
-                        height={80}
-                        tick={{ fill: 'var(--foreground)', fontWeight: 700 }}
-                    />
-                    <YAxis
-                        stroke="#888888"
-                        fontSize={11}
-                        allowDecimals={false}
-                    />
+        <div
+            className="w-full min-w-0"
+            style={{
+                height: isNarrowChart
+                    ? Math.max(270, chartData.length * 36)
+                    : 'clamp(270px, 78vw, 320px)',
+            }}
+        >
+            <ResponsiveContainer
+                width="100%"
+                height="100%"
+                onResize={(width) => setChartWidth(width)}
+            >
+                <BarChart
+                    data={chartData}
+                    layout={isNarrowChart ? 'vertical' : 'horizontal'}
+                    margin={
+                        isNarrowChart
+                            ? { left: 4, right: 12 }
+                            : { bottom: 80 }
+                    }
+                >
+                    {isNarrowChart ? (
+                        <>
+                            <XAxis
+                                type="number"
+                                stroke="#888888"
+                                fontSize={10}
+                                allowDecimals={false}
+                            />
+                            <YAxis
+                                type="category"
+                                dataKey="name"
+                                width={130}
+                                stroke="#888888"
+                                fontSize={9}
+                                tick={{
+                                    fill: 'var(--foreground)',
+                                    fontWeight: 700,
+                                }}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            <XAxis
+                                dataKey="name"
+                                stroke="#888888"
+                                fontSize={10}
+                                interval={0}
+                                angle={-75}
+                                textAnchor="end"
+                                height={80}
+                                tick={{
+                                    fill: 'var(--foreground)',
+                                    fontWeight: 700,
+                                }}
+                            />
+                            <YAxis
+                                stroke="#888888"
+                                fontSize={11}
+                                allowDecimals={false}
+                            />
+                        </>
+                    )}
                     <Tooltip
                         contentStyle={tooltipStyle}
                         labelStyle={tooltipLabelStyle}

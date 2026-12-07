@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
+import { Minus, Plus } from 'lucide-react';
 import type { ChangeEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import { route } from 'ziggy-js';
@@ -44,15 +45,21 @@ function FilterSelect({
     value,
     onChange,
     children,
+    compact = false,
 }: {
     label: string;
     name: string;
     value: string;
     onChange?: (value: string) => void;
     children: ReactNode;
+    compact?: boolean;
 }) {
     return (
-        <label className="grid gap-1.5 text-sm">
+        <label
+            className={`grid gap-1.5 text-sm ${
+                compact ? 'lg:col-span-2 lg:text-xs' : ''
+            }`}
+        >
             <span className="font-medium">{label}</span>
             <select
                 name={name}
@@ -63,7 +70,9 @@ function FilterSelect({
                               onChange(event.target.value),
                       }
                     : { defaultValue: value })}
-                className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                className={`h-9 w-full rounded-md border bg-background px-3 text-sm ${
+                    compact ? 'lg:h-8 lg:px-2 lg:text-xs' : ''
+                }`}
             >
                 {children}
             </select>
@@ -97,22 +106,36 @@ export function GrievanceIndexFilters({
             (!regionId || project.division_id === regionId) &&
             (!districtId || project.district_id === districtId),
     );
+    const compactForwardedFilters = listType === 'forwarded';
 
     return (
         <Accordion
             type="single"
             collapsible
-            className="mb-4 rounded-md border px-4"
+            className="mb-4 overflow-hidden rounded-lg border bg-card"
         >
             <AccordionItem value="filters" className="border-0">
-                <AccordionTrigger className="py-3 hover:no-underline">
-                    {t('Filter grievances')}
+                <AccordionTrigger className="group border-b-0 px-4 py-2.5 hover:no-underline data-[state=open]:border-b [&>svg:last-child]:hidden">
+                    <span className="font-semibold">
+                        {t('Filter grievances')}
+                    </span>
+                    <span
+                        aria-hidden="true"
+                        className="flex size-6 items-center justify-center rounded border text-muted-foreground"
+                    >
+                        <Plus className="size-4 group-data-[state=open]:hidden" />
+                        <Minus className="hidden size-4 group-data-[state=open]:block" />
+                    </span>
                 </AccordionTrigger>
-                <AccordionContent>
+                <AccordionContent className="px-4 pt-3">
                     <form
                         method="get"
                         action={route('grievances.index')}
-                        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                        className={`grid gap-3 sm:grid-cols-2 ${
+                            compactForwardedFilters
+                                ? 'lg:grid-cols-12'
+                                : 'lg:grid-cols-3'
+                        }`}
                     >
                         {listType && (
                             <input type="hidden" name="list" value={listType} />
@@ -125,6 +148,7 @@ export function GrievanceIndexFilters({
                             label={t('Region')}
                             name="division_id"
                             value={region}
+                            compact={compactForwardedFilters}
                             onChange={(value) => {
                                 setRegion(value);
                                 setDistrict('');
@@ -143,6 +167,7 @@ export function GrievanceIndexFilters({
                             label={t('District')}
                             name="district_id"
                             value={district}
+                            compact={compactForwardedFilters}
                             onChange={(value) => {
                                 setDistrict(value);
                                 setProject('');
@@ -160,6 +185,7 @@ export function GrievanceIndexFilters({
                             label={t('Project')}
                             name="project_id"
                             value={project}
+                            compact={compactForwardedFilters}
                             onChange={setProject}
                         >
                             <option value="">{t('All projects')}</option>
@@ -174,6 +200,7 @@ export function GrievanceIndexFilters({
                             label={t('Grievance category')}
                             name="category_id"
                             value={filterValue(filters, 'category_id')}
+                            compact={compactForwardedFilters}
                         >
                             <option value="">{t('All categories')}</option>
                             {categories.map((option) => (
@@ -187,6 +214,7 @@ export function GrievanceIndexFilters({
                             label={t('Channel')}
                             name="channel_id"
                             value={filterValue(filters, 'channel_id')}
+                            compact={compactForwardedFilters}
                         >
                             <option value="">{t('All channels')}</option>
                             {channels.map((option) => (
@@ -200,6 +228,7 @@ export function GrievanceIndexFilters({
                             label={t('Priority')}
                             name="priority"
                             value={filterValue(filters, 'priority')}
+                            compact={compactForwardedFilters}
                         >
                             <option value="">{t('All priorities')}</option>
                             <option value="low">{t('Low')}</option>
@@ -208,7 +237,13 @@ export function GrievanceIndexFilters({
                             <option value="sensitive">{t('Sensitive')}</option>
                         </FilterSelect>
 
-                        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-3">
+                        <div
+                            className={`flex items-end gap-2 sm:col-span-2 ${
+                                compactForwardedFilters
+                                    ? 'lg:col-span-12'
+                                    : 'lg:col-span-3'
+                            }`}
+                        >
                             <Button type="submit">{t('Apply filters')}</Button>
                             <Button
                                 type="button"
