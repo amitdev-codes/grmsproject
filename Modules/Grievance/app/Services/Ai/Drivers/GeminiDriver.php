@@ -13,14 +13,16 @@ class GeminiDriver extends AbstractAiDriver implements AiTextGeneratorInterface
         $key = config('services.gemini.key');
         $this->assertConfigured($key, $model);
 
-        $response = Http::timeout(15)->post(
-            "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$key}",
-            [
-                'contents' => [
-                    ['parts' => [['text' => $prompt]]],
-                ],
-            ]
-        );
+        $response = Http::withHeaders(['x-goog-api-key' => $key])
+            ->timeout(30)
+            ->post(
+                "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent",
+                [
+                    'contents' => [
+                        ['parts' => [['text' => $prompt]]],
+                    ],
+                ]
+            );
 
         $this->assertSuccessful($response);
 

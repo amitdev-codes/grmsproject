@@ -31,6 +31,7 @@ it('loads resolution relationships and applies the state filter', function () {
         'updated_at' => $now,
     ]);
     $grievanceId = DB::table('grievances')->insertGetId([
+        'tracking_no' => 'TRK-RESOLUTION-00001',
         'ulid' => (string) Str::ulid(),
         'reference_no' => 'RES-001',
         'grievance_category_id' => $categoryId,
@@ -46,7 +47,7 @@ it('loads resolution relationships and applies the state filter', function () {
         'grievance_id' => $grievanceId,
         'proposed_by' => $proposer->id,
         'approved_by' => $approver->id,
-        'resolution_text' => 'Approved resolution',
+        'resolution_text' => '<p>Approved resolution</p><script>alert(1)</script>',
         'approved_at' => $now,
         'created_at' => $now,
         'updated_at' => $now,
@@ -68,5 +69,6 @@ it('loads resolution relationships and applies the state filter', function () {
         ->and($result['data'][0]->grievance->reference_no)->toBe('RES-001')
         ->and($result['data'][0]->proposedByUser->name)->toBe('Resolution Proposer')
         ->and($result['data'][0]->approvedByUser->name)->toBe('Resolution Approver')
-        ->and($result['data'][0]->toArray()['approved_by_user']['name'])->toBe('Resolution Approver');
+        ->and($result['data'][0]->toArray()['approved_by_user']['name'])->toBe('Resolution Approver')
+        ->and($result['data'][0]->toArray()['resolution_text'])->toBe('<p>Approved resolution</p>');
 });

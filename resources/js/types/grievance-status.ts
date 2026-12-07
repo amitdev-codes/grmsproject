@@ -9,6 +9,10 @@
 export type GrievanceStatusValue =
     | 'submitted'
     | 'acknowledged'
+    | 'allocated_division'
+    | 'allocated_section'
+    | 'reallocation_required'
+    | 'assigned_officer'
     | 'assigned'
     | 'in_progress'
     | 'pending_approval'
@@ -39,6 +43,30 @@ export const GRIEVANCE_STATUSES: StatusMeta[] = [
     {
         value: 'acknowledged',
         label: 'Acknowledged',
+        variant: 'default',
+        terminal: false,
+    },
+    {
+        value: 'allocated_division',
+        label: 'Allocated to division',
+        variant: 'default',
+        terminal: false,
+    },
+    {
+        value: 'allocated_section',
+        label: 'Allocated to section',
+        variant: 'default',
+        terminal: false,
+    },
+    {
+        value: 'reallocation_required',
+        label: 'Reallocation required',
+        variant: 'outline',
+        terminal: false,
+    },
+    {
+        value: 'assigned_officer',
+        label: 'Assigned to investigating officer',
         variant: 'default',
         terminal: false,
     },

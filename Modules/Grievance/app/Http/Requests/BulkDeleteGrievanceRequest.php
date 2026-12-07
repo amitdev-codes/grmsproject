@@ -16,20 +16,7 @@ class BulkDeleteGrievanceRequest extends FormRequest
             return false;
         }
 
-        if ($user->hasAnyRole(['Admin', 'Super Admin'])) {
-            return true;
-        }
-
-        if (! collect($ids)->every(
-            fn (mixed $id): bool => is_int($id) || (is_string($id) && ctype_digit($id)),
-        )) {
-            return false;
-        }
-
-        return Grievance::query()
-            ->whereIn('id', $ids)
-            ->where('registered_by', $user->id)
-            ->count() === count(array_unique($ids));
+        return true;
     }
 
     public function rules(): array

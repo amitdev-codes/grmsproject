@@ -7,7 +7,10 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
+use Modules\Master\Models\Project;
 use Modules\Master\Models\Section;
+use Modules\UserManagement\Models\Office;
+use Modules\UserManagement\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 class UserSeeder extends Seeder
@@ -19,6 +22,12 @@ class UserSeeder extends Seeder
         $district = fn (string $code) => District::where('code', $code)->value('id');
         $division = fn (string $code) => Division::where('code', $code)->value('id');
         $section = fn (string $name) => Section::where('name', $name)->value('id');
+        $projectId = fn (string $code) => Project::where('code', $code)->value('id');
+        $officeId = fn (string $role, ?string $officeCode = null) => Office::where('code', $officeCode ?? match ($role) {
+            'Community Liaison Officer', 'RD Consultant', 'Environmental Control Officer' => 'CONSULTANT',
+            'Citizen' => 'OTHERS',
+            default => 'RD_OFFICE',
+        })->value('id');
 
         $fixedUsers = [
             [
@@ -103,13 +112,85 @@ class UserSeeder extends Seeder
                 'mfa' => false,
             ],
             [
-                'role' => 'Contractor CLO',
-                'name' => 'Contractor CLO',
+                'role' => 'Communication Officer',
+                'name' => 'Communication Officer',
+                'username' => 'communication.officer',
+                'email' => 'communication.officer@grms.com',
+                'phone' => '+266 58000020',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Grievance Manager',
+                'name' => 'Grievance Manager',
+                'username' => 'grievance.manager',
+                'email' => 'grievance.manager@grms.com',
+                'phone' => '+266 58000021',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Project Supervisor',
+                'name' => 'Project Supervisor (Consultant)',
+                'username' => 'project.supervisor.consultant',
+                'email' => 'project.supervisor.consultant@grms.com',
+                'phone' => '+266 58000022',
+                'office' => 'CONSULTANT',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Project Supervisor',
+                'name' => 'Project Supervisor (RD)',
+                'username' => 'project.supervisor.rd',
+                'email' => 'project.supervisor.rd@grms.com',
+                'phone' => '+266 58000023',
+                'office' => 'RD_OFFICE',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Regional Manager',
+                'name' => 'Regional Manager (Central Office)',
+                'username' => 'regional.manager.central',
+                'email' => 'regional.manager.central@grms.com',
+                'phone' => '+266 58000024',
+                'office' => 'RD_OFFICE',
+                'division' => 'CR',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Regional Manager',
+                'name' => 'Regional Manager (Southern Office)',
+                'username' => 'regional.manager.southern',
+                'email' => 'regional.manager.southern@grms.com',
+                'phone' => '+266 58000025',
+                'office' => 'RD_OFFICE',
+                'division' => 'SR',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Regional Manager',
+                'name' => 'Regional Manager (Northern Office)',
+                'username' => 'regional.manager.northern',
+                'email' => 'regional.manager.northern@grms.com',
+                'phone' => '+266 58000026',
+                'office' => 'RD_OFFICE',
+                'division' => 'NR',
+                'staff' => true,
+                'mfa' => false,
+            ],
+            [
+                'role' => 'Community Liaison Officer',
+                'name' => 'Community Liaison Officer',
                 'username' => 'contractor.clo',
                 'email' => 'contractor.clo@grms.com',
                 'phone' => '+266 58000009',
                 'staff' => true,
                 'mfa' => false,
+                'project' => 'RD-BE-001',
                 'division' => 'NR',
                 'section' => 'Berea Section',
                 'district' => 'BE',
@@ -219,11 +300,12 @@ class UserSeeder extends Seeder
             $user = User::updateOrCreate(
                 ['email' => $fixed['email']],
                 [
-                    'name' => $fixed['name'],
+                    ...$this->nameFields($fixed['name']),
                     'username' => $fixed['username'],
                     'phone' => $fixed['phone'] ?? $this->lesothoPhone(),
                     'password' => bcrypt('password'), // ⚠ dev-only
                     'bio' => "Works in {$fixed['role']} at the Roads Directorate.",
+                    'office_id' => $officeId($fixed['role'], $fixed['office'] ?? null),
                     'urls' => json_encode([]),
                     'language' => 'en',
                     'locale' => 'en',
@@ -236,6 +318,7 @@ class UserSeeder extends Seeder
                     'district_id' => isset($fixed['district']) ? $district($fixed['district']) : null,
                     'division_id' => isset($fixed['division']) ? $division($fixed['division']) : null,
                     'section_id' => isset($fixed['section']) ? $section($fixed['section']) : null,
+                    'project_id' => isset($fixed['project']) ? $projectId($fixed['project']) : null,
                     'mfa_enabled' => $fixed['mfa'],
                     'mfa_secret' => null,
                     'status' => true,
@@ -244,6 +327,102 @@ class UserSeeder extends Seeder
             );
 
             $user->syncRoles([$fixed['role']]);
+        }
+
+        $projectCodes = ['RD-BE-001', 'RD-BB-001', 'RD-LE-001', 'RD-MS-001', 'RD-MF-001'];
+        $projectRecords = Project::whereIn('code', $projectCodes)->get()->keyBy('code');
+
+        foreach ([
+            'Community Liaison Officer' => 'clo',
+            'RD Consultant' => 'rd.consultant',
+            'Environmental Control Officer' => 'environmental.control.officer',
+        ] as $role => $usernamePrefix) {
+            for ($number = 1; $number <= 10; $number++) {
+                $project = $projectRecords->get($projectCodes[($number - 1) % count($projectCodes)]);
+
+                if (! $project) {
+                    throw new \RuntimeException('Project sample data must be seeded before project staff.');
+                }
+
+                $isExistingClo = $role === 'Community Liaison Officer' && $number === 1;
+                $username = $isExistingClo ? 'contractor.clo' : "{$usernamePrefix}.{$number}";
+                $email = $isExistingClo
+                    ? 'contractor.clo@grms.com'
+                    : "{$usernamePrefix}.{$number}@roads.gov.ls";
+
+                $user = User::updateOrCreate(
+                    ['email' => $email],
+                    [
+                        ...$this->nameFields("{$role} {$number}"),
+                        'username' => $username,
+                        'phone' => $this->lesothoPhone(),
+                        'password' => bcrypt('password'), // ⚠ dev-only
+                        'bio' => "Assigned to {$project->title}.",
+                        'office_id' => $officeId($role),
+                        'district_id' => $project->district_id,
+                        'division_id' => $project->division_id,
+                        'section_id' => null,
+                        'project_id' => $project->id,
+                        'mfa_enabled' => false,
+                        'mfa_secret' => null,
+                        'status' => true,
+                        'email_verified_at' => now(),
+                    ]
+                );
+
+                $user->syncRoles([$role]);
+            }
+        }
+
+        foreach (Project::query()->with('projectType')->get() as $project) {
+            $projectType = $project->projectType;
+            if (! $projectType) {
+                continue;
+            }
+
+            $office = Office::query()->where('code', $projectType->office)->first();
+            if (! $office) {
+                throw new \RuntimeException("Office {$projectType->office} must exist before project staff are seeded.");
+            }
+
+            $workflowRoleCodes = array_unique([
+                ...($projectType->assigned_role ?? []),
+                'PROJECT_SUPERVISOR',
+                'REGIONAL_MANAGER',
+            ]);
+
+            foreach ($workflowRoleCodes as $roleCode) {
+                $role = Role::query()->where('code', $roleCode)->first();
+                if (! $role) {
+                    throw new \RuntimeException("Role {$roleCode} must exist before project staff are seeded.");
+                }
+
+                $workflowOfficeId = in_array($roleCode, $projectType->assigned_role ?? [], true)
+                    ? $office->id
+                    : Office::query()->where('code', 'RD_OFFICE')->value('id');
+
+                $user = User::updateOrCreate(
+                    ['email' => "workflow.{$project->id}.{$roleCode}@roads.gov.ls"],
+                    [
+                        ...$this->nameFields("{$role->name} — {$project->code}"),
+                        'username' => "workflow.{$project->id}.".strtolower($roleCode),
+                        'phone' => $this->lesothoPhone(),
+                        'password' => bcrypt('password'), // ⚠ dev-only
+                        'bio' => "Assigned to {$project->title}.",
+                        'office_id' => $workflowOfficeId,
+                        'district_id' => $project->district_id,
+                        'division_id' => $project->division_id,
+                        'section_id' => null,
+                        'project_id' => $project->id,
+                        'mfa_enabled' => false,
+                        'mfa_secret' => null,
+                        'status' => true,
+                        'email_verified_at' => now(),
+                    ],
+                );
+
+                $user->syncRoles([$role->name]);
+            }
         }
 
         // 20 users, distributed across the original platform roles
@@ -307,13 +486,14 @@ class UserSeeder extends Seeder
                 $user = User::firstOrCreate(
                     ['email' => Str::slug($name, '.').'@'.($group['staff'] ? 'roads.gov.ls' : 'example.com')],
                     [
-                        'name' => $name,
+                        ...$this->nameFields($name),
                         'username' => fake()->unique()->userName(),
                         'phone' => $this->lesothoPhone(),
                         'password' => bcrypt('password'), // ⚠ dev-only
                         'bio' => $group['staff']
                             ? "Works in {$group['role']} at the Roads Directorate."
                             : (fake()->boolean(60) ? fake()->sentence(10) : null),
+                        'office_id' => $officeId($group['role']),
                         'urls' => json_encode($this->sampleUrls()),
                         'language' => $locale,
                         'locale' => $locale,
@@ -339,7 +519,7 @@ class UserSeeder extends Seeder
             }
         }
 
-        $this->command->info("✅ Created/verified {$created} of {$totalPlanned} planned sample users across 8 platform roles.");
+        $this->command->info("✅ Created/verified {$created} of {$totalPlanned} planned users and 30 project-assigned Consultant staff users.");
     }
 
     private function lesothoPhone(): string
@@ -348,6 +528,22 @@ class UserSeeder extends Seeder
         $prefix = fake()->randomElement(['5', '6']);
 
         return '+266 '.$prefix.fake()->numerify('#######');
+    }
+
+    /**
+     * @return array{first_name: string, middle_name: ?string, last_name: string}
+     */
+    private function nameFields(string $name): array
+    {
+        $parts = preg_split('/\s+/', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $firstName = array_shift($parts) ?? '';
+        $lastName = count($parts) > 0 ? array_pop($parts) : '';
+
+        return [
+            'first_name' => $firstName,
+            'middle_name' => $parts === [] ? null : implode(' ', $parts),
+            'last_name' => $lastName,
+        ];
     }
 
     private function sampleUrls(): array

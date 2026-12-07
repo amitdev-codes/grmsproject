@@ -4,7 +4,6 @@ namespace Modules\Master\Models;
 
 use App\Models\Concerns\HasPublicUlid;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -15,10 +14,14 @@ class ProjectType extends Model
     use HasPublicUlid, SoftDeletes;
 
     protected $table = 'project_types';
+
     protected $fillable = [
         'code',
         'name',
         'name_st',
+        'category',
+        'assigned_role',
+        'office',
         'sort_order',
         'is_active',
     ];
@@ -28,6 +31,7 @@ class ProjectType extends Model
         return [
             'is_active' => 'boolean',
             'sort_order' => 'integer',
+            'assigned_role' => 'array',
         ];
     }
 

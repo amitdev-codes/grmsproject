@@ -23,7 +23,7 @@ class GrievanceStatusUpdated extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "GRMS grievance {$this->data['reference_no']} update",
+            subject: 'GRMS grievance '.($this->data['reference_no'] ?: $this->data['tracking_no']).' update',
             from: $this->fromAddress
                 ? new Address($this->fromAddress, $this->fromName ?? config('app.name'))
                 : null,

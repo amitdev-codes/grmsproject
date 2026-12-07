@@ -62,8 +62,8 @@ class GrievanceEscalationService
     protected function officerOptions(): Collection
     {
         return User::query()
-            ->select(['id', 'name'])
-            ->orderBy('name')
+            ->select(['id', 'first_name', 'middle_name', 'last_name'])
+            ->orderBy('first_name')
             ->get();
     }
 

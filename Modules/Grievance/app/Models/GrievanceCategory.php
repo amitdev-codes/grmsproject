@@ -8,10 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/** @property string $name_en */
 #[Fillable(['code', 'name_en', 'name_st', 'slug', 'icon', 'is_sensitive', 'is_active'])]
 class GrievanceCategory extends Model
 {
     use HasPublicUlid, SoftDeletes;
+
     protected $guarded = ['id'];
 
     protected function casts(): array

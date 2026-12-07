@@ -10,11 +10,14 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Grievance\Database\Seeders\GrievanceDashboardSeeder;
 use Modules\Grievance\Database\Seeders\GrievanceWorkflowSeeder;
+use Modules\Grievance\DataTransferObjects\GrievanceIntakeData;
 use Modules\Grievance\Http\Resources\GrievanceResource;
 use Modules\Grievance\Models\Grievance;
 use Modules\Grievance\Models\GrievanceWorkflowStep;
 use Modules\Grievance\Notifications\GrievanceWorkflowActionRequired;
+use Modules\Grievance\Services\GrievanceRegistrationService;
 use Modules\Grievance\Services\PendingGrievanceQueueService;
 use Modules\UserManagement\Database\Seeders\PermissionSeeder;
 use Modules\UserManagement\Database\Seeders\RoleSeeder;
@@ -35,13 +38,14 @@ it('provides every saved workflow step to the live workflow preview', function (
             ->has('workflowSteps', 9)
             ->where('workflowSteps.0.step_number', 1)
             ->where('workflowSteps.8.step_number', 9)
-            ->where('workflowSteps.8.name', 'Performance monitoring and reporting'));
+            ->where('workflowSteps.8.name', 'Performance monitoring and reporting')
+            ->where('workflowSteps.8.role_name', 'Helpdesk Officer'));
 });
 
 it('shows a pending grievance to its configured workflow role and restricts other workflow roles', function () {
     $this->seed(GrievanceWorkflowSeeder::class);
     $rdOfficer = workflowTestUser('RD Officer', ['grievances.view']);
-    $otherRole = workflowTestUser('Executive', ['grievances.view']);
+    $otherRole = workflowTestUser('Helpdesk Officer', ['grievances.view']);
     $firstStepId = GrievanceWorkflowStep::query()
         ->where('workflow_key', 'default')
         ->where('step_number', 1)
@@ -158,9 +162,196 @@ it('assigns formal submission to the closest active Helpdesk Officer and enforce
 
     $this->actingAs($localOfficer)->post(route('grievances.workflow-action', $grievance), [
         'decision' => 'approve',
+        'workflow_data' => [
+            'complainant_acknowledged' => '1',
+            'signature_available' => '0',
+            'signature_unavailable_reason' => 'The complainant could not sign at the time of registration.',
+        ],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     expect($grievance->fresh()->currentWorkflowStep->action_type)->toBe('screen_allocate');
+});
+
+it('requires and stores the signed Appendix 3 form at formal Helpdesk handoff', function () {
+    $this->withoutMiddleware(HandleInertiaRequests::class);
+    Storage::fake('local');
+    $this->seed(GrievanceWorkflowSeeder::class);
+
+    $helpdesk = workflowTestUser('Helpdesk Officer', ['grievances.view']);
+    $step = GrievanceWorkflowStep::query()
+        ->where('workflow_key', 'default')
+        ->where('action_type', 'review')
+        ->firstOrFail();
+    $grievance = Grievance::query()->create([
+        'reference_no' => 'GRM-SIGNED-A3-000001',
+        'grievance_category_id' => workflowTestCategory(),
+        'channel_id' => workflowTestChannel(),
+        'description' => 'A grievance requiring a signed Appendix 3 form.',
+        'status' => 'submitted',
+        'current_workflow_step_id' => $step->id,
+        'assigned_officer_id' => $helpdesk->id,
+        'registered_by' => $helpdesk->id,
+    ]);
+
+    $this->actingAs($helpdesk)
+        ->post(route('grievances.workflow-action', $grievance), [
+            'decision' => 'approve',
+            'workflow_data' => [
+                'complainant_acknowledged' => '1',
+                'signature_available' => '1',
+                'complainant_signature_date' => now()->toDateString(),
+            ],
+        ])
+        ->assertRedirect()
+        ->assertSessionHasErrors('acknowledgement_document');
+
+    $this->actingAs($helpdesk)
+        ->post(route('grievances.workflow-action', $grievance), [
+            'decision' => 'approve',
+            'workflow_data' => [
+                'complainant_acknowledged' => '1',
+                'signature_available' => '1',
+                'complainant_signature_date' => now()->toDateString(),
+            ],
+            'acknowledgement_document' => UploadedFile::fake()->image('signed-appendix-three.png'),
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $document = $grievance->fresh()->workflowActions()->latest('id')->firstOrFail()->documents()->firstOrFail();
+
+    expect($document->document_type)->toBe('signed_appendix_three')
+        ->and($grievance->fresh()->caseManagement->complainant_acknowledged)->toBeTrue()
+        ->and($grievance->fresh()->caseManagement->signature_available)->toBeTrue()
+        ->and($grievance->fresh()->caseManagement->resolution_route)->toBe('formal');
+    Storage::disk('local')->assertExists($document->path);
+});
+
+it('registers Appendix 3 intake details through the shared staff intake service', function () {
+    $this->withoutMiddleware(HandleInertiaRequests::class);
+    $this->seed(GrievanceWorkflowSeeder::class);
+    $staff = workflowTestUser('Helpdesk Officer', ['grievances.view', 'grievances.create']);
+    workflowTestUser('Communication Officer', ['grievances.view']);
+    workflowTestUser('RD Officer', ['grievances.view']);
+    workflowTestUser('Director', ['grievances.view']);
+    $categoryId = workflowTestCategory();
+    $channelId = workflowTestChannel();
+
+    $this->actingAs($staff)
+        ->post(route('grievances.store'), [
+            'grievance_category_id' => $categoryId,
+            'channel_id' => $channelId,
+            'description' => 'The complainant needs a damaged access road repaired.',
+            'is_anonymous' => '0',
+            'complainant_title' => 'Ms',
+            'complainant_first_name' => 'Lerato',
+            'complainant_surname' => 'Mokoena',
+            'complainant_mobile_phone' => '+26650123456',
+            'preferred_contact_method' => 'mobile',
+            'informal_resolution_attempted' => '1',
+            'informal_resolution_details' => 'Raised the issue with the local office.',
+            'is_previously_lodged' => '1',
+            'previous_grievance_details' => 'Previously reported last month.',
+            'lodged_with_other_agency' => '0',
+            'complainant_acknowledged' => '1',
+            'complainant_signature_name' => 'Lerato Mokoena',
+            'complainant_signature_date' => '2026-10-14',
+            'incident_date' => '2026-10-01',
+            'location_description' => 'Near the clinic access road.',
+            'people_involved' => 'Road maintenance team.',
+            'requested_resolution' => 'Repair the access road.',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $grievance = Grievance::query()->where('registered_by', $staff->id)->firstOrFail();
+
+    expect($grievance->channel_id)->toBe($channelId)
+        ->and($grievance->tracking_no)->toStartWith('TRK-')
+        ->and($grievance->reference_no)->toBeNull()
+        ->and($grievance->complainant_acknowledged)->toBeTrue()
+        ->and($grievance->complainant_signature_name)->toBe('Lerato Mokoena')
+        ->and($grievance->formally_registered_at)->toBeNull()
+        ->and($grievance->complainant_name)->toBe('Ms Lerato Mokoena')
+        ->and($grievance->complainant_first_name)->toBe('Lerato')
+        ->and($grievance->informal_resolution_attempted)->toBeTrue()
+        ->and($grievance->previous_grievance_details)->toBe('Previously reported last month.')
+        ->and($grievance->incident_date->format('Y-m-d'))->toBe('2026-10-01')
+        ->and($grievance->requested_resolution)->toBe('Repair the access road.');
+});
+
+it('registers anonymous Appendix 3 intake from a Communication Officer without complainant details', function () {
+    $this->withoutMiddleware(HandleInertiaRequests::class);
+    $this->seed(GrievanceWorkflowSeeder::class);
+    $staff = workflowTestUser('Communication Officer', ['grievances.view', 'grievances.create']);
+    $categoryId = workflowTestCategory();
+    $channelId = workflowTestChannel();
+
+    $this->actingAs($staff)
+        ->post(route('grievances.store'), [
+            'grievance_category_id' => $categoryId,
+            'channel_id' => $channelId,
+            'description' => 'The complainant requested that their identity remain confidential.',
+            'is_anonymous' => '1',
+            'complainant_acknowledged' => '1',
+            'complainant_signature_date' => now()->toDateString(),
+            'incident_date' => now()->subDay()->toDateString(),
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $grievance = Grievance::query()
+        ->where('registered_by', $staff->id)
+        ->firstOrFail();
+
+    expect($grievance->is_anonymous)->toBeTrue()
+        ->and($grievance->complainant_acknowledged)->toBeTrue()
+        ->and($grievance->complainant_name)->toBeNull()
+        ->and($grievance->complainant_phone)->toBeNull()
+        ->and($grievance->complainant_email)->toBeNull();
+});
+
+it('rejects RD Officer intake until the complainant confirms the Appendix 3 acknowledgement', function () {
+    $this->withoutMiddleware(HandleInertiaRequests::class);
+    $staff = workflowTestUser('RD Officer', ['grievances.view', 'grievances.create']);
+
+    $this->actingAs($staff)
+        ->post(route('grievances.store'), [
+            'grievance_category_id' => workflowTestCategory(),
+            'channel_id' => workflowTestChannel(),
+            'description' => 'A grievance submitted without the required complainant acknowledgement.',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasErrors('complainant_acknowledged');
+
+    expect(Grievance::query()->count())->toBe(0);
+});
+
+it('creates a tracking number at lodging and allows status lookup before formal registration', function () {
+    Queue::fake();
+    $categoryId = workflowTestCategory();
+    $channelId = workflowTestChannel();
+    $channelCode = DB::table('grievance_channels')->where('id', $channelId)->value('code');
+    $contact = '+26650123456';
+
+    $grievance = app(GrievanceRegistrationService::class)->submitQuick(
+        new GrievanceIntakeData(
+            channel: $channelCode,
+            description: 'The road access to the clinic has been damaged for several weeks.',
+            categoryId: $categoryId,
+            contactPhone: $contact,
+            complainantAcknowledged: true,
+            complainantSignatureDate: now()->toDateString(),
+        ),
+    );
+
+    $tracked = app(GrievanceRegistrationService::class)
+        ->track($grievance->tracking_no, $contact);
+
+    expect($grievance->tracking_no)->toStartWith('TRK-')
+        ->and(strlen($grievance->tracking_no))->toBeLessThanOrEqual(20)
+        ->and($grievance->reference_no)->toBeNull()
+        ->and($tracked?->id)->toBe($grievance->id);
 });
 
 it('keeps an unresolved formal-submission handoff pending when no active Helpdesk Officer exists', function () {
@@ -365,7 +556,7 @@ it('seeds the nine-stage grievance workflow with informal and escalation routes'
         ->and($steps[0]->rejection_target_step)->toBe(2)
         ->and($steps[5]->rejection_target_step)->toBe(8)
         ->and($steps[6]->approval_target_step)->toBe(9)
-        ->and($steps[6]->rejection_target_step)->toBe(5);
+        ->and($steps[6]->rejection_target_step)->toBe(8);
 });
 
 it('records informal resolution and routes resolved cases to per-case monitoring', function () {
@@ -374,7 +565,7 @@ it('records informal resolution and routes resolved cases to per-case monitoring
     $this->seed(GrievanceWorkflowSeeder::class);
 
     $officer = workflowTestUser('RD Officer', ['grievances.view']);
-    workflowTestUser('Executive', ['grievances.view']);
+    workflowTestUser('Helpdesk Officer', ['grievances.view']);
     $grievance = Grievance::query()->create([
         'reference_no' => 'GRM-INFORMAL-000001',
         'grievance_category_id' => workflowTestCategory(),
@@ -406,7 +597,7 @@ it('records informal resolution and routes resolved cases to per-case monitoring
         ->and($action->data['informal_outcome'])->toBe('The complainant confirmed the repair.');
 });
 
-it('routes an unaccepted closure back to investigation and an unapproved decision to escalation', function () {
+it('routes an unsatisfied complainant to external review and an unapproved decision to escalation', function () {
     $this->withoutMiddleware(HandleInertiaRequests::class);
     Notification::fake();
     $this->seed(GrievanceWorkflowSeeder::class);
@@ -414,7 +605,7 @@ it('routes an unaccepted closure back to investigation and an unapproved decisio
     $categoryId = workflowTestCategory();
     $channelId = workflowTestChannel();
     $investigator = workflowTestUser('Investigator', ['grievances.view', 'grievances.resolve']);
-    $clo = workflowTestUser('Contractor CLO', ['grievances.view', 'grievances.close']);
+    $clo = workflowTestUser('Community Liaison Officer', ['grievances.view', 'grievances.close']);
     $grievance = Grievance::query()->create([
         'reference_no' => 'GRM-CLOSURE-000001',
         'grievance_category_id' => $categoryId,
@@ -433,19 +624,37 @@ it('routes an unaccepted closure back to investigation and an unapproved decisio
         ->post(route('grievances.workflow-action', $grievance), [
             'decision' => 'approve',
             'workflow_data' => [
-                'acceptance' => '0',
+                'acceptance' => '1',
                 'satisfaction_rating' => '2',
+                'complainant_satisfied' => '0',
+                'external_review_advised' => '1',
             ],
         ])
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
     $grievance->refresh();
-    expect($grievance->status)->toBe('in_progress')
-        ->and($grievance->currentWorkflowStep->step_number)->toBe(5);
+    expect($grievance->status)->toBe('escalated')
+        ->and($grievance->currentWorkflowStep->step_number)->toBe(8);
+
+    $externalReviewOfficer = workflowTestUser('RD E&S Unit', ['grievances.view', 'grievances.escalate']);
+    $this->actingAs($externalReviewOfficer)
+        ->post(route('grievances.workflow-action', $grievance), [
+            'decision' => 'approve',
+            'workflow_data' => [
+                'external_review_requested' => '1',
+                'referral_authority' => 'Office of the Ombudsman',
+                'referral_date' => now()->toDateString(),
+            ],
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($grievance->fresh()->currentWorkflowStep->step_number)->toBe(9)
+        ->and($grievance->fresh()->caseManagement->external_review_requested)->toBeTrue()
+        ->and($grievance->fresh()->caseManagement->referral_authority)->toBe('Office of the Ombudsman');
 
     $chair = workflowTestUser('GRC Chair', ['grievances.view', 'grievances.resolve']);
-    workflowTestUser('RD E&S Unit', ['grievances.view', 'grievances.escalate']);
     $grievance->update([
         'status' => 'pending_approval',
         'current_workflow_step_id' => GrievanceWorkflowStep::query()
@@ -502,11 +711,11 @@ it('runs a formally submitted case through screening, investigation, approval, c
         'section_id' => $sectionId,
     ]);
     $chair = workflowTestUser('GRC Chair', ['grievances.view', 'grievances.resolve']);
-    $clo = workflowTestUser('Contractor CLO', ['grievances.view', 'grievances.close']);
-    $executive = workflowTestUser('Executive', ['grievances.view']);
+    $clo = workflowTestUser('Community Liaison Officer', ['grievances.view', 'grievances.close']);
+    $helpdeskMonitor = workflowTestUser('Helpdesk Officer', ['grievances.view']);
 
     $grievance = Grievance::query()->create([
-        'reference_no' => 'GRM-FULL-FLOW-000001',
+        'reference_no' => null,
         'grievance_category_id' => workflowTestCategory(),
         'channel_id' => workflowTestChannel(),
         'description' => 'A case used to verify all required default workflow transitions.',
@@ -526,6 +735,17 @@ it('runs a formally submitted case through screening, investigation, approval, c
     $this->actingAs($helpdesk)->post(route('grievances.workflow-action', $grievance), [
         'decision' => 'approve',
         'reason' => 'Formal complaint registered.',
+        'workflow_data' => [
+            'complainant_acknowledged' => '1',
+            'signature_available' => '0',
+            'signature_unavailable_reason' => 'The complainant could not sign at the time of registration.',
+            'case_received_at' => now()->toDateString(),
+            'lodged_via' => 'in_writing',
+            'registered_on_register' => '1',
+            'grievance_type' => 'service_delivery',
+            'nature_of_grievance' => 'policy_procedure_practice',
+            'relevant_manager' => 'Roads Manager',
+        ],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     $this->actingAs($manager)->post(route('grievances.workflow-action', $grievance), [
@@ -537,12 +757,24 @@ it('runs a formally submitted case through screening, investigation, approval, c
             'severity' => 'high',
             'repeat_case' => '1',
             'requested_remedy' => 'Repair the damaged road shoulder.',
+            'is_appropriate_division_section' => '1',
+            'allocation_notes' => 'Allocated to the appropriate regional section.',
         ],
     ])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect($grievance->fresh()->reference_no)->toStartWith('GRM-')
+        ->and($grievance->fresh()->formally_registered_at)->not->toBeNull()
+        ->and($grievance->fresh()->formally_registered_by)->toBe($manager->id);
 
     $this->actingAs($investigator)->post(route('grievances.workflow-action', $grievance), [
         'decision' => 'acknowledge',
         'reason' => 'Receipt confirmed; investigation started.',
+        'workflow_data' => [
+            'acknowledgement_date' => now()->toDateString(),
+            'proposed_timeframe' => 'standard',
+            'proposed_resolution_due_date' => now()->addDays(30)->toDateString(),
+            'sufficient_information' => '1',
+        ],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     $this->actingAs($investigator)->post(route('grievances.workflow-action', $grievance), [
@@ -552,6 +784,10 @@ it('runs a formally submitted case through screening, investigation, approval, c
             'corrective_action' => 'Repair and inspect the shoulder.',
             'action_owner' => 'Road maintenance contractor',
             'action_due_at' => now()->addWeek()->toDateString(),
+            'investigation_strategy' => ['review_available_material', 'telephone_interview'],
+            'investigation_stages' => 'Reviewed the incident and interviewed the complainant.',
+            'recommendations' => ['explanation', 'change_to_service'],
+            'recommendation_description' => 'Explain the maintenance decision and repair the shoulder.',
         ],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
@@ -562,6 +798,10 @@ it('runs a formally submitted case through screening, investigation, approval, c
     $this->actingAs($chair)->post(route('grievances.workflow-action', $grievance), [
         'decision' => 'approve',
         'reason' => 'Finding and proposed remedy approved.',
+        'workflow_data' => [
+            'approval_status' => '1',
+            'approval_decision' => 'The proposed resolution is approved.',
+        ],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     $this->actingAs($clo)->post(route('grievances.workflow-action', $grievance), [
@@ -570,6 +810,8 @@ it('runs a formally submitted case through screening, investigation, approval, c
         'workflow_data' => [
             'acceptance' => '1',
             'satisfaction_rating' => '5',
+            'decision_communicated_at' => now()->toDateString(),
+            'complainant_satisfied' => '1',
         ],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
@@ -582,17 +824,30 @@ it('runs a formally submitted case through screening, investigation, approval, c
         ->and($grievance->resolutions()->latest('id')->value('approved_by'))->toBe($chair->id)
         ->and($grievance->resolutions()->latest('id')->value('approved_at'))->not->toBeNull();
 
-    $this->actingAs($executive)->post(route('grievances.workflow-action', $grievance), [
+    $this->actingAs($helpdeskMonitor)->post(route('grievances.workflow-action', $grievance), [
         'decision' => 'approve',
         'reason' => 'Case included in monthly performance reporting.',
         'workflow_data' => [
             'monitoring_notes' => 'Corrective action completed within the reporting period.',
+            'register_updated' => '1',
+            'register_notes' => 'The Grievance Register was updated.',
         ],
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     expect($grievance->fresh()->status)->toBe('closed')
         ->and($grievance->fresh()->current_workflow_step_id)->toBeNull()
-        ->and($grievance->fresh()->closed_at)->not->toBeNull();
+        ->and($grievance->fresh()->closed_at)->not->toBeNull()
+        ->and($grievance->fresh()->caseManagement->grievance_type)->toBe('service_delivery')
+        ->and($grievance->fresh()->caseManagement->lodged_via)->toBe('in_writing')
+        ->and($grievance->fresh()->caseManagement->resolution_route)->toBe('formal')
+        ->and($grievance->fresh()->caseManagement->signature_available)->toBeFalse()
+        ->and($grievance->fresh()->caseManagement->responsible_manager_id)->toBe($manager->id)
+        ->and($grievance->fresh()->caseManagement->allocated_investigator_id)->toBe($investigator->id)
+        ->and($grievance->fresh()->caseManagement->approval_status)->toBeTrue()
+        ->and($grievance->fresh()->caseManagement->complainant_satisfied)->toBeTrue()
+        ->and($grievance->fresh()->caseManagement->register_updated)->toBeTrue()
+        ->and($grievance->fresh()->caseManagement->investigation_strategy)->toBe(['review_available_material', 'telephone_interview'])
+        ->and($grievance->fresh()->caseManagement->recommendations)->toBe(['explanation', 'change_to_service']);
 });
 
 it('seeds the documented workflow roles with the permissions used by their steps', function () {
@@ -601,7 +856,7 @@ it('seeds the documented workflow roles with the permissions used by their steps
 
     expect(Role::query()->whereIn('name', [
         'RD Officer',
-        'Contractor CLO',
+        'Community Liaison Officer',
         'GRC Member',
         'Responsible Manager',
         'Investigator',
@@ -618,9 +873,58 @@ it('seeds the documented workflow roles with the permissions used by their steps
         ->and(Role::findByName('GRC Chair')->hasPermissionTo('grievances.resolve'))->toBeTrue()
         ->and(Role::findByName('RD Officer')->hasPermissionTo('grievances.view'))->toBeTrue()
         ->and(Role::findByName('RD Officer')->hasPermissionTo('grievances.close'))->toBeFalse()
-        ->and(Role::findByName('Contractor CLO')->hasPermissionTo('grievances.close'))->toBeTrue()
+        ->and(Role::findByName('RD Officer')->hasPermissionTo('grievance_delay_notices.manage'))->toBeTrue()
+        ->and(Role::findByName('Helpdesk Officer')->hasPermissionTo('grievance_delay_notices.manage'))->toBeTrue()
+        ->and(Role::findByName('IT Admin')->hasPermissionTo('grievance_delay_notices.manage'))->toBeTrue()
+        ->and(Role::findByName('Community Liaison Officer')->hasPermissionTo('grievances.close'))->toBeTrue()
         ->and(Role::findByName('RD E&S Unit')->hasPermissionTo('grievances.escalate'))->toBeTrue()
         ->and(Role::findByName('External Reviewer')->hasPermissionTo('grievances.escalate'))->toBeTrue();
+});
+
+it('records an Appendix 5 delay form and updates the grievance due date for authorized roles', function () {
+    $officer = workflowTestUser('RD Officer', [
+        'grievances.view',
+        'grievance_delay_notices.manage',
+    ]);
+    $grievance = Grievance::query()->create([
+        'reference_no' => 'GRM-DELAY-000001',
+        'grievance_category_id' => workflowTestCategory(),
+        'channel_id' => workflowTestChannel(),
+        'complainant_name' => 'Example complainant',
+        'description' => 'A grievance needing more investigation time.',
+        'status' => 'in_progress',
+        'resolution_due_at' => now()->addDays(3),
+        'acknowledged_at' => now()->subDays(1),
+    ]);
+    $revisedDueDate = now()->addDays(20)->toDateString();
+
+    $this->actingAs($officer)
+        ->get(route('grievances.delay-notices.create', $grievance))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('grievance.reference_no', $grievance->reference_no)
+            ->where('delayNotices', []));
+
+    $this->actingAs($officer)
+        ->post(route('grievances.delay-notices.store', $grievance), [
+            'investigating_officer_name' => 'Investigator Example',
+            'acknowledgement_date' => now()->subDays(1)->toDateString(),
+            'reason' => 'Additional interviews and document review are required.',
+            'revised_due_at' => $revisedDueDate,
+            'communicated_at' => now()->toDateString(),
+        ])
+        ->assertRedirect(route('grievances.delay-notices.create', $grievance))
+        ->assertSessionHasNoErrors();
+
+    expect($grievance->fresh()->resolution_due_at->toDateString())->toBe($revisedDueDate)
+        ->and($grievance->delayNotices()->count())->toBe(1)
+        ->and($grievance->delayNotices()->first()->reason)
+        ->toBe('Additional interviews and document review are required.');
+
+    $unauthorized = workflowTestUser('Investigator', ['grievances.view']);
+    $this->actingAs($unauthorized)
+        ->get(route('grievances.delay-notices.create', $grievance))
+        ->assertForbidden();
 });
 
 it('does not allow final approval until the investigation step submits a resolution draft', function () {
@@ -952,6 +1256,26 @@ it('shows workflow cases forwarded by the signed-in officer after they leave the
         ->assertInertia(fn ($page) => $page
             ->where('listType', 'forwarded')
             ->where('meta.total', 0));
+});
+
+it('shows a dashboard-seeded forwarded grievance to its registered staff actor', function () {
+    $this->withoutMiddleware(HandleInertiaRequests::class);
+    $this->seed(GrievanceWorkflowSeeder::class);
+    workflowTestUser('Helpdesk Officer', ['grievances.view'], ['email' => 'helpdesk@grms.com']);
+    $staff = workflowTestUser('Communication Officer', ['grievances.view'], [
+        'email' => 'communication.officer@grms.com',
+    ]);
+    workflowTestCategory();
+    workflowTestChannel();
+    $this->seed(GrievanceDashboardSeeder::class);
+
+    $this->actingAs($staff)
+        ->get('/grievances?list=forwarded')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('listType', 'forwarded')
+            ->where('meta.total', 1)
+            ->where('data.0.reference_no', 'GRM-26-0004'));
 });
 
 it('offers unassigned helpdesk officers for a section and accepts the section manager assignment', function () {

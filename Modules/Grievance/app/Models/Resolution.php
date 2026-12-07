@@ -6,6 +6,7 @@ use App\Models\Concerns\HasPublicUlid;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Grievance\Services\ResolutionDraftSanitizer;
 
 class Resolution extends Model
 {
@@ -24,6 +25,17 @@ class Resolution extends Model
             'approved_at' => 'datetime',
             'complainant_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function getResolutionTextAttribute(?string $value): string
+    {
+        return app(ResolutionDraftSanitizer::class)->sanitize($value ?? '');
+    }
+
+    public function setResolutionTextAttribute(string $value): void
+    {
+        $this->attributes['resolution_text'] = app(ResolutionDraftSanitizer::class)
+            ->sanitize($value);
     }
 
     public function grievance(): BelongsTo

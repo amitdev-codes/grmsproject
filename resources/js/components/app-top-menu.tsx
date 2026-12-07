@@ -90,9 +90,18 @@ export function AppTopMenu() {
     );
     const isSuperAdmin = roleNames.includes('Super Admin');
     const isAdminListUser = roleNames.some((role) =>
-        ['Admin', 'Super Admin'].includes(role),
+        ['Admin', 'IT Admin', 'Super Admin'].includes(role),
     );
     const isDirector = roleNames.includes('Director');
+    const canCreateGrievance =
+        !roleNames.some((role) =>
+            [
+                'Director',
+                'Division Director',
+                'Section Manager',
+                'Helpdesk Officer',
+            ].includes(role),
+        ) && permissions.includes('grievances.create');
     const [openMenu, setOpenMenu] = useState<string | null>(null);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pendingGrievances = page.props.pendingGrievances as {
@@ -133,9 +142,19 @@ export function AppTopMenu() {
         ...(isAdminListUser
             ? [
                   {
-                      label: 'List grievances',
+                      label: 'menu.grievances_management',
                       icon: ClipboardList,
                       items: [
+                          ...(canCreateGrievance
+                              ? [
+                                    {
+                                        title: 'New grievance',
+                                        href: '/grievances/create',
+                                        icon: FileText,
+                                        permission: 'grievances.create',
+                                    },
+                                ]
+                              : []),
                           {
                               title: 'Pending grievances',
                               href: '/grievances?list=pending',
@@ -149,16 +168,16 @@ export function AppTopMenu() {
                               permission: 'grievances.view',
                           },
                           {
-                              title: 'Rejected grievance',
-                              href: '/grievances?list=rejected',
-                              icon: FileText,
-                              permission: 'grievances.view',
-                          },
-                          {
                               title: 'Voice grievance',
                               href: '/voice-grievances',
                               icon: Mic,
                               permission: 'grievances.view',
+                          },
+                          {
+                              title: 'Delay forms (A5)',
+                              href: '/grievances/delay-notices',
+                              icon: FileText,
+                              permission: 'grievance_delay_notices.manage',
                           },
                       ],
                       permission: 'grievances.view',
@@ -167,9 +186,19 @@ export function AppTopMenu() {
             : isDirector
               ? [
                     {
-                        label: 'List grievances',
+                        label: 'menu.grievances_management',
                         icon: ClipboardList,
                         items: [
+                            ...(canCreateGrievance
+                                ? [
+                                      {
+                                          title: 'New grievance',
+                                          href: '/grievances/create',
+                                          icon: FileText,
+                                          permission: 'grievances.create',
+                                      },
+                                  ]
+                                : []),
                             {
                                 title: 'Resolved grievances',
                                 href: '/grievances?list=resolved',
@@ -182,31 +211,53 @@ export function AppTopMenu() {
                                 icon: Mic,
                                 permission: 'grievances.view',
                             },
+                            {
+                                title: 'Delay forms (A5)',
+                                href: '/grievances/delay-notices',
+                                icon: FileText,
+                                permission: 'grievance_delay_notices.manage',
+                            },
                         ],
                         permission: 'grievances.view',
                     },
                 ]
               : [
-                  {
-                      label: 'List grievances',
-                      icon: ClipboardList,
-                      items: [
-                          {
-                              title: 'Forwarded grievance',
-                              href: '/grievances?list=forwarded',
-                              icon: ArrowUpRight,
-                              permission: 'grievances.view',
-                          },
-                          {
-                              title: 'Voice grievance',
-                              href: '/voice-grievances',
-                              icon: Mic,
-                              permission: 'grievances.view',
-                          },
-                      ],
-                      permission: 'grievances.view',
-                  },
-              ]),
+                    {
+                        label: 'menu.grievances_management',
+                        icon: ClipboardList,
+                        items: [
+                            ...(canCreateGrievance
+                                ? [
+                                      {
+                                          title: 'New grievance',
+                                          href: '/grievances/create',
+                                          icon: FileText,
+                                          permission: 'grievances.create',
+                                      },
+                                  ]
+                                : []),
+                            {
+                                title: 'Forwarded grievance',
+                                href: '/grievances?list=forwarded',
+                                icon: ArrowUpRight,
+                                permission: 'grievances.view',
+                            },
+                            {
+                                title: 'Voice grievance',
+                                href: '/voice-grievances',
+                                icon: Mic,
+                                permission: 'grievances.view',
+                            },
+                            {
+                                title: 'Delay forms (A5)',
+                                href: '/grievances/delay-notices',
+                                icon: FileText,
+                                permission: 'grievance_delay_notices.manage',
+                            },
+                        ],
+                        permission: 'grievances.view',
+                    },
+                ]),
         {
             label: pendingGrievances.label,
             href: pendingGrievances.href,
@@ -216,7 +267,7 @@ export function AppTopMenu() {
             visible: pendingGrievances.visible && !isAdminListUser,
         },
         {
-            label: 'menu.grievances',
+            label: 'menu.grievances_setup',
             icon: MessageSquareWarning,
             items: [
                 {
@@ -266,6 +317,12 @@ export function AppTopMenu() {
                     href: '/api/grievance-docs',
                     icon: FileText,
                     permission: 'grievances.view',
+                },
+                {
+                    title: 'menu.contact_messages',
+                    href: '/contact-messages',
+                    icon: Mail,
+                    permission: 'contacts.view',
                 },
             ],
             permission: 'grievances.view',
@@ -349,9 +406,16 @@ export function AppTopMenu() {
                     icon: FileText,
                     permission: 'reports.view',
                 },
+                {
+                    title: 'Investigation reports (A6)',
+                    href: '/investigation-reports',
+                    icon: FileText,
+                    permission: 'investigation_reports.view',
+                },
             ],
-            permission: 'reports.view',
-            visible: isPrivileged,
+            visible:
+                isPrivileged ||
+                permissions.includes('investigation_reports.view'),
         },
         {
             label: 'menu.logs',
@@ -454,7 +518,7 @@ export function AppTopMenu() {
 
     return (
         <nav
-            className="sticky top-16 z-30 flex h-12 shrink-0 items-center justify-center gap-2 overflow-x-auto border-b border-sidebar-border bg-sidebar px-2 text-sidebar-foreground md:px-4"
+            className="sticky top-16 z-30 hidden h-12 shrink-0 items-center justify-start gap-2 overflow-x-auto border-b border-sidebar-border bg-sidebar px-2 text-sidebar-foreground md:flex md:justify-center md:px-4"
             aria-label="Primary navigation"
         >
             {groups.map((group) => {
@@ -502,13 +566,17 @@ export function AppTopMenu() {
                 return (
                     <div
                         key={group.label}
-                        onMouseEnter={() => {
+                        onPointerEnter={(e) => {
+                            if (e.pointerType !== 'mouse') return;
                             cancelClose();
                             setOpenMenu((current) =>
                                 current === group.label ? current : group.label,
                             );
                         }}
-                        onMouseLeave={scheduleClose}
+                        onPointerLeave={(e) => {
+                            if (e.pointerType !== 'mouse') return;
+                            scheduleClose();
+                        }}
                     >
                         <DropdownMenu
                             open={openMenu === group.label}
@@ -529,8 +597,14 @@ export function AppTopMenu() {
                             <DropdownMenuContent
                                 align="start"
                                 className="min-w-56 rounded-md border bg-popover p-1 text-popover-foreground shadow-lg data-[state=closed]:animate-none data-[state=open]:animate-none"
-                                onMouseEnter={cancelClose}
-                                onMouseLeave={scheduleClose}
+                                onPointerEnter={(e) => {
+                                    if (e.pointerType !== 'mouse') return;
+                                    cancelClose();
+                                }}
+                                onPointerLeave={(e) => {
+                                    if (e.pointerType !== 'mouse') return;
+                                    scheduleClose();
+                                }}
                             >
                                 {(group.items ?? []).map((item) => {
                                     const itemActive = isActiveHref(

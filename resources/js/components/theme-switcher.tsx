@@ -22,6 +22,7 @@ const themeOptions: {
 }[] = [
     { value: 'default', label: 'Default', icon: Palette },
     { value: 'roads', label: 'Laterite Road', icon: Route },
+    { value: 'lesotho-2', label: 'Lesotho Theme 2', icon: Palette },
 ];
 
 export function ThemeSwitcher() {

@@ -27,6 +27,8 @@ interface GrievanceRepositoryInterface
 
     public function nextReferenceNumber(): string;
 
+    public function nextTrackingNumber(): string;
+
     public function paginate(array $filters = [], int $perPage = 20): LengthAwarePaginator;
 
     public function queryForExport(array $filters = []): Builder;
@@ -39,11 +41,17 @@ interface GrievanceRepositoryInterface
 
     public function findForTracking(string $referenceNo, ?string $contact): ?Grievance;
 
+
     public function addMessage(Grievance $grievance, string $sender, ?int $userId, string $body): GrievanceMessage;
 
     public function rate(Grievance $grievance, int $rating): Grievance;
+
+    public function recordComplainantSatisfaction(Grievance $grievance, string $satisfaction): bool;
+
     // interface
     public function queueForDirector(int $perPage = 20): LengthAwarePaginator;
+
     public function queueForDivision(int $divisionId, int $perPage = 20): LengthAwarePaginator;
+
     public function queueForSection(int $sectionId, int $perPage = 20): LengthAwarePaginator;
 }

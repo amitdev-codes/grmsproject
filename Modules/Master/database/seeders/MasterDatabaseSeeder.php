@@ -11,12 +11,13 @@ class MasterDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-         $this->call([
-             DistrictSeeder::class,
-             DivisionSeeder::class,
-             SectionSeeder::class,
-             ProjectTypeSeeder::class,
-             GrievanceSlaPolicySeeder::class,
-         ]);
+        $this->call([
+            DivisionSeeder::class,
+            DistrictSeeder::class,
+            SectionSeeder::class,
+            ProjectTypeSeeder::class,
+            ProjectSeeder::class,
+            GrievanceSlaPolicySeeder::class,
+        ]);
     }
 }

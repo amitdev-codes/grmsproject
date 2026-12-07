@@ -43,6 +43,7 @@ class RoleSeeder extends Seeder
             }
 
             $expanded = $this->expandPermissions($rolePermissions, $permissionsConfig);
+            $expanded = $this->applyMenuRoleRules($expanded, $roleData['code']);
             $role->syncPermissions($expanded);
 
             $this->command->info("✅ {$role->name}: " . count($expanded) . ' permissions');
@@ -64,5 +65,71 @@ class RoleSeeder extends Seeder
         }
 
         return array_unique($expanded);
+    }
+
+    /**
+     * Keep menu-level access rules consistent even for roles configured with '*'.
+     * Grievance case permissions are intentionally left as configured per role.
+     */
+    private function applyMenuRoleRules(array $permissions, string $roleCode): array
+    {
+        if ($roleCode === 'SUPER_ADMIN') {
+            return array_values(array_unique($permissions));
+        }
+
+        $adminRoles = ['SUPER_ADMIN', 'IT_ADMIN'];
+        $adminOnlyResources = [
+            // Master menu and its submenus
+            'districts', 'divisions', 'sections', 'project_types', 'projects', 'service_providers',
+            // Grievance setup menus and submenus
+            'grievance_categories', 'grievance_channels', 'grievance_escalations',
+            'grievance_workflow_steps', 'grievance_sla_policies', 'grievance_escalation_rules',
+            'grievance_delay_notices',
+            // User management menus and submenus
+            'users', 'roles', 'permissions', 'offices',
+            'contacts',
+            // Settings menu, excluding protected settings below
+            'application_settings', 'email_settings', 'sms_settings', 'translations',
+        ];
+
+        $adminOnlyPrefixes = array_map(static fn (string $resource): string => $resource.'.', $adminOnlyResources);
+        $protectedPrefixes = ['activity_logs.', 'audit_logs.', 'logs.', 'page_view_counters.',
+            'grievance_intake_security_settings.', 'system_maintenance.'];
+
+        $permissions = array_filter($permissions, static function (string $permission) use (
+            $adminRoles,
+            $adminOnlyPrefixes,
+            $protectedPrefixes,
+            $roleCode
+        ): bool {
+            foreach ($protectedPrefixes as $prefix) {
+                if (str_starts_with($permission, $prefix)) {
+                    return false;
+                }
+            }
+
+            if (! in_array($roleCode, $adminRoles, true)) {
+                foreach ($adminOnlyPrefixes as $prefix) {
+                    if (str_starts_with($permission, $prefix)) {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        });
+
+        // Reports and dashboard are available to every role. The dashboard has no
+        // permission gate; reports use reports.view in the navigation.
+        $permissions[] = 'reports.view';
+        $permissions[] = 'reports.export';
+        $permissions[] = 'investigation_reports.view';
+
+        if ($roleCode === 'IT_ADMIN') {
+            $permissions[] = 'contacts.view';
+            $permissions[] = 'contacts.edit';
+        }
+
+        return array_values(array_unique($permissions));
     }
 }

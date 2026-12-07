@@ -12,6 +12,7 @@ use Modules\Grievance\Http\Requests\StoreResolutionRequest;
 use Modules\Grievance\Http\Requests\UpdateResolutionRequest;
 use Modules\Grievance\Models\Grievance;
 use Modules\Grievance\Models\Resolution;
+use Modules\Grievance\Services\ResolutionDraftSanitizer;
 use Modules\Grievance\Services\GrievanceWorkflowService;
 use Modules\Grievance\Services\ResolutionService;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -101,8 +102,10 @@ class ResolutionController extends Controller
     public function print(Resolution $resolution)
     {
         $resolution->load(['grievance', 'proposedBy', 'approvedBy']);
+        $resolutionText = app(ResolutionDraftSanitizer::class)
+            ->sanitize($resolution->resolution_text);
 
-        return Pdf::loadView('grievance::resolutions.print', compact('resolution'))
+        return Pdf::loadView('grievance::resolutions.print', compact('resolution', 'resolutionText'))
             ->download("resolution-{$resolution->id}.pdf");
     }
 }

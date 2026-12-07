@@ -50,7 +50,7 @@ export const columns: ColumnDef<GrievanceWorkflowStep>[] = [
         id: 'approver',
         header: 'Approver',
         cell: ({ row }) =>
-            row.original.approver_user?.name ?? row.original.role_name ?? '—',
+            row.original.approver_user?.name ?? row.original.role_name ?? (['investigation', 'acknowledge', 'prepare_resolution'].includes(row.original.action_type) ? 'Assigned from previous level' : '—'),
         enableSorting: false,
     },
     {

@@ -1,5 +1,14 @@
-import { NumberField, Select2Field, StatusField, TextField } from '@/components/form-fields';
+import { NumberField, StatusField, TextField } from '@/components/form-fields';
 import { FormLayout } from '@/components/form-layout';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import { rules, validateForm } from '@/lib/validation';
 import { useForm } from '@inertiajs/react';
@@ -9,17 +18,22 @@ import type { ProjectType } from './Columns';
 
 interface ProjectTypeFormProps {
     projectType: ProjectType | null;
+    roles: { code: string; name: string }[];
+    offices: { code: string; name: string }[];
 }
 
 interface FormValues {
     code: string;
     name: string;
     name_st: string;
+    category: string;
+    assigned_role: string[];
+    office: string;
     sort_order: string;
     is_active: '1' | '0';
 }
 
-export default function Form({ projectType }: ProjectTypeFormProps) {
+export default function Form({ projectType, roles, offices }: ProjectTypeFormProps) {
     const isEdit = !!projectType;
     const { t } = useTranslation();
     const {
@@ -35,6 +49,9 @@ export default function Form({ projectType }: ProjectTypeFormProps) {
         code: projectType?.code ?? '',
         name: projectType?.name ?? '',
         name_st: projectType?.name_st ?? '',
+        category: projectType?.category ?? 'category1',
+        assigned_role: projectType?.assigned_role ?? [],
+        office: projectType?.office ?? '',
         sort_order: projectType?.sort_order?.toString() ?? '0',
         is_active: projectType ? (projectType.is_active ? '1' : '0') : '1',
     });
@@ -45,8 +62,14 @@ export default function Form({ projectType }: ProjectTypeFormProps) {
         const clientErrors = validateForm(data, {
             code: [rules.required()],
             name: [rules.required()],
+            category: [rules.required()],
+            office: [rules.required()],
             sort_order: [rules.required()],
         });
+
+        if (data.assigned_role.length === 0) {
+            clientErrors.assigned_role = 'Select at least one assigned role.';
+        }
 
         if (Object.keys(clientErrors).length > 0) {
             setError(clientErrors as Record<keyof FormValues, string>);
@@ -112,6 +135,66 @@ export default function Form({ projectType }: ProjectTypeFormProps) {
                 onChange={(v) => setData('name_st', v)}
                 error={errors.name_st}
             />
+            <div className="space-y-2">
+                <Label htmlFor="category">{t('Category')}</Label>
+                <Select
+                    value={data.category}
+                    onValueChange={(value) => setData('category', value)}
+                >
+                    <SelectTrigger id="category" className="w-full">
+                        <SelectValue placeholder={t('Select category')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {['category1', 'category2', 'category3', 'category4'].map((category) => (
+                            <SelectItem key={category} value={category}>
+                                {category}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                {errors.category && <p className="text-sm text-destructive">{errors.category}</p>}
+            </div>
+            <div className="space-y-2">
+                <Label>{t('Assigned roles')}</Label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                    {roles.map((role) => (
+                        <label key={role.code} className="flex items-center gap-2 text-sm">
+                            <Checkbox
+                                checked={data.assigned_role.includes(role.code)}
+                                onCheckedChange={(checked) => {
+                                    setData(
+                                        'assigned_role',
+                                        checked
+                                            ? [...data.assigned_role, role.code]
+                                            : data.assigned_role.filter((code) => code !== role.code),
+                                    );
+                                }}
+                            />
+                            {role.name}
+                        </label>
+                    ))}
+                </div>
+                {errors.assigned_role && <p className="text-sm text-destructive">{errors.assigned_role}</p>}
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="office">{t('Office')}</Label>
+                <Select
+                    value={data.office}
+                    onValueChange={(value) => setData('office', value)}
+                >
+                    <SelectTrigger id="office" className="w-full">
+                        <SelectValue placeholder={t('Select office')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {offices.map((office) => (
+                            <SelectItem key={office.code} value={office.code}>
+                                {office.name}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                {errors.office && <p className="text-sm text-destructive">{errors.office}</p>}
+            </div>
             <NumberField
                 id="sort_order"
                 required

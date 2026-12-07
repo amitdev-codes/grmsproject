@@ -65,12 +65,7 @@ class FrontendController extends Controller
         $this->siteVisits->record($request);
 
         return Inertia::render('Frontend::file-grievance', [
-            'speechToText' => [
-                'enabled' => (bool) config('grievance.speech_to_text.enabled'),
-                'provider' => config('grievance.speech_to_text.provider'),
-                'language' => config('grievance.speech_to_text.language'),
-            ],
-            'aiCategorySuggestionEnabled' => (bool) config('grievance.ai.enabled'),
+            'initialTab' => $request->query('tab') === 'track' ? 'track' : 'file',
         ]);
     }
 

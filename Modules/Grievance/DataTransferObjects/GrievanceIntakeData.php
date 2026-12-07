@@ -3,6 +3,7 @@
 namespace Modules\Grievance\DataTransferObjects;
 
 use Illuminate\Http\UploadedFile;
+use Modules\Master\Models\District;
 
 /**
  * Carries everything needed to register a grievance, regardless of where it
@@ -19,6 +20,9 @@ use Illuminate\Http\UploadedFile;
 final class GrievanceIntakeData
 {
     /** @param UploadedFile[] $attachments */
+    /**
+     * @param  list<int>  $possibleDuplicateIds
+     */
     public function __construct(
         public readonly string $channel,
         public readonly string $description,
@@ -46,6 +50,25 @@ final class GrievanceIntakeData
         public readonly array $attachments = [],
         public readonly string $preferredLanguage = 'en',
         public readonly ?string $intakeIp = null,
+        public readonly ?string $complainantTitle = null,
+        public readonly ?string $complainantFirstName = null,
+        public readonly ?string $complainantSurname = null,
+        public readonly ?string $complainantAddress = null,
+        public readonly ?string $complainantPostcode = null,
+        public readonly ?string $complainantMobilePhone = null,
+        public readonly ?string $preferredContactMethod = null,
+        public readonly ?bool $informalResolutionAttempted = null,
+        public readonly ?string $informalResolutionDetails = null,
+        public readonly ?string $previousGrievanceDetails = null,
+        public readonly ?bool $lodgedWithOtherAgency = null,
+        public readonly ?string $otherAgencyName = null,
+        public readonly ?string $incidentDate = null,
+        public readonly ?string $peopleInvolved = null,
+        public readonly ?string $requestedResolution = null,
+        public readonly bool $complainantAcknowledged = false,
+        public readonly ?string $complainantSignatureName = null,
+        public readonly ?string $complainantSignatureDate = null,
+        public readonly array $possibleDuplicateIds = [],
     ) {}
 
     /** Who to record as the actor in status history / audit log. */
@@ -55,18 +78,38 @@ final class GrievanceIntakeData
     }
 
     /** Public web app — grievances/add (StorePublicGrievanceRequest::safe()). */
-    public static function fromPublicWebRequest(array $v, array $attachments, ?string $intakeIp = null): self
-    {
+    /**
+     * @param  array<string, mixed>  $v
+     * @param  UploadedFile[]  $attachments
+     * @param  list<int>  $possibleDuplicateIds
+     */
+    public static function fromPublicWebRequest(
+        array $v,
+        array $attachments,
+        ?string $intakeIp = null,
+        array $possibleDuplicateIds = [],
+        string $channel = 'web',
+    ): self {
+        $districtId = $v['district_id'] ?? null;
+        $isAnonymous = (bool) ($v['is_anonymous'] ?? false);
+        $mobilePhone = $isAnonymous ? null : ($v['complainant_mobile_phone'] ?? null);
+        $preferredContactMethod = $isAnonymous ? null : ($v['preferred_contact_method'] ?? null);
+        $contactPhone = $isAnonymous
+            ? null
+            : ($preferredContactMethod === 'mobile'
+                ? ($mobilePhone ?? ($v['contact_phone'] ?? null))
+                : (($v['contact_phone'] ?? null) ?? $mobilePhone));
+
         return new self(
-            channel: 'web',
+            channel: $channel,
             description: $v['description'],
             categoryId: $v['category_id'] ?? null,
-            districtId: $v['district_id'] ?? null,
-            divisionId: $v['division_id'] ?? null,
-            contactPhone: ($v['is_anonymous'] ?? false) ? null : ($v['contact_phone'] ?? null),
-            contactEmail: ($v['is_anonymous'] ?? false) ? null : ($v['contact_email'] ?? null),
-            contactName: ($v['is_anonymous'] ?? false) ? null : ($v['contact_name'] ?? null),
-            isAnonymous: (bool) ($v['is_anonymous'] ?? false),
+            districtId: $districtId,
+            divisionId: $districtId ? District::whereKey($districtId)->value('division_id') : null,
+            contactPhone: $contactPhone,
+            contactEmail: $isAnonymous ? null : ($v['contact_email'] ?? null),
+            contactName: $isAnonymous ? null : ($v['contact_name'] ?? null),
+            isAnonymous: $isAnonymous,
             locationDescription: $v['location_description'] ?? null,
             latitude: $v['latitude'] ?? null,
             longitude: $v['longitude'] ?? null,
@@ -79,36 +122,40 @@ final class GrievanceIntakeData
             attachments: $attachments,
             preferredLanguage: $v['preferred_language'] ?? 'en',
             intakeIp: $intakeIp,
+            complainantTitle: $isAnonymous ? null : ($v['complainant_title'] ?? null),
+            complainantFirstName: $isAnonymous ? null : ($v['complainant_first_name'] ?? null),
+            complainantSurname: $isAnonymous ? null : ($v['complainant_surname'] ?? null),
+            complainantAddress: $isAnonymous ? null : ($v['complainant_address'] ?? null),
+            complainantPostcode: $isAnonymous ? null : ($v['complainant_postcode'] ?? null),
+            complainantMobilePhone: $mobilePhone,
+            preferredContactMethod: $preferredContactMethod,
+            informalResolutionAttempted: isset($v['informal_resolution_attempted'])
+                ? (bool) $v['informal_resolution_attempted']
+                : null,
+            informalResolutionDetails: $v['informal_resolution_details'] ?? null,
+            previousGrievanceDetails: $v['previous_grievance_details'] ?? null,
+            lodgedWithOtherAgency: isset($v['lodged_with_other_agency'])
+                ? (bool) $v['lodged_with_other_agency']
+                : null,
+            otherAgencyName: $v['other_agency_name'] ?? null,
+            incidentDate: $v['incident_date'] ?? null,
+            peopleInvolved: $v['people_involved'] ?? null,
+            requestedResolution: $v['requested_resolution'] ?? null,
+            complainantAcknowledged: (bool) ($v['complainant_acknowledged'] ?? false),
+            complainantSignatureName: $v['complainant_signature_name'] ?? null,
+            complainantSignatureDate: $v['complainant_signature_date'] ?? null,
+            possibleDuplicateIds: $possibleDuplicateIds,
         );
     }
 
     /** Mobile app submission. */
     public static function fromMobileApi(array $v, array $attachments = [], ?string $intakeIp = null): self
     {
-        $isAnonymous = (bool) ($v['is_anonymous'] ?? false);
-
-        return new self(
+        return self::fromPublicWebRequest(
+            $v,
+            $attachments,
+            $intakeIp,
             channel: 'mobile_app',
-            description: $v['description'],
-            categoryId: $v['category_id'] ?? null,
-            districtId: $v['district_id'] ?? null,
-            divisionId: $v['division_id'] ?? null,
-            contactPhone: $isAnonymous ? null : ($v['contact_phone'] ?? null),
-            contactEmail: $isAnonymous ? null : ($v['contact_email'] ?? null),
-            contactName: $isAnonymous ? null : ($v['contact_name'] ?? null),
-            isAnonymous: $isAnonymous,
-            locationDescription: $v['location_description'] ?? null,
-            latitude: isset($v['latitude']) ? (float) $v['latitude'] : null,
-            longitude: isset($v['longitude']) ? (float) $v['longitude'] : null,
-            locationAccuracyMeters: isset($v['location_accuracy_meters']) ? (float) $v['location_accuracy_meters'] : null,
-            projectId: $v['project_id'] ?? null,
-            sourceGrievanceReference: $v['source_grievance_reference'] ?? null,
-            isPreviouslyLodged: (bool) ($v['is_previously_lodged'] ?? false),
-            isPreviouslyFinalized: (bool) ($v['is_previously_finalized'] ?? false),
-            metadata: $v['metadata'] ?? null,
-            attachments: $attachments,
-            preferredLanguage: $v['preferred_language'] ?? 'en',
-            intakeIp: $intakeIp,
         );
     }
 
@@ -176,10 +223,30 @@ final class GrievanceIntakeData
             contactEmail: $v['contact_email'] ?? null,
             contactName: $v['contact_name'] ?? null,
             isAnonymous: (bool) ($v['is_anonymous'] ?? false),
+            isPreviouslyLodged: (bool) ($v['is_previously_lodged'] ?? false),
             registeredBy: $registeredBy,
             locationDescription: $v['location_description'] ?? null,
             metadata: $v['metadata'] ?? null,
             attachments: $attachments,
+            complainantTitle: $v['complainant_title'] ?? null,
+            complainantFirstName: $v['complainant_first_name'] ?? null,
+            complainantSurname: $v['complainant_surname'] ?? null,
+            complainantAddress: $v['complainant_address'] ?? null,
+            complainantPostcode: $v['complainant_postcode'] ?? null,
+            complainantMobilePhone: $v['complainant_mobile_phone'] ?? null,
+            preferredContactMethod: $v['preferred_contact_method'] ?? null,
+            informalResolutionAttempted: isset($v['informal_resolution_attempted']) ? (bool) $v['informal_resolution_attempted'] : null,
+            informalResolutionDetails: $v['informal_resolution_details'] ?? null,
+            previousGrievanceDetails: $v['previous_grievance_details'] ?? null,
+            lodgedWithOtherAgency: isset($v['lodged_with_other_agency']) ? (bool) $v['lodged_with_other_agency'] : null,
+            otherAgencyName: $v['other_agency_name'] ?? null,
+            incidentDate: $v['incident_date'] ?? null,
+            peopleInvolved: $v['people_involved'] ?? null,
+            requestedResolution: $v['requested_resolution'] ?? null,
+            complainantAcknowledged: (bool) ($v['complainant_acknowledged'] ?? false),
+            complainantSignatureName: $v['complainant_signature_name'] ?? null,
+            complainantSignatureDate: $v['complainant_signature_date'] ?? null,
+            possibleDuplicateIds: $v['possible_duplicate_ids'] ?? [],
         );
     }
 }

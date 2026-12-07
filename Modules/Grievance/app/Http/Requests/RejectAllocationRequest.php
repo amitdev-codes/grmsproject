@@ -8,7 +8,7 @@ class RejectAllocationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('Section Manager') ?? false;
+        return $this->user()?->can('grievances.assign') ?? false;
     }
 
     public function rules(): array

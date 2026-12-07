@@ -11,6 +11,9 @@ class StoreProjectRequest extends FormRequest
         return [
             'code' => ['required', 'string', 'max:40', 'unique:projects,code'],
             'title' => ['required', 'string', 'max:255'],
+            'project_contract_refrence_no' => ['nullable', 'string', 'max:255'],
+            'total_distance_km' => ['nullable', 'numeric', 'min:0'],
+            'project_location' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'project_type_id' => ['nullable', 'integer', 'exists:project_types,id'],
             'district_id' => ['nullable', 'integer', 'exists:districts,id'],

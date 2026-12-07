@@ -9,7 +9,7 @@ import { route } from 'ziggy-js';
 
 interface GrievanceLookupOption {
     id: number;
-    reference_number: string;
+    reference_no: string;
 }
 interface StatusOption {
     value: string;
@@ -69,7 +69,7 @@ export default function Form({
 
     const grievanceOptions = grievances.map((g) => ({
         value: String(g.id),
-        label: g.reference_number,
+        label: g.reference_no,
     }));
 
     return (

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Grievance\Datatable\GrievanceWorkflowStepDataTable;
@@ -50,10 +51,40 @@ class GrievanceWorkflowStepController extends Controller
 
     public function store(StoreGrievanceWorkflowStepRequest $request): RedirectResponse
     {
-        GrievanceWorkflowStep::create([
-            ...$request->validated(),
-            'workflow_key' => 'default',
-        ]);
+        $data = [...$request->validated(), 'workflow_key' => 'default'];
+        DB::transaction(function () use ($data): void {
+            $lastStep = GrievanceWorkflowStep::query()
+                ->where('workflow_key', 'default')
+                ->where('is_active', true)
+                ->orderByDesc('step_number')
+                ->first();
+            $appendingAfterFinal = $lastStep
+                && $data['step_number'] > $lastStep->step_number
+                && $lastStep->approval_action === 'resolve';
+
+            if ($appendingAfterFinal) {
+                $lastStep->update([
+                    'action_type' => $lastStep->action_type === 'final_approval' ? 'review' : $lastStep->action_type,
+                    'approval_action' => 'advance',
+                    'is_final_approval' => false,
+                ]);
+                if ($data['action_type'] !== 'final_approval') {
+                    $data['approval_action'] = 'resolve';
+                }
+            }
+
+            $inactiveStep = GrievanceWorkflowStep::query()
+                ->where('workflow_key', 'default')
+                ->where('step_number', $data['step_number'])
+                ->where('is_active', false)
+                ->first();
+
+            if ($inactiveStep) {
+                $inactiveStep->update($data);
+            } else {
+                GrievanceWorkflowStep::create($data);
+            }
+        });
 
         return redirect()->route('grievance-workflow-steps.index')->with('success', 'Workflow step created successfully.');
     }
@@ -89,7 +120,20 @@ class GrievanceWorkflowStepController extends Controller
             ]);
         }
 
+        $wasFinalLevel = $grievanceWorkflowStep->approval_action === 'resolve';
         $grievanceWorkflowStep->delete();
+
+        if ($wasFinalLevel) {
+            $lastRemaining = GrievanceWorkflowStep::query()
+                ->where('workflow_key', 'default')
+                ->where('is_active', true)
+                ->orderByDesc('step_number')
+                ->first();
+
+            if ($lastRemaining && $lastRemaining->action_type !== 'final_approval') {
+                $lastRemaining->update(['approval_action' => 'resolve']);
+            }
+        }
 
         return back()->with('success', 'Workflow step deleted successfully.');
     }
@@ -100,11 +144,12 @@ class GrievanceWorkflowStepController extends Controller
             'roles' => Role::query()->where('guard_name', 'web')->orderBy('name')->get(['name'])->map(
                 fn (Role $role) => ['value' => $role->name, 'label' => $role->name],
             )->values(),
-            'users' => User::query()->orderBy('name')->get(['id', 'name'])->map(
+            'users' => User::query()->orderBy('first_name')->get(['id', 'first_name', 'middle_name', 'last_name'])->map(
                 fn ($user) => ['value' => (string) $user->id, 'label' => $user->name],
             )->values(),
             'workflowTargetSteps' => GrievanceWorkflowStep::query()
                 ->where('workflow_key', 'default')
+                ->where('is_active', true)
                 ->orderBy('step_number')
                 ->pluck('step_number')
                 ->all(),

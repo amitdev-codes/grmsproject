@@ -11,6 +11,8 @@ use Inertia\Response;
 use Modules\UserManagement\Http\Requests\StoreUserRequest;
 use Modules\UserManagement\Http\Requests\UpdateUserRequest;
 use Modules\UserManagement\Services\UserService;
+use Modules\UserManagement\Models\Office;
+use Modules\Master\Models\District;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -23,6 +25,8 @@ class UserController extends Controller
         return Inertia::render('UserManagement::Users/Index', [
             ...$this->userService->table($request),
             'roles' => Role::pluck('name'),
+            'offices' => Office::orderBy('name')->get(['id', 'name']),
+            'districts' => District::orderBy('name')->get(['id', 'name']),
         ]);
     }
 

@@ -29,6 +29,7 @@ class GrievanceCommunicationService
         $message = $this->messageFor($grievance, $fromStatus, $toStatus, $reason);
         $templateData = [
             'reference_no' => $grievance->reference_no,
+            'tracking_no' => $grievance->tracking_no,
             'from_status' => $fromStatus,
             'to_status' => $toStatus,
             'reason' => $reason,
@@ -177,11 +178,11 @@ class GrievanceCommunicationService
         string $toStatus,
         ?string $reason,
     ): string {
-        $message = "Grievance {$grievance->reference_no} status: "
+        $message = "Grievance {$grievance->display_number} status: "
             .str_replace('_', ' ', $toStatus).'.';
 
         if ($fromStatus && $fromStatus !== $toStatus) {
-            $message = "Grievance {$grievance->reference_no} moved from "
+            $message = "Grievance {$grievance->display_number} moved from "
                 .str_replace('_', ' ', $fromStatus).' to '.str_replace('_', ' ', $toStatus).'.';
         }
 
@@ -189,6 +190,6 @@ class GrievanceCommunicationService
             $message .= " Note: {$reason}";
         }
 
-        return $message.' Track it using the grievance reference number.';
+        return $message.' Track it using the grievance tracking number.';
     }
 }

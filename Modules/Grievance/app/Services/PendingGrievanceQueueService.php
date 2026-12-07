@@ -25,7 +25,7 @@ class PendingGrievanceQueueService
         $standardStepIds = $steps
             ->filter(fn (GrievanceWorkflowStep $step): bool => ! in_array(
                 $step->action_type,
-                [...self::ASSIGNED_OFFICER_ACTIONS, 'allocate_section', 'assign_officer'],
+                [...self::ASSIGNED_OFFICER_ACTIONS, 'allocate_section'],
                 true,
             ) && (self::ASSIGNED_ROLE_STEPS[$step->action_type] ?? null) !== $step->role_name)
             ->pluck('id')
@@ -36,19 +36,17 @@ class PendingGrievanceQueueService
             ->pluck('id')
             ->all();
         $divisionStepIds = $steps->where('action_type', 'allocate_section')->pluck('id')->all();
-        $sectionStepIds = $steps->where('action_type', 'assign_officer')->pluck('id')->all();
         $roleNames = $user->getRoleNames()->all();
 
         $hasWorkflowQueue = $standardStepIds !== []
             || $assignedOfficerStepIds !== []
-            || ($divisionStepIds !== [] && $user->division_id)
-            || ($sectionStepIds !== [] && $user->section_id);
+            || ($divisionStepIds !== [] && $user->division_id);
 
         if (! $hasWorkflowQueue && ! $this->hasLegacyQueue($user, $roleNames)) {
             return $query->whereRaw('1 = 0');
         }
 
-        return $query->where(function (Builder $query) use ($user, $roleNames, $standardStepIds, $assignedOfficerStepIds, $divisionStepIds, $sectionStepIds): void {
+        return $query->where(function (Builder $query) use ($user, $roleNames, $standardStepIds, $assignedOfficerStepIds, $divisionStepIds): void {
             if ($standardStepIds !== []) {
                 $query->whereIn('current_workflow_step_id', $standardStepIds);
             }
@@ -65,12 +63,6 @@ class PendingGrievanceQueueService
                     ->whereIn('current_workflow_step_id', $divisionStepIds));
             }
 
-            if ($sectionStepIds !== [] && $user->section_id) {
-                $query->orWhere(fn (Builder $queue) => $queue
-                    ->where('section_id', $user->section_id)
-                    ->whereIn('current_workflow_step_id', $sectionStepIds));
-            }
-
             $this->orWhereLegacyQueue($query, $user, $roleNames);
         });
     }
@@ -80,13 +72,12 @@ class PendingGrievanceQueueService
         $steps = $this->actionableWorkflowSteps($user);
         $hasWorkflowQueue = $steps->contains(fn (GrievanceWorkflowStep $step): bool => (! in_array(
             $step->action_type,
-            [...self::ASSIGNED_OFFICER_ACTIONS, 'allocate_section', 'assign_officer'],
+            [...self::ASSIGNED_OFFICER_ACTIONS, 'allocate_section'],
             true,
         ) && (self::ASSIGNED_ROLE_STEPS[$step->action_type] ?? null) !== $step->role_name)
             || in_array($step->action_type, self::ASSIGNED_OFFICER_ACTIONS, true)
             || (self::ASSIGNED_ROLE_STEPS[$step->action_type] ?? null) === $step->role_name)
-            || ($user->division_id && $steps->contains('action_type', 'allocate_section'))
-            || ($user->section_id && $steps->contains('action_type', 'assign_officer'));
+            || ($user->division_id && $steps->contains('action_type', 'allocate_section'));
 
         if ($hasWorkflowQueue) {
             return true;
@@ -110,6 +101,11 @@ class PendingGrievanceQueueService
             ->where(function (Builder $query) use ($user, $roleNames): void {
                 $query->where('approver_user_id', $user->id);
 
+                $query->orWhere(function (Builder $assignedQuery): void {
+                    $assignedQuery->whereNull('approver_user_id')
+                        ->whereIn('action_type', self::ASSIGNED_OFFICER_ACTIONS);
+                });
+
                 if ($roleNames !== []) {
                     $query->orWhere(fn (Builder $roleQuery) => $roleQuery
                         ->whereNull('approver_user_id')
@@ -123,6 +119,10 @@ class PendingGrievanceQueueService
 
     private function permissionFor(GrievanceWorkflowStep $step): string
     {
+        if ($step->approval_action === 'resolve') {
+            return 'grievances.close';
+        }
+
         return match ($step->action_type) {
             'allocate_division', 'allocate_section', 'screen_allocate' => 'grievances.allocate',
             'assign_officer' => 'grievances.assign',

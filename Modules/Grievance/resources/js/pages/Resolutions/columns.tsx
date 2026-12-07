@@ -7,6 +7,8 @@ import type { ColumnDef } from '@tanstack/react-table';
 export interface Grievance {
     id: number;
     reference_no: string;
+    complainant_satisfaction?: 'satisfied' | 'not_satisfied' | null;
+    complainant_satisfaction_at?: string | null;
 }
 export interface User {
     id: number;
@@ -31,12 +33,18 @@ export interface Resolution {
 
 type ResolutionState = 'proposed' | 'approved' | 'confirmed' | 'rejected';
 
+const complainantConfirmedAt = (resolution: Resolution) =>
+    resolution.complainant_confirmed_at ??
+    (resolution.grievance?.complainant_satisfaction === 'satisfied'
+        ? (resolution.grievance.complainant_satisfaction_at ?? null)
+        : null);
+
 const resolveState = (r: Resolution): ResolutionState => {
     if (r.rejected_reason) {
         return 'rejected';
     }
 
-    if (r.complainant_confirmed_at) {
+    if (complainantConfirmedAt(r)) {
         return 'confirmed';
     }
 
@@ -75,8 +83,22 @@ const stateVariant = (
     }
 };
 
-const truncate = (text: string, length = 80) =>
-    text.length > length ? `${text.slice(0, length)}…` : text;
+const truncate = (html: string, length = 80) => {
+    const content = html
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/<\/(p|li|h[2-3]|blockquote)>/gi, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#0*39;/gi, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    return content.length > length ? `${content.slice(0, length)}…` : content;
+};
 
 export const columns: ColumnDef<Resolution>[] = [
     {
@@ -146,12 +168,11 @@ export const columns: ColumnDef<Resolution>[] = [
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Confirmed At" />
         ),
-        cell: ({ row }) =>
-            row.original.complainant_confirmed_at ? (
-                <DateCell value={row.original.complainant_confirmed_at} />
-            ) : (
-                '—'
-            ),
+        cell: ({ row }) => {
+            const confirmedAt = complainantConfirmedAt(row.original);
+
+            return confirmedAt ? <DateCell value={confirmedAt} /> : '—';
+        },
     },
     {
         accessorKey: 'created_at',

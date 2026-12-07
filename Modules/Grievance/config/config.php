@@ -14,18 +14,13 @@ return [
     'public_sla_days' => (int) env('GRIEVANCE_PUBLIC_SLA_DAYS', 10),
     'ai' => [
         'enabled' => (bool) env('GRIEVANCE_AI_ENABLED', false),
-        'provider' => env('GRIEVANCE_AI_PROVIDER', 'anthropic'),
-    ],
-    'speech_to_text' => [
-        'enabled' => (bool) env('GRIEVANCE_SPEECH_TO_TEXT_ENABLED', true),
-        'provider' => env('GRIEVANCE_SPEECH_TO_TEXT_PROVIDER', 'browser'),
-        'language' => env('GRIEVANCE_SPEECH_TO_TEXT_LANGUAGE', 'en-ZA'),
+        'provider' => env('GRIEVANCE_AI_PROVIDER', 'gemini'),
     ],
     'ussd' => [
         'enabled' => (bool) env('GRIEVANCE_USSD_ENABLED', true),
         'service_code' => env('GRIEVANCE_USSD_SERVICE_CODE'),
         'shared_secret' => env('GRIEVANCE_USSD_SHARED_SECRET'),
-        'max_description_length' => (int) env('GRIEVANCE_USSD_MAX_DESCRIPTION_LENGTH', 500),
+        'max_description_length' => (int) env('GRIEVANCE_USSD_MAX_DESCRIPTION_LENGTH', 200),
     ],
     'notifications' => [
         'enabled' => (bool) env('GRIEVANCE_NOTIFICATIONS_ENABLED', true),

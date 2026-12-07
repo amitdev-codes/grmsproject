@@ -12,6 +12,7 @@ class GrievanceTrackingResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'tracking_number' => $this->tracking_no,
             'reference_number' => $this->reference_no,
             'status' => $this->status,
             'current_stage' => GrievanceStatus::tryFrom($this->status)?->label() ?? str_replace('_', ' ', ucfirst($this->status)),
@@ -23,6 +24,8 @@ class GrievanceTrackingResource extends JsonResource
             'location_description' => $this->location_description,
             'sla_due_at' => $this->sla_due_at?->toIso8601String(),
             'satisfaction_rating' => $this->satisfaction_rating,
+            'complainant_satisfaction' => $this->complainant_satisfaction,
+            'complainant_satisfaction_at' => $this->complainant_satisfaction_at?->toIso8601String(),
             'history' => $this->statusHistories->map(fn ($h) => [
                 'id' => $h->id,
                 'from_status' => $h->from_status,

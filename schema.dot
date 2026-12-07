@@ -1,0 +1,974 @@
+digraph "grmsproject" {
+  // Config
+  graph [rankdir=TB, layout=dot, fontname="Arial"];
+  node [shape=record, fontsize=14, margin=0.6, fontname="Arial"];
+  edge [fontsize=10, labelfloat=false, splines=none, fontname="Arial"];
+
+  // Tables
+  "public.migrations" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.migrations</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="migration" align="left">migration <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="batch" align="left">batch <font color="#666666">[integer]</font></td></tr>
+              </table>>];
+  "public.users" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.users</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="email" align="left">email <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="email_verified_at" align="left">email_verified_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="password" align="left">password <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="remember_token" align="left">remember_token <font color="#666666">[varchar(100)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="two_factor_secret" align="left">two_factor_secret <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="two_factor_recovery_codes" align="left">two_factor_recovery_codes <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="two_factor_confirmed_at" align="left">two_factor_confirmed_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="username" align="left">username <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="phone" align="left">phone <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="bio" align="left">bio <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="urls" align="left">urls <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="language" align="left">language <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="appearance_settings" align="left">appearance_settings <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="notification_settings" align="left">notification_settings <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="district_id" align="left">district_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="division_id" align="left">division_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="section_id" align="left">section_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="locale" align="left">locale <font color="#666666">[varchar(5)]</font></td></tr>
+                 <tr><td port="mfa_enabled" align="left">mfa_enabled <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="mfa_secret" align="left">mfa_secret <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="status" align="left">status <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="project_id" align="left">project_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="office_id" align="left">office_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="first_name" align="left">first_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="middle_name" align="left">middle_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="last_name" align="left">last_name <font color="#666666">[varchar(255)]</font></td></tr>
+              </table>>];
+  "public.password_reset_tokens" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.password_reset_tokens</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="email" align="left">email <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="token" align="left">token <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.sessions" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.sessions</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="user_id" align="left">user_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ip_address" align="left">ip_address <font color="#666666">[varchar(45)]</font></td></tr>
+                 <tr><td port="user_agent" align="left">user_agent <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="payload" align="left">payload <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="last_activity" align="left">last_activity <font color="#666666">[integer]</font></td></tr>
+              </table>>];
+  "public.cache" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.cache</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="key" align="left">key <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="value" align="left">value <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="expiration" align="left">expiration <font color="#666666">[bigint]</font></td></tr>
+              </table>>];
+  "public.cache_locks" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.cache_locks</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="key" align="left">key <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="owner" align="left">owner <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="expiration" align="left">expiration <font color="#666666">[bigint]</font></td></tr>
+              </table>>];
+  "public.jobs" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.jobs</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="queue" align="left">queue <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="payload" align="left">payload <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="attempts" align="left">attempts <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="reserved_at" align="left">reserved_at <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="available_at" align="left">available_at <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[integer]</font></td></tr>
+              </table>>];
+  "public.job_batches" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.job_batches</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="total_jobs" align="left">total_jobs <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="pending_jobs" align="left">pending_jobs <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="failed_jobs" align="left">failed_jobs <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="failed_job_ids" align="left">failed_job_ids <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="options" align="left">options <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="cancelled_at" align="left">cancelled_at <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="finished_at" align="left">finished_at <font color="#666666">[integer]</font></td></tr>
+              </table>>];
+  "public.failed_jobs" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.failed_jobs</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="uuid" align="left">uuid <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="connection" align="left">connection <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="queue" align="left">queue <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="payload" align="left">payload <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="exception" align="left">exception <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="failed_at" align="left">failed_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_channels" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_channels</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.audits" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.audits</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="user_type" align="left">user_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="user_id" align="left">user_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="event" align="left">event <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="auditable_type" align="left">auditable_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="auditable_id" align="left">auditable_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="old_values" align="left">old_values <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="new_values" align="left">new_values <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="url" align="left">url <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="ip_address" align="left">ip_address <font color="#666666">[inet]</font></td></tr>
+                 <tr><td port="user_agent" align="left">user_agent <font color="#666666">[varchar(1023)]</font></td></tr>
+                 <tr><td port="tags" align="left">tags <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.permissions" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.permissions</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="guard_name" align="left">guard_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.roles" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.roles</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="guard_name" align="left">guard_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="name_st" align="left">name_st <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="status" align="left">status <font color="#666666">[boolean]</font></td></tr>
+              </table>>];
+  "public.model_has_permissions" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.model_has_permissions</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="permission_id" align="left">permission_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="model_type" align="left">model_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="model_id" align="left">model_id <font color="#666666">[bigint]</font></td></tr>
+              </table>>];
+  "public.model_has_roles" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.model_has_roles</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="role_id" align="left">role_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="model_type" align="left">model_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="model_id" align="left">model_id <font color="#666666">[bigint]</font></td></tr>
+              </table>>];
+  "public.role_has_permissions" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.role_has_permissions</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="permission_id" align="left">permission_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="role_id" align="left">role_id <font color="#666666">[bigint]</font></td></tr>
+              </table>>];
+  "public.activity_log" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.activity_log</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="log_name" align="left">log_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="description" align="left">description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="subject_type" align="left">subject_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="subject_id" align="left">subject_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="event" align="left">event <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="causer_type" align="left">causer_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="causer_id" align="left">causer_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="attribute_changes" align="left">attribute_changes <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="properties" align="left">properties <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.media" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.media</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="model_type" align="left">model_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="model_id" align="left">model_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="uuid" align="left">uuid <font color="#666666">[uuid]</font></td></tr>
+                 <tr><td port="collection_name" align="left">collection_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="file_name" align="left">file_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="mime_type" align="left">mime_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="disk" align="left">disk <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="conversions_disk" align="left">conversions_disk <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="size" align="left">size <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="manipulations" align="left">manipulations <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="custom_properties" align="left">custom_properties <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="generated_conversions" align="left">generated_conversions <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="responsive_images" align="left">responsive_images <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="order_column" align="left">order_column <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.personal_access_tokens" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.personal_access_tokens</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="tokenable_type" align="left">tokenable_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="tokenable_id" align="left">tokenable_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="token" align="left">token <font color="#666666">[varchar(64)]</font></td></tr>
+                 <tr><td port="abilities" align="left">abilities <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="last_used_at" align="left">last_used_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="expires_at" align="left">expires_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.districts" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.districts</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name_st" align="left">name_st <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="division_id" align="left">division_id <font color="#666666">[bigint]</font></td></tr>
+              </table>>];
+  "public.divisions" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.divisions</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name_st" align="left">name_st <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="description" align="left">description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.sections" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.sections</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="division_id" align="left">division_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name_st" align="left">name_st <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_categories" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_categories</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(10)]</font></td></tr>
+                 <tr><td port="name_en" align="left">name_en <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name_st" align="left">name_st <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="slug" align="left">slug <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="default_section_id" align="left">default_section_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="icon" align="left">icon <font color="#666666">[varchar(50)]</font></td></tr>
+                 <tr><td port="is_sensitive" align="left">is_sensitive <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="form_fields" align="left">form_fields <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="sort_order" align="left">sort_order <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="division_id" align="left">division_id <font color="#666666">[bigint]</font></td></tr>
+              </table>>];
+  "public.grievances" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievances</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="reference_no" align="left">reference_no <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="grievance_category_id" align="left">grievance_category_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ai_suggested_category_id" align="left">ai_suggested_category_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ai_confidence" align="left">ai_confidence <font color="#666666">[double precision]</font></td></tr>
+                 <tr><td port="channel_id" align="left">channel_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="district_id" align="left">district_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="location_description" align="left">location_description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="division_id" align="left">division_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="section_id" align="left">section_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="assigned_officer_id" align="left">assigned_officer_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="complainant_id" align="left">complainant_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="complainant_name" align="left">complainant_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="complainant_phone" align="left">complainant_phone <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="complainant_email" align="left">complainant_email <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="is_anonymous" align="left">is_anonymous <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="description" align="left">description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="metadata" align="left">metadata <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="raw_payload" align="left">raw_payload <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="ussd_session_id" align="left">ussd_session_id <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="status" align="left">status <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="priority" align="left">priority <font color="#666666">[varchar(10)]</font></td></tr>
+                 <tr><td port="registered_by" align="left">registered_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="acknowledged_at" align="left">acknowledged_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="sla_due_at" align="left">sla_due_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="possible_duplicate_ids" align="left">possible_duplicate_ids <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="project_id" align="left">project_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="source_grievance_id" align="left">source_grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="is_previously_lodged" align="left">is_previously_lodged <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="is_previously_finalized" align="left">is_previously_finalized <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="latitude" align="left">latitude <font color="#666666">[numeric(10,7)]</font></td></tr>
+                 <tr><td port="longitude" align="left">longitude <font color="#666666">[numeric(10,7)]</font></td></tr>
+                 <tr><td port="location_accuracy_meters" align="left">location_accuracy_meters <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="preferred_language" align="left">preferred_language <font color="#666666">[varchar(5)]</font></td></tr>
+                 <tr><td port="grievance_sla_policy_id" align="left">grievance_sla_policy_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="first_response_due_at" align="left">first_response_due_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="resolution_due_at" align="left">resolution_due_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="satisfaction_rating" align="left">satisfaction_rating <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="closed_by" align="left">closed_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="closed_reason" align="left">closed_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="closed_at" align="left">closed_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="tracking_access_expires_at" align="left">tracking_access_expires_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="tracking_access_revoked_at" align="left">tracking_access_revoked_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="public_duplicate_fingerprint" align="left">public_duplicate_fingerprint <font color="#666666">[varchar(64)]</font></td></tr>
+                 <tr><td port="current_workflow_step_id" align="left">current_workflow_step_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="complainant_title" align="left">complainant_title <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="complainant_first_name" align="left">complainant_first_name <font color="#666666">[varchar(100)]</font></td></tr>
+                 <tr><td port="complainant_surname" align="left">complainant_surname <font color="#666666">[varchar(100)]</font></td></tr>
+                 <tr><td port="complainant_address" align="left">complainant_address <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="complainant_postcode" align="left">complainant_postcode <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="complainant_mobile_phone" align="left">complainant_mobile_phone <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="preferred_contact_method" align="left">preferred_contact_method <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="informal_resolution_attempted" align="left">informal_resolution_attempted <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="informal_resolution_details" align="left">informal_resolution_details <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="previous_grievance_details" align="left">previous_grievance_details <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="lodged_with_other_agency" align="left">lodged_with_other_agency <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="other_agency_name" align="left">other_agency_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="incident_date" align="left">incident_date <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="people_involved" align="left">people_involved <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="requested_resolution" align="left">requested_resolution <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="tracking_no" align="left">tracking_no <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="complainant_acknowledged" align="left">complainant_acknowledged <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="complainant_acknowledged_at" align="left">complainant_acknowledged_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="complainant_signature_name" align="left">complainant_signature_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="complainant_signature_date" align="left">complainant_signature_date <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="formally_registered_at" align="left">formally_registered_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="formally_registered_by" align="left">formally_registered_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="complainant_satisfaction" align="left">complainant_satisfaction <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="complainant_satisfaction_at" align="left">complainant_satisfaction_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_status_histories" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_status_histories</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="from_status" align="left">from_status <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="to_status" align="left">to_status <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="actor_id" align="left">actor_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="actor_role" align="left">actor_role <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="reason" align="left">reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_messages" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_messages</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="sender" align="left">sender <font color="#666666">[varchar(10)]</font></td></tr>
+                 <tr><td port="user_id" align="left">user_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="body" align="left">body <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_escalations" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_escalations</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="escalation_level" align="left">escalation_level <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="escalated_to" align="left">escalated_to <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="sla_breached_at" align="left">sla_breached_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="escalated_at" align="left">escalated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="reason" align="left">reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="resolved" align="left">resolved <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.resolutions" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.resolutions</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="proposed_by" align="left">proposed_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="approved_by" align="left">approved_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="resolution_text" align="left">resolution_text <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="approved_at" align="left">approved_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="complainant_confirmed_at" align="left">complainant_confirmed_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="rejected_reason" align="left">rejected_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="document_type" align="left">document_type <font color="#666666">[varchar(20)]</font></td></tr>
+              </table>>];
+  "public.faqs" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.faqs</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="question_en" align="left">question_en <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="question_st" align="left">question_st <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="answer_en" align="left">answer_en <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="answer_st" align="left">answer_st <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="sort_order" align="left">sort_order <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="is_published" align="left">is_published <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.contact_messages" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.contact_messages</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="is_anonymous" align="left">is_anonymous <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="email" align="left">email <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="message" align="left">message <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="status" align="left">status <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="mobile" align="left">mobile <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="subject" align="left">subject <font color="#666666">[varchar(255)]</font></td></tr>
+              </table>>];
+  "public.page_view_counters" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.page_view_counters</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="key" align="left">key <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="count" align="left">count <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.settings" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.settings</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="key" align="left">key <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="value" align="left">value <font color="#666666">[jsonb]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.application_settings" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.application_settings</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="project_name" align="left">project_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="project_slug" align="left">project_slug <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="short_name" align="left">short_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="tagline" align="left">tagline <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="description" align="left">description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="logo_path" align="left">logo_path <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="favicon_path" align="left">favicon_path <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="primary_color" align="left">primary_color <font color="#666666">[varchar(7)]</font></td></tr>
+                 <tr><td port="secondary_color" align="left">secondary_color <font color="#666666">[varchar(7)]</font></td></tr>
+                 <tr><td port="address_line" align="left">address_line <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="district_id" align="left">district_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="latitude" align="left">latitude <font color="#666666">[numeric(10,7)]</font></td></tr>
+                 <tr><td port="longitude" align="left">longitude <font color="#666666">[numeric(10,7)]</font></td></tr>
+                 <tr><td port="email" align="left">email <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="phone" align="left">phone <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="whatsapp" align="left">whatsapp <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="social_links" align="left">social_links <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="seo_title" align="left">seo_title <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="seo_description" align="left">seo_description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="seo_keywords" align="left">seo_keywords <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="og_image_path" align="left">og_image_path <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="seo_meta" align="left">seo_meta <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="sla_level1_hours" align="left">sla_level1_hours <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="sla_level2_days" align="left">sla_level2_days <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="sla_level3_days" align="left">sla_level3_days <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="default_locale" align="left">default_locale <font color="#666666">[varchar(5)]</font></td></tr>
+                 <tr><td port="support_hours" align="left">support_hours <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="anonymous_submissions_enabled" align="left">anonymous_submissions_enabled <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="maintenance_mode" align="left">maintenance_mode <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="footer_text" align="left">footer_text <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="privacy_policy_url" align="left">privacy_policy_url <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="terms_url" align="left">terms_url <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="extra" align="left">extra <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="theme" align="left">theme <font color="#666666">[varchar(20)]</font></td></tr>
+              </table>>];
+  "public.reference_sequences" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.reference_sequences</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="scope" align="left">scope <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="year" align="left">year <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="last_number" align="left">last_number <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.inbound_sms" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.inbound_sms</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="from_number" align="left">from_number <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="raw_message" align="left">raw_message <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="gateway_message_id" align="left">gateway_message_id <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="status" align="left">status <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="registered_by" align="left">registered_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.project_types" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.project_types</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="name_st" align="left">name_st <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="sort_order" align="left">sort_order <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="category" align="left">category <font color="#666666">[varchar(50)]</font></td></tr>
+                 <tr><td port="assigned_role" align="left">assigned_role <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="office" align="left">office <font color="#666666">[varchar(50)]</font></td></tr>
+              </table>>];
+  "public.service_providers" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.service_providers</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="provider_type" align="left">provider_type <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="contact_name" align="left">contact_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="phone" align="left">phone <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="email" align="left">email <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.projects" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.projects</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(40)]</font></td></tr>
+                 <tr><td port="title" align="left">title <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="description" align="left">description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="project_type_id" align="left">project_type_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="district_id" align="left">district_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="division_id" align="left">division_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="consultant_id" align="left">consultant_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="contractor_id" align="left">contractor_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="contract_amount" align="left">contract_amount <font color="#666666">[numeric(15,2)]</font></td></tr>
+                 <tr><td port="currency" align="left">currency <font color="#666666">[varchar(3)]</font></td></tr>
+                 <tr><td port="starts_on" align="left">starts_on <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="expected_completion_on" align="left">expected_completion_on <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="completed_on" align="left">completed_on <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="status" align="left">status <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="metadata" align="left">metadata <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="project_contract_refrence_no" align="left">project_contract_refrence_no <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="total_distance_km" align="left">total_distance_km <font color="#666666">[numeric(10,2)]</font></td></tr>
+                 <tr><td port="project_location" align="left">project_location <font color="#666666">[varchar(255)]</font></td></tr>
+              </table>>];
+  "public.grievance_sla_policies" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_sla_policies</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="priority" align="left">priority <font color="#666666">[varchar(10)]</font></td></tr>
+                 <tr><td port="acknowledgement_hours" align="left">acknowledgement_hours <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="resolution_hours" align="left">resolution_hours <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="use_business_hours" align="left">use_business_hours <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_escalation_rules" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_escalation_rules</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ulid" align="left">ulid <font color="#666666">[character(26)]</font></td></tr>
+                 <tr><td port="grievance_sla_policy_id" align="left">grievance_sla_policy_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="escalation_level" align="left">escalation_level <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="breach_after_hours" align="left">breach_after_hours <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="extension_hours" align="left">extension_hours <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="target_role" align="left">target_role <font color="#666666">[varchar(50)]</font></td></tr>
+                 <tr><td port="requires_manual_review" align="left">requires_manual_review <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_assignments" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_assignments</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="action" align="left">action <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="from_division_id" align="left">from_division_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="to_division_id" align="left">to_division_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="from_section_id" align="left">from_section_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="to_section_id" align="left">to_section_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="from_officer_id" align="left">from_officer_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="to_officer_id" align="left">to_officer_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="acted_by" align="left">acted_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="reason" align="left">reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_delay_notices" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_delay_notices</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="created_by" align="left">created_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="reason" align="left">reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="previous_due_at" align="left">previous_due_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="revised_due_at" align="left">revised_due_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="communicated_at" align="left">communicated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="reference_no" align="left">reference_no <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="investigating_officer_name" align="left">investigating_officer_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="complaint_lodged_at" align="left">complaint_lodged_at <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="acknowledgement_date" align="left">acknowledgement_date <font color="#666666">[date]</font></td></tr>
+              </table>>];
+  "public.resolution_approval_actions" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.resolution_approval_actions</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="resolution_id" align="left">resolution_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="actor_id" align="left">actor_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="decision" align="left">decision <font color="#666666">[varchar(10)]</font></td></tr>
+                 <tr><td port="reason" align="left">reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="decided_at" align="left">decided_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.resolution_sign_offs" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.resolution_sign_offs</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="resolution_id" align="left">resolution_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="signer_name" align="left">signer_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="signer_contact" align="left">signer_contact <font color="#666666">[varchar(100)]</font></td></tr>
+                 <tr><td port="method" align="left">method <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="signature_hash" align="left">signature_hash <font color="#666666">[varchar(128)]</font></td></tr>
+                 <tr><td port="signed_at" align="left">signed_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="tracking_link_revoked_at" align="left">tracking_link_revoked_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_communications" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_communications</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="initiated_by" align="left">initiated_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="message_type" align="left">message_type <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="channel" align="left">channel <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="recipient" align="left">recipient <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="body" align="left">body <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="template_data" align="left">template_data <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="provider_message_id" align="left">provider_message_id <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="delivery_status" align="left">delivery_status <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="sent_at" align="left">sent_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="delivered_at" align="left">delivered_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="failed_at" align="left">failed_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="failure_reason" align="left">failure_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.notifications" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.notifications</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[uuid]</font></td></tr>
+                 <tr><td port="type" align="left">type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="notifiable_type" align="left">notifiable_type <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="notifiable_id" align="left">notifiable_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="data" align="left">data <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="read_at" align="left">read_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.email_settings" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.email_settings</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="mailer" align="left">mailer <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="host" align="left">host <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="port" align="left">port <font color="#666666">[smallint]</font></td></tr>
+                 <tr><td port="encryption" align="left">encryption <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="username" align="left">username <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="password" align="left">password <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="from_address" align="left">from_address <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="from_name" align="left">from_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.sms_settings" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.sms_settings</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="provider" align="left">provider <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="base_url" align="left">base_url <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="api_key" align="left">api_key <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="api_secret" align="left">api_secret <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="sender_id" align="left">sender_id <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="default_country_code" align="left">default_country_code <font color="#666666">[varchar(10)]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_workflow_steps" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_workflow_steps</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="workflow_key" align="left">workflow_key <font color="#666666">[varchar(100)]</font></td></tr>
+                 <tr><td port="step_number" align="left">step_number <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="description" align="left">description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="role_name" align="left">role_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="approver_user_id" align="left">approver_user_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="approval_action" align="left">approval_action <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="rejection_action" align="left">rejection_action <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="rejection_target_step" align="left">rejection_target_step <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="is_final_approval" align="left">is_final_approval <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="is_active" align="left">is_active <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="action_type" align="left">action_type <font color="#666666">[varchar(40)]</font></td></tr>
+                 <tr><td port="approval_target_step" align="left">approval_target_step <font color="#666666">[integer]</font></td></tr>
+              </table>>];
+  "public.grievance_intake_security_settings" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_intake_security_settings</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="lodging_requests_per_minute" align="left">lodging_requests_per_minute <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="duplicate_window_hours" align="left">duplicate_window_hours <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="whitelisted_ip_addresses" align="left">whitelisted_ip_addresses <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="blacklisted_ip_addresses" align="left">blacklisted_ip_addresses <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="captcha_provider" align="left">captcha_provider <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="cloudflare_site_key" align="left">cloudflare_site_key <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="cloudflare_secret_key" align="left">cloudflare_secret_key <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.application_translations" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.application_translations</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="translation_key" align="left">translation_key <font color="#666666">[varchar(191)]</font></td></tr>
+                 <tr><td port="english_text" align="left">english_text <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="sesotho_text" align="left">sesotho_text <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.voice_grievances" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.voice_grievances</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="reference_no" align="left">reference_no <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="audio_path" align="left">audio_path <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="audio_mime" align="left">audio_mime <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="duration_seconds" align="left">duration_seconds <font color="#666666">[integer]</font></td></tr>
+                 <tr><td port="language_selected" align="left">language_selected <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="language_detected" align="left">language_detected <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="transcript_original" align="left">transcript_original <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="transcript_english" align="left">transcript_english <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="contact_phone" align="left">contact_phone <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="status" align="left">status <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="assigned_officer_id" align="left">assigned_officer_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="failure_reason" align="left">failure_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_workflow_actions" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_workflow_actions</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="from_step_id" align="left">from_step_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="to_step_id" align="left">to_step_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="actor_id" align="left">actor_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="decision" align="left">decision <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="reason" align="left">reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="data" align="left">data <font color="#666666">[json]</font></td></tr>
+              </table>>];
+  "public.grievance_workflow_documents" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_workflow_documents</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="grievance_workflow_action_id" align="left">grievance_workflow_action_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="uploaded_by" align="left">uploaded_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="disk" align="left">disk <font color="#666666">[varchar(50)]</font></td></tr>
+                 <tr><td port="path" align="left">path <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="original_name" align="left">original_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="mime_type" align="left">mime_type <font color="#666666">[varchar(150)]</font></td></tr>
+                 <tr><td port="size" align="left">size <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="document_type" align="left">document_type <font color="#666666">[varchar(40)]</font></td></tr>
+              </table>>];
+  "public.site_visit_uniques" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.site_visit_uniques</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="ip_hash" align="left">ip_hash <font color="#666666">[character(64)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.grievance_case_managements" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.grievance_case_managements</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="responsible_manager_id" align="left">responsible_manager_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="case_received_at" align="left">case_received_at <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="lodged_via" align="left">lodged_via <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="registered_on_register" align="left">registered_on_register <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="registration_not_done_reason" align="left">registration_not_done_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="grievance_type" align="left">grievance_type <font color="#666666">[varchar(40)]</font></td></tr>
+                 <tr><td port="nature_of_grievance" align="left">nature_of_grievance <font color="#666666">[varchar(50)]</font></td></tr>
+                 <tr><td port="nature_other" align="left">nature_other <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="relevant_manager" align="left">relevant_manager <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="is_appropriate_division_section" align="left">is_appropriate_division_section <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="referred_to_appropriate_section" align="left">referred_to_appropriate_section <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="section_referral_date" align="left">section_referral_date <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="section_referral_reason" align="left">section_referral_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="allocated_investigator_id" align="left">allocated_investigator_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="investigator_allocated_at" align="left">investigator_allocated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="allocation_notes" align="left">allocation_notes <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="approval_status" align="left">approval_status <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="approval_not_approved_reason" align="left">approval_not_approved_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="approval_decision" align="left">approval_decision <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="approved_by" align="left">approved_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="approved_at" align="left">approved_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="acknowledgement_date" align="left">acknowledgement_date <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="proposed_timeframe" align="left">proposed_timeframe <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="proposed_resolution_due_date" align="left">proposed_resolution_due_date <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="sufficient_information" align="left">sufficient_information <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="additional_information_required" align="left">additional_information_required <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="additional_information_requested_at" align="left">additional_information_requested_at <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="investigation_strategy" align="left">investigation_strategy <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="investigation_strategy_other" align="left">investigation_strategy_other <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="investigation_stages" align="left">investigation_stages <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="recommendations" align="left">recommendations <font color="#666666">[json]</font></td></tr>
+                 <tr><td port="recommendation_other" align="left">recommendation_other <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="recommendation_description" align="left">recommendation_description <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="decision_communicated_at" align="left">decision_communicated_at <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="complainant_satisfied" align="left">complainant_satisfied <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="external_review_advised" align="left">external_review_advised <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="external_review_requested" align="left">external_review_requested <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="referral_authority" align="left">referral_authority <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="referral_date" align="left">referral_date <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="register_updated" align="left">register_updated <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="register_update_reason" align="left">register_update_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="register_notes" align="left">register_notes <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="informal_outcome" align="left">informal_outcome <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="informal_resolution_satisfied" align="left">informal_resolution_satisfied <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="informal_recorded_at" align="left">informal_recorded_at <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="updated_by" align="left">updated_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="resolution_route" align="left">resolution_route <font color="#666666">[varchar(20)]</font></td></tr>
+                 <tr><td port="complainant_acknowledged" align="left">complainant_acknowledged <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="signature_available" align="left">signature_available <font color="#666666">[boolean]</font></td></tr>
+                 <tr><td port="signature_unavailable_reason" align="left">signature_unavailable_reason <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="complainant_signature_date" align="left">complainant_signature_date <font color="#666666">[date]</font></td></tr>
+              </table>>];
+  "public.investigation_reports" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.investigation_reports</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="grievance_id" align="left">grievance_id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="reference_no" align="left">reference_no <font color="#666666">[varchar(50)]</font></td></tr>
+                 <tr><td port="complainant_name" align="left">complainant_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="investigating_officer_name" align="left">investigating_officer_name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="report_date" align="left">report_date <font color="#666666">[date]</font></td></tr>
+                 <tr><td port="grievance_details" align="left">grievance_details <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="investigation_process" align="left">investigation_process <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="review_details" align="left">review_details <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="finding" align="left">finding <font color="#666666">[varchar(30)]</font></td></tr>
+                 <tr><td port="proposed_resolution" align="left">proposed_resolution <font color="#666666">[text]</font></td></tr>
+                 <tr><td port="created_by" align="left">created_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="updated_by" align="left">updated_by <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="deleted_at" align="left">deleted_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+  "public.offices" [shape=none, label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6">
+                 <tr><td bgcolor="#EFEFEF"><font face="Arial Bold" point-size="18">public.offices</font>&nbsp;&nbsp;&nbsp;&nbsp;<font color="#666666">[BASE TABLE]</font></td></tr>
+                 <tr><td port="id" align="left">id <font color="#666666">[bigint]</font></td></tr>
+                 <tr><td port="name" align="left">name <font color="#666666">[varchar(255)]</font></td></tr>
+                 <tr><td port="code" align="left">code <font color="#666666">[varchar(50)]</font></td></tr>
+                 <tr><td port="created_at" align="left">created_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+                 <tr><td port="updated_at" align="left">updated_at <font color="#666666">[timestamp(0) without time zone]</font></td></tr>
+              </table>>];
+
+  // Relations
+  "public.users":"district_id" -> "public.districts":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (district_id) REFERENCES districts(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.users":"division_id" -> "public.divisions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (division_id) REFERENCES divisions(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.users":"section_id" -> "public.sections":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (section_id) REFERENCES sections(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.users":"project_id" -> "public.projects":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.users":"office_id" -> "public.offices":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (office_id) REFERENCES offices(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.model_has_permissions":"permission_id" -> "public.permissions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.model_has_roles":"role_id" -> "public.roles":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.role_has_permissions":"permission_id" -> "public.permissions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.role_has_permissions":"role_id" -> "public.roles":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.districts":"division_id" -> "public.divisions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (division_id) REFERENCES divisions(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.sections":"division_id" -> "public.divisions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (division_id) REFERENCES divisions(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.grievance_categories":"division_id" -> "public.divisions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (division_id) REFERENCES divisions(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_categories":"default_section_id" -> "public.sections":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (default_section_id) REFERENCES sections(id)</td></tr></table>>];
+  "public.grievances":"assigned_officer_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (assigned_officer_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"closed_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (closed_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"complainant_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (complainant_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"formally_registered_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (formally_registered_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"registered_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (registered_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"channel_id" -> "public.grievance_channels":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (channel_id) REFERENCES grievance_channels(id) ON DELETE RESTRICT</td></tr></table>>];
+  "public.grievances":"district_id" -> "public.districts":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (district_id) REFERENCES districts(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"division_id" -> "public.divisions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (division_id) REFERENCES divisions(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"section_id" -> "public.sections":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (section_id) REFERENCES sections(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"ai_suggested_category_id" -> "public.grievance_categories":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (ai_suggested_category_id) REFERENCES grievance_categories(id)</td></tr></table>>];
+  "public.grievances":"grievance_category_id" -> "public.grievance_categories":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_category_id) REFERENCES grievance_categories(id) ON DELETE RESTRICT</td></tr></table>>];
+  "public.grievances":"source_grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (source_grievance_id) REFERENCES grievances(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"project_id" -> "public.projects":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"grievance_sla_policy_id" -> "public.grievance_sla_policies":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_sla_policy_id) REFERENCES grievance_sla_policies(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievances":"current_workflow_step_id" -> "public.grievance_workflow_steps":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (current_workflow_step_id) REFERENCES grievance_workflow_steps(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_status_histories":"actor_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_status_histories":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.grievance_messages":"user_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_messages":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.grievance_escalations":"escalated_to" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (escalated_to) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_escalations":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.resolutions":"approved_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.resolutions":"proposed_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (proposed_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.resolutions":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.application_settings":"district_id" -> "public.districts":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (district_id) REFERENCES districts(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.inbound_sms":"registered_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (registered_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.inbound_sms":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.projects":"district_id" -> "public.districts":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (district_id) REFERENCES districts(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.projects":"division_id" -> "public.divisions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (division_id) REFERENCES divisions(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.projects":"project_type_id" -> "public.project_types":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (project_type_id) REFERENCES project_types(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.projects":"consultant_id" -> "public.service_providers":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (consultant_id) REFERENCES service_providers(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.projects":"contractor_id" -> "public.service_providers":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (contractor_id) REFERENCES service_providers(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_escalation_rules":"grievance_sla_policy_id" -> "public.grievance_sla_policies":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_sla_policy_id) REFERENCES grievance_sla_policies(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_assignments":"acted_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (acted_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_assignments":"from_officer_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (from_officer_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_assignments":"to_officer_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (to_officer_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_assignments":"from_division_id" -> "public.divisions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (from_division_id) REFERENCES divisions(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_assignments":"to_division_id" -> "public.divisions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (to_division_id) REFERENCES divisions(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_assignments":"from_section_id" -> "public.sections":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (from_section_id) REFERENCES sections(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_assignments":"to_section_id" -> "public.sections":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (to_section_id) REFERENCES sections(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_assignments":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.grievance_delay_notices":"created_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_delay_notices":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.resolution_approval_actions":"actor_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.resolution_approval_actions":"resolution_id" -> "public.resolutions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (resolution_id) REFERENCES resolutions(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.resolution_sign_offs":"resolution_id" -> "public.resolutions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (resolution_id) REFERENCES resolutions(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.grievance_communications":"initiated_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (initiated_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_communications":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.grievance_workflow_steps":"approver_user_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (approver_user_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.voice_grievances":"assigned_officer_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (assigned_officer_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.voice_grievances":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_workflow_actions":"actor_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_workflow_actions":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.grievance_workflow_actions":"from_step_id" -> "public.grievance_workflow_steps":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (from_step_id) REFERENCES grievance_workflow_steps(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_workflow_actions":"to_step_id" -> "public.grievance_workflow_steps":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (to_step_id) REFERENCES grievance_workflow_steps(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_workflow_documents":"uploaded_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_workflow_documents":"grievance_workflow_action_id" -> "public.grievance_workflow_actions":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_workflow_action_id) REFERENCES grievance_workflow_actions(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.grievance_case_managements":"allocated_investigator_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (allocated_investigator_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_case_managements":"approved_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_case_managements":"responsible_manager_id" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (responsible_manager_id) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_case_managements":"updated_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.grievance_case_managements":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+  "public.investigation_reports":"created_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.investigation_reports":"updated_by" -> "public.users":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL</td></tr></table>>];
+  "public.investigation_reports":"grievance_id" -> "public.grievances":"id" [dir=back, arrowtail=crow,  taillabel=<<table cellpadding="5" border="0" cellborder="0"><tr><td>FOREIGN KEY (grievance_id) REFERENCES grievances(id) ON DELETE CASCADE</td></tr></table>>];
+}

@@ -18,9 +18,10 @@ class GrievanceReAllocationRequested extends Notification
     {
         return [
             'title' => 'Reallocation required',
-            'message' => "Grievance {$this->grievance->reference_no} was returned for reallocation.",
+            'message' => "Grievance {$this->grievance->display_number} was returned for reallocation.",
             'grievance_id' => $this->grievance->id,
             'reference_no' => $this->grievance->reference_no,
+            'tracking_no' => $this->grievance->tracking_no,
             'status' => $this->grievance->status,
             'reason' => $this->grievance->statusHistories()->latest()->value('reason'),
             'action_url' => route('grievances.edit', $this->grievance),

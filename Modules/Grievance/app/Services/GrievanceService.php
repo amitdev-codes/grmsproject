@@ -2,6 +2,7 @@
 
 namespace Modules\Grievance\Services;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -61,7 +62,6 @@ class GrievanceService
      * @param  array  $data  validated fields from Store/UpdateGrievanceRequest
      * @param  UploadedFile[]  $attachments  evidence files via Spatie Media Library
      */
-
 
     /**
      * @throws \Throwable
@@ -242,7 +242,7 @@ class GrievanceService
                     /** @var Grievance $grievance */
                     $grievance = $this->repository->create($data);
                     break; // success
-                } catch (\Illuminate\Database\QueryException $e) {
+                } catch (QueryException $e) {
                     // 23505 = Postgres unique_violation
                     if ($e->getCode() === '23505' && $attempt < 5) {
                         continue; // regenerate and retry

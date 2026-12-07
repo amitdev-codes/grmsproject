@@ -92,7 +92,7 @@ export function DataTableRowActions<TData>({
     };
 
     return (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
             {extraActions?.(row)}
             {showView && (
                 <Tooltip>
@@ -101,16 +101,16 @@ export function DataTableRowActions<TData>({
                             variant="outline"
                             size="icon"
                             className={cn(
-                                'h-6.5 w-6.5 border-green-200 text-green-600',
-                                'hover:bg-green-50 hover:text-green-700',
-                                'dark:border-green-900 dark:text-green-500 dark:hover:bg-green-950 dark:hover:text-green-400',
+                                'h-7 w-7 rounded-md border-sky-200 bg-sky-50 text-sky-700 shadow-none',
+                                'hover:bg-sky-100 hover:text-sky-800',
+                                'dark:border-sky-800/70 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/60 dark:hover:text-sky-200',
                             )}
                             onClick={handleView}
                         >
                             <Eye className="h-3.5 w-3.5" />
                         </Button>
                     </TooltipTrigger>
-                    <TooltipContent className="border-green-600 bg-green-600 fill-green-600 text-white">
+                    <TooltipContent className="border-sky-700 bg-sky-700 fill-sky-700 text-white">
                         {t('menu.view')}
                     </TooltipContent>
                 </Tooltip>
@@ -123,16 +123,16 @@ export function DataTableRowActions<TData>({
                             variant="outline"
                             size="icon"
                             className={cn(
-                                'h-6.5 w-6.5 border-purple-200 text-purple-600',
-                                'hover:bg-purple-50 hover:text-purple-700',
-                                'dark:border-purple-900 dark:text-purple-500 dark:hover:bg-purple-950 dark:hover:text-purple-400',
+                                'h-7 w-7 rounded-md border-amber-200 bg-amber-50 text-amber-700 shadow-none',
+                                'hover:bg-amber-100 hover:text-amber-800',
+                                'dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-900/60 dark:hover:text-amber-200',
                             )}
                             onClick={handleEdit}
                         >
                             <Pencil className="h-3.5 w-3.5" />
                         </Button>
                     </TooltipTrigger>
-                    <TooltipContent className="border-purple-600 bg-purple-600 fill-purple-600 text-white">
+                    <TooltipContent className="border-amber-600 bg-amber-600 fill-amber-600 text-white">
                         {t('menu.edit')}
                     </TooltipContent>
                 </Tooltip>
@@ -146,13 +146,19 @@ export function DataTableRowActions<TData>({
                                 <Button
                                     variant="outline"
                                     size="icon"
-                                    className="h-6.5 w-6.5 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950 dark:hover:text-red-400"
+                                    className={cn(
+                                        'h-7 w-7 rounded-md border-red-200 bg-red-50 text-red-600 shadow-none',
+                                        'hover:bg-red-100 hover:text-red-700',
+                                        'dark:border-red-800/70 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/60 dark:hover:text-red-200',
+                                    )}
                                 >
                                     <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
                             </AlertDialogTrigger>
                         </TooltipTrigger>
-                        <TooltipContent>{t('menu.delete')}</TooltipContent>
+                        <TooltipContent className="border-red-600 bg-red-600 fill-red-600 text-white">
+                            {t('menu.delete')}
+                        </TooltipContent>
                     </Tooltip>
                     <AlertDialogContent>
                         <AlertDialogHeader>

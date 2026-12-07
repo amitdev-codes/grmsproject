@@ -2,7 +2,12 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, type = "text", maxLength, ...props }: React.ComponentProps<"input">) {
+  const hasTextLength = ["text", "email", "tel", "url", "search", "password"].includes(type)
+  const effectiveMaxLength = hasTextLength
+    ? Math.min(maxLength ?? 50, 50)
+    : undefined
+
   return (
     <input
       type={type}
@@ -13,6 +18,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
         className
       )}
+      maxLength={effectiveMaxLength}
       {...props}
     />
   )

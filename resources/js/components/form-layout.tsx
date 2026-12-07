@@ -23,6 +23,7 @@ interface FormLayoutProps {
     onSubmit: (e: SyntheticEvent) => void;
     processing?: boolean;
     submitLabel?: string;
+    submitDisabled?: boolean;
     cancelLabel?: string;
     onCancel?: () => void;
     children: ReactNode;
@@ -40,6 +41,7 @@ export function FormLayout({
     onSubmit,
     processing = false,
     submitLabel,
+    submitDisabled = false,
     cancelLabel,
     onCancel,
     children,
@@ -81,7 +83,10 @@ export function FormLayout({
                                 >
                                     {cancelLabel ?? t('Cancel')}
                                 </Button>
-                                <Button type="submit" disabled={processing}>
+                                <Button
+                                    type="submit"
+                                    disabled={processing || submitDisabled}
+                                >
                                     {processing ? t('Saving…') : submitLabel}
                                 </Button>
                             </CardFooter>

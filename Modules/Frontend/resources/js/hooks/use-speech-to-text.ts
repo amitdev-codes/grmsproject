@@ -47,8 +47,7 @@ function getSpeechSupportSnapshot(): boolean {
     const speechWindow = window as SpeechRecognitionWindow;
 
     return Boolean(
-        speechWindow.SpeechRecognition ??
-            speechWindow.webkitSpeechRecognition,
+        speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition,
     );
 }
 
@@ -87,10 +86,14 @@ export function useSpeechToText(
 
         const recognition = new Recognition();
         recognition.continuous = true;
-        recognition.interimResults = true;
+        recognition.interimResults = false;
         recognition.lang = language;
         recognition.onresult = (event) => {
-            for (let index = event.resultIndex; index < event.results.length; index++) {
+            for (
+                let index = event.resultIndex;
+                index < event.results.length;
+                index++
+            ) {
                 const result = event.results[index];
 
                 if (result.isFinal) {
@@ -108,7 +111,7 @@ export function useSpeechToText(
         recognition.onend = () => {
             activeRef.current = false;
             setListening(false);
-        }
+        };
         recognitionRef.current = recognition;
 
         return () => {

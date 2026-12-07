@@ -34,7 +34,6 @@ class UssdController extends Controller
 
         Log::info('USSD grievance request handled', [
             'session_id' => $validated['sessionId'],
-            'phone_number' => $validated['phoneNumber'],
             'step' => substr_count($text, '*'),
             'completed' => str_starts_with($response, 'END'),
         ]);
@@ -56,6 +55,8 @@ class UssdController extends Controller
 
         $secret = config('grievance.ussd.shared_secret');
         if (! $secret) {
+            abort_if(app()->environment('production'), 503, 'USSD gateway authentication is not configured.');
+
             return;
         }
 

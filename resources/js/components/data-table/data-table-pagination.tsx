@@ -85,8 +85,8 @@ export function DataTablePagination({
     ).sort((a, b) => a - b);
 
     return (
-        <div className="flex flex-col-reverse items-center justify-between gap-2 text-xs sm:flex-row">
-            <div className="flex-1 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+            <div className="w-full text-center text-xs text-muted-foreground sm:flex-1 sm:text-left">
                 {selectedCount > 0 ? (
                     <span>
                         {selectedCount} {t('menu.row')}{' '}
@@ -99,7 +99,7 @@ export function DataTablePagination({
                     </span>
                 )}
             </div>
-            <div className="flex items-center gap-4 lg:gap-5">
+            <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row sm:gap-4 lg:gap-5">
                 <div className="flex items-center gap-1.5">
                     <p className="text-xs font-medium">{t('menu.rows_per_page')}</p>
                     <Select
@@ -124,7 +124,7 @@ export function DataTablePagination({
                         </SelectContent>
                     </Select>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex max-w-full items-center gap-1 overflow-x-auto">
                     <Button
                         variant="outline"
                         className="h-6.5 w-6.5 p-0"

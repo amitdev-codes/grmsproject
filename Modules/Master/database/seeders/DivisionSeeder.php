@@ -3,8 +3,6 @@
 namespace Modules\Master\Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Modules\Master\Models\District;
 use Modules\Master\Models\Division;
 
 class DivisionSeeder extends Seeder
@@ -16,21 +14,21 @@ class DivisionSeeder extends Seeder
     {
         $divisions = [
             [
-                'code'        => 'NR',
-                'name'        => 'Northern Region',
-                'name_st'     => 'Sebaka sa Leboea',
+                'code' => 'NR',
+                'name' => 'Northern Region',
+                'name_st' => 'Sebaka sa Leboea',
                 'description' => 'Northern Regional Office – based in Teya-teyaneng (Berea). Covers Berea, Leribe and Butha-Buthe districts.',
             ],
             [
-                'code'        => 'CR',
-                'name'        => 'Central Region',
-                'name_st'     => 'Sebaka sa Bohareng',
+                'code' => 'CR',
+                'name' => 'Central Region',
+                'name_st' => 'Sebaka sa Bohareng',
                 'description' => 'Central Regional Office – based in Lithabaneng (Maseru). Primarily covers Maseru District and surrounding areas.',
             ],
             [
-                'code'        => 'SR',
-                'name'        => 'Southern Region',
-                'name_st'     => 'Sebaka sa Boroa',
+                'code' => 'SR',
+                'name' => 'Southern Region',
+                'name_st' => 'Sebaka sa Boroa',
                 'description' => 'Southern Regional Office – based in Mohale’s Hoek. Covers Mohale’s Hoek, Mafeteng, Quthing, Qacha’s Nek and parts of Thaba-Tseka.',
             ],
         ];

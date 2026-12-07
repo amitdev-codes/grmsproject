@@ -14,6 +14,20 @@ interface ProjectViewContentProps {
 
 export function ProjectViewContent({ project }: ProjectViewContentProps) {
     const { t } = useTranslation();
+    const communityLiaisons =
+        project.users
+            ?.filter((user) =>
+                user.roles.some(
+                    (role) => role.name === 'Community Liaison Officer',
+                ),
+            )
+            .map((user) => user.name) ?? [];
+    const rdConsultants =
+        project.users
+            ?.filter((user) =>
+                user.roles.some((role) => role.name === 'RD Consultant'),
+            )
+            .map((user) => user.name) ?? [];
 
     return (
         <Card>
@@ -31,12 +45,36 @@ export function ProjectViewContent({ project }: ProjectViewContentProps) {
                     <p className="text-sm">{project.title}</p>
                 </div>
                 <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('Project contract reference number')}</p>
+                    <p className="text-sm">{project.project_contract_refrence_no ?? '—'}</p>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('Total distance (km)')}</p>
+                    <p className="text-sm">{project.total_distance_km ?? '—'}</p>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('Project location')}</p>
+                    <p className="text-sm">{project.project_location ?? '—'}</p>
+                </div>
+                <div>
                     <p className="text-xs font-medium text-muted-foreground">{t('Type')}</p>
                     <p className="text-sm">{project.project_type?.name ?? '—'}</p>
                 </div>
                 <div>
                     <p className="text-xs font-medium text-muted-foreground">{t('District')}</p>
                     <p className="text-sm">{project.district?.name ?? '—'}</p>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('Region / Division')}</p>
+                    <p className="text-sm">{project.division?.name ?? '—'}</p>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('Community Liaison Officers')}</p>
+                    <p className="text-sm">{communityLiaisons.join(', ') || '—'}</p>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-muted-foreground">{t('RD Consultants')}</p>
+                    <p className="text-sm">{rdConsultants.join(', ') || '—'}</p>
                 </div>
                 <div>
                     <p className="text-xs font-medium text-muted-foreground">{t('Contractor')}</p>

@@ -1,0 +1,222 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap');
+
+/* Lesotho Theme 2: Roads Directorate brand palette and bridge motif.
+   Activate with data-theme="lesotho-2". */
+
+[data-theme="lesotho-2"] {
+    --background: #F8F6F2;
+    --foreground: #231F20;
+    --card: #FFFFFF;
+    --card-foreground: #231F20;
+    --popover: #FFFFFF;
+    --popover-foreground: #231F20;
+    --primary: #634125;
+    --primary-foreground: #FFFFFF;
+    --secondary: #E8F4F8;
+    --secondary-foreground: #162732;
+    --muted: #F0ECE7;
+    --muted-foreground: #5C5148;
+    --accent: #25A9E0;
+    --accent-dark: #176D91;
+    --accent-foreground: #102832;
+    --destructive: #B83D32;
+    --destructive-foreground: #FFFFFF;
+    --border: #D9CEC3;
+    --input: #C7B6A6;
+    --ring: #25A9E0;
+    --chart-1: #634125;
+    --chart-2: #25A9E0;
+    --chart-3: #FDBB30;
+    --chart-4: #162732;
+    --chart-5: #D9531E;
+    --sidebar: #162732;
+    --sidebar-foreground: #F8F6F2;
+    --sidebar-primary: #FDBB30;
+    --sidebar-primary-foreground: #231F20;
+    --sidebar-accent: #213B49;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #36515E;
+    --sidebar-ring: #25A9E0;
+    --checkbox-border: #8B7665;
+    --success: #28734F;
+    --success-foreground: #FFFFFF;
+    --success-muted: #E5F1E9;
+    --warning: #8A5B00;
+    --warning-foreground: #FFFFFF;
+    --warning-muted: #FFF3D5;
+    --info: #176D91;
+    --info-foreground: #FFFFFF;
+    --info-muted: #E2F3F9;
+}
+
+[data-theme="lesotho-2"].dark {
+    --background: #121B20;
+    --foreground: #F4EEE8;
+    --card: #1B292F;
+    --card-foreground: #F4EEE8;
+    --popover: #1B292F;
+    --popover-foreground: #F4EEE8;
+    --primary: #C48A5B;
+    --primary-foreground: #17110C;
+    --secondary: #263941;
+    --secondary-foreground: #E5F3F8;
+    --muted: #202E34;
+    --muted-foreground: #C0B3A8;
+    --accent: #25A9E0;
+    --accent-dark: #78D0F2;
+    --accent-foreground: #071D27;
+    --destructive: #F07869;
+    --destructive-foreground: #21100D;
+    --border: #3A4A50;
+    --input: #405158;
+    --ring: #78D0F2;
+    --chart-1: #C48A5B;
+    --chart-2: #78D0F2;
+    --chart-3: #FDBB30;
+    --chart-4: #AFC4CE;
+    --chart-5: #F07869;
+    --sidebar: #0D1519;
+    --sidebar-foreground: #F4EEE8;
+    --sidebar-primary: #FDBB30;
+    --sidebar-primary-foreground: #231F20;
+    --sidebar-accent: #1B2A30;
+    --sidebar-accent-foreground: #F4EEE8;
+    --sidebar-border: #35464D;
+    --sidebar-ring: #78D0F2;
+    --checkbox-border: #68777D;
+    --success: #7CC69A;
+    --success-foreground: #102017;
+    --success-muted: #1B3527;
+    --warning: #FDBB30;
+    --warning-foreground: #231F20;
+    --warning-muted: #3B301B;
+    --info: #78D0F2;
+    --info-foreground: #10232B;
+    --info-muted: #1D343E;
+}
+
+/* Public-site theme variables. */
+.grms-root[data-theme="lesotho-2"] {
+    --bg-page: #F8F6F2;
+    --bg-raised: #FFFFFF;
+    --bg-inverse: #162732;
+    --bg-page-translucent: rgba(248, 246, 242, .95);
+    --text-primary: #231F20;
+    --text-secondary: #5C5148;
+    --text-on-inverse: #FFFFFF;
+    --text-on-inverse-secondary: #D9E7EC;
+    --border: #D9CEC3;
+    --accent: #634125;
+    --accent-dark: #176D91;
+    --resolved: #28734F;
+    --resolved-bg: #E5F1E9;
+    --ridge-1: #E8F4F8;
+    --ridge-2: #B9E2F1;
+    --ridge-3: #25A9E0;
+}
+
+.grms-root[data-theme="lesotho-2"].dark {
+    --bg-page: #121B20;
+    --bg-raised: #1B292F;
+    --bg-inverse: #0D1519;
+    --bg-page-translucent: rgba(18, 27, 32, .95);
+    --text-primary: #F4EEE8;
+    --text-secondary: #C0B3A8;
+    --text-on-inverse: #FFFFFF;
+    --text-on-inverse-secondary: #C5D5DB;
+    --border: #3A4A50;
+    --accent: #C48A5B;
+    --accent-dark: #78D0F2;
+    --resolved: #7CC69A;
+    --resolved-bg: #1B3527;
+    --ridge-1: #202E34;
+    --ridge-2: #263941;
+    --ridge-3: #176D91;
+}
+
+/* Poppins is the manual's designated corporate typeface. */
+[data-theme="lesotho-2"],
+.grms-root[data-theme="lesotho-2"] {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Bridge Pattern 1 inspired truss linework, tinted by the active theme. */
+.grms-root .grms-bridge-pattern {
+    background-color: color-mix(in srgb, var(--accent) 5%, var(--bg-page));
+    background-image:
+        linear-gradient(150deg, transparent 47%, color-mix(in srgb, var(--accent) 18%, transparent) 48%, color-mix(in srgb, var(--accent) 18%, transparent) 49%, transparent 50%),
+        linear-gradient(30deg, transparent 47%, color-mix(in srgb, var(--accent) 18%, transparent) 48%, color-mix(in srgb, var(--accent) 18%, transparent) 49%, transparent 50%),
+        linear-gradient(90deg, transparent 49%, color-mix(in srgb, var(--primary) 12%, transparent) 49.5%, color-mix(in srgb, var(--primary) 12%, transparent) 50.5%, transparent 51%);
+    background-size: 64px 48px;
+}
+
+/* Standard, small, and large logo widths scale to available screen space.
+   Maintain aspect ratio and clear space; artwork itself remains untouched. */
+.grms-root[data-theme="lesotho-2"] .grms-brand-logo {
+    box-sizing: content-box;
+    width: clamp(57px, 20vw, 302px);
+    height: auto;
+    max-height: 96px;
+    object-fit: contain;
+    padding: 8px;
+}
+
+.grms-root[data-theme="lesotho-2"] .grms-footer-logo {
+    width: 57px;
+    max-height: 57px;
+}
+
+@media (max-width: 639px) {
+    .grms-root[data-theme="lesotho-2"] .grms-brand-logo {
+        width: 57px;
+        max-height: 57px;
+        padding: 4px;
+    }
+}
+
+.grms-root[data-theme="lesotho-2"].dark .grms-brand-logo {
+    background: #FFFFFF;
+}
+
+/* Keep uploaded/custom logos legible without recolouring them. */
+html.dark .rd-brand-logo--dark-backplate,
+.grms-root.dark .rd-brand-logo--dark-backplate {
+    box-sizing: content-box;
+    background: #FFFFFF;
+    padding: 4px;
+    border-radius: 3px;
+}
+
+/* The official master has transparency, so the manual's white display
+   version can be rendered cleanly on dark surfaces without a tile. */
+html.dark .rd-brand-logo--dark-variant,
+.grms-root.dark .rd-brand-logo--dark-variant,
+.rd-brand-logo-on-dark-surface.rd-brand-logo--dark-variant {
+    filter: grayscale(1) brightness(0) invert(1);
+    background: transparent !important;
+    padding: 0;
+}
+
+/* Public pages manage appearance on .grms-root. Clear any stale app-level
+   html.dark styling immediately when their local toggle returns to light. */
+.grms-root:not(.dark) .rd-brand-logo--dark-backplate {
+    background: transparent;
+    padding: 0;
+}
+
+.rd-brand-logo-on-dark-surface.rd-brand-logo--dark-backplate {
+    background: #FFFFFF;
+    padding: 4px;
+}
+
+.rd-brand-logo--compact {
+    width: 57px;
+    height: 57px;
+}
+
+.rd-brand-logo--login {
+    width: 112px;
+    height: auto;
+    max-height: 82px;
+    object-fit: contain;
+}

@@ -39,7 +39,11 @@ export function SelectField({
     return (
         <FieldWrapper id={id} label={label} error={error} required={required}>
             <Select value={value} onValueChange={onChange} disabled={disabled}>
-                <SelectTrigger id={id} aria-invalid={!!error}>
+                <SelectTrigger
+                    id={id}
+                    aria-invalid={!!error}
+                    className="w-full"
+                >
                     <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
                 <SelectContent>

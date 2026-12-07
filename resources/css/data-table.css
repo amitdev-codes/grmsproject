@@ -32,15 +32,23 @@
     padding-block: 0.625rem 0.75rem;
 }
 
-/* ─── Table wrapper — this is the "slightly rounded corner" grid ────────
-   overflow: hidden on a rounded container is what actually clips the
-   header row's flat top corners into the radius; without it Tailwind's
-   `rounded-md border` on <Table>'s wrapper just draws a rounded outline
-   behind square content. */
+/* ─── Table wrapper and internal scrolling ────────────────────────────── */
 .dt-table-wrapper {
     border-radius: var(--radius-md);
     border: 1px solid var(--border);
-    overflow: hidden;
+    overflow: visible;
+}
+
+.dt-table-scroll {
+    position: relative;
+    max-height: min(70vh, 48rem);
+    overflow: auto;
+    border-radius: inherit;
+    scrollbar-gutter: stable;
+}
+
+.dt-table-container {
+    overflow: visible !important;
 }
 
 .dt-table-wrapper[data-loading='true'] {
@@ -54,11 +62,136 @@
     background: color-mix(in oklch, var(--muted) 65%, transparent);
 }
 
+.dt-thead {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    isolation: isolate;
+    background: var(--card);
+}
+
+.dt-thead > tr {
+    background: var(--card);
+}
+
+.dt-thead > .dt-thead-row {
+    background: linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--primary) 82%, #001f5c),
+        color-mix(in srgb, var(--primary) 68%, #102a43)
+    );
+}
+
+.dt-thead > .dt-filter-row,
+.dt-thead > .dt-filter-row:hover {
+    background: var(--card);
+}
+
+.dt-thead > .dt-filter-row > .dt-filter-cell {
+    position: relative;
+    z-index: 1;
+    background: var(--card);
+}
+
+/* Light mode: clean professional blue header. */
+html:not(.dark):not(.high-contrast) .dt-thead-row,
+html:not(.dark):not(.high-contrast) .dt-thead-row:hover {
+    color: #ffffff;
+    background: linear-gradient(
+        100deg,
+        #002b70 0%,
+        #003da5 45%,
+        #1a5fc4 100%
+    );
+    box-shadow: inset 0 -2px 0 0 #002b70;
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row > .dt-th {
+    color: #ffffff;
+    border-color: color-mix(in srgb, #ffffff 28%, transparent);
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort {
+    color: #ffffff;
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort:hover,
+html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort[data-state='open'] {
+    color: #ffffff;
+    background: color-mix(in srgb, #ffffff 16%, transparent);
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort svg {
+    opacity: 0.9;
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead-row [data-slot='checkbox'] {
+    border-color: color-mix(in srgb, #ffffff 82%, transparent);
+    background: color-mix(in srgb, #ffffff 12%, transparent);
+}
+
+html:not(.dark):not(.high-contrast)
+    .dt-thead-row [data-slot='checkbox'][data-state='checked'] {
+    border-color: #ffffff;
+    background: #ffffff;
+    color: #003da5;
+}
+
+/* Light mode filter row: soft blue tint to separate from header and body. */
+html:not(.dark):not(.high-contrast) .dt-thead > .dt-filter-row,
+html:not(.dark):not(.high-contrast) .dt-thead > .dt-filter-row:hover {
+    background: #eef4fb;
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead > .dt-filter-row > .dt-filter-cell {
+    background: #eef4fb;
+    border-bottom: 1px solid #c9d8ea;
+}
+
+.dark .dt-thead-row,
+.dark .dt-thead-row:hover {
+    color: #e5e7eb;
+    background: linear-gradient(180deg, #2a3342 0%, #1f2937 100%);
+    box-shadow: inset 0 -1px 0 0 #3b4657;
+}
+
+.dark .dt-thead-row > .dt-th {
+    color: #e5e7eb;
+    border-color: #3b4657;
+}
+
+.dark .dt-thead-row .dt-th-sort {
+    color: #e5e7eb;
+}
+
+.dark .dt-thead-row .dt-th-sort:hover,
+.dark .dt-thead-row .dt-th-sort[data-state='open'] {
+    color: #ffffff;
+    background: color-mix(in srgb, #ffffff 10%, transparent);
+}
+
+.dark .dt-thead-row .dt-th-sort svg {
+    opacity: 0.85;
+}
+
+html.high-contrast .dt-thead-row,
+html.high-contrast .dt-thead-row > .dt-th {
+    color: var(--primary-foreground);
+    background: var(--primary);
+}
+
 .dt-th {
     height: 2.25rem;
     padding-block: 0.5rem;
     padding-inline: 0.75rem;
     color: var(--muted-foreground);
+    max-width: 18rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.dt-actions-col {
+    width: 1%;
     white-space: nowrap;
 }
 
@@ -80,7 +213,40 @@
 .dt-td {
     padding-block: 0.5rem;
     padding-inline: 0.75rem;
-    vertical-align: middle;
+    vertical-align: top;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 22rem;
+}
+
+.dt-td:has([data-slot='checkbox']),
+.dt-td:has(button) {
+    max-width: none;
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.dark .dt-table-wrapper [data-slot='checkbox'] {
+    border-color: color-mix(in srgb, var(--foreground) 72%, transparent);
+    background: color-mix(in srgb, var(--card) 82%, var(--foreground) 18%);
+    color: var(--primary-foreground);
+}
+
+.dark .dt-table-wrapper [data-slot='checkbox'][data-state='checked'] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.dark .dt-thead-row [data-slot='checkbox'] {
+    border-color: color-mix(in srgb, var(--foreground) 88%, transparent);
+    background: color-mix(in srgb, var(--card) 65%, transparent);
+}
+
+.dark .dt-thead-row [data-slot='checkbox'][data-state='checked'] {
+    border-color: var(--primary-foreground);
+    background: var(--primary-foreground);
+    color: var(--primary);
 }
 
 .dt-row {
@@ -102,6 +268,28 @@
 
 .dt-row[data-state='selected']:hover {
     background: color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+/* Light mode body: clean zebra + Lesotho-blue hover/selection. */
+html:not(.dark):not(.high-contrast) .dt-row:nth-child(even) {
+    background: #f7fafd;
+}
+
+html:not(.dark):not(.high-contrast) .dt-row:hover {
+    background: #eaf2fb;
+}
+
+html:not(.dark):not(.high-contrast) .dt-row[data-state='selected'] {
+    background: #e3edf9;
+    box-shadow: inset 3px 0 0 #003da5;
+}
+
+html:not(.dark):not(.high-contrast) .dt-row[data-state='selected']:hover {
+    background: #d8e8f8;
+}
+
+html:not(.dark):not(.high-contrast) .dt-td {
+    color: #102a43;
 }
 
 /* ─── Empty state ─────────────────────────────────────────────────────── */

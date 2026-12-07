@@ -12,14 +12,23 @@ export interface Role {
 export interface User {
     id: number;
     name: string;
+    full_name: string;
+    first_name: string;
+    middle_name: string | null;
+    last_name: string;
     username: string;
     email: string;
     phone: string | null;
     bio: string | null;
     status: boolean | number | string; // backend should cast to real boolean, but this stays defensive
     district_id: number | null;
+    district?: { id: number; name: string } | null;
     division_id: number | null;
     section_id: number | null;
+    project_id: number | null;
+    office_id: number | null;
+    office?: { id: number; name: string } | null;
+    project?: { id: number; code: string; title: string } | null;
     roles: Role[];
     role_names: string;
     avatar_url: string | null;
@@ -65,20 +74,22 @@ export const columns: ColumnDef<User>[] = [
         ),
     },
     {
+        accessorKey: 'full_name',
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Full name" />
+        ),
+    },
+    {
+        accessorKey: 'district_id',
+        header: 'District',
+        cell: ({ row }) => row.original.district?.name ?? '—',
+        enableSorting: false,
+    },
+    {
         accessorKey: 'email',
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Email" />
         ),
-    },
-    {
-        accessorKey: 'phone',
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Phone" />
-        ),
-        cell: ({ row }) =>
-            row.original.phone ?? (
-                <span className="text-muted-foreground">—</span>
-            ),
     },
     {
         id: 'role',
@@ -103,18 +114,23 @@ export const columns: ColumnDef<User>[] = [
         enableSorting: false,
     },
     {
+        accessorKey: 'office_id',
+        header: 'Office',
+        cell: ({ row }) => row.original.office?.name ?? '—',
+        enableSorting: false,
+    },
+    {
+        accessorKey: 'project',
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Project" />
+        ),
+        cell: ({ row }) => row.original.project?.title ?? '—',
+    },
+    {
         accessorKey: 'status',
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Status" />
         ),
         cell: ({ row }) => <UserStatusCell status={row.original.status} />,
-    },
-    {
-        accessorKey: 'created_at',
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Created" />
-        ),
-        cell: ({ row }) =>
-            new Date(row.original.created_at).toLocaleDateString(),
     },
 ];

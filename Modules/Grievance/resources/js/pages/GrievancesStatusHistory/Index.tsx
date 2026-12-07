@@ -54,11 +54,11 @@ export default function GrievanceStatusHistoryIndex({
                     routes={routes}
                     filterFields={filterFields}
                     title="Status History"
-                    description="Read-only audit log of every grievance status transition."
-                    searchPlaceholder="Search by note…"
+                    description="Review each grievance reference, status stage, and the staff member who recorded the change."
+                    searchPlaceholder="Search by grievance reference or reason…"
                     defaultSort="created_at"
                     defaultOrder="desc"
-                    getRowLabel={(row) => `Transition #${row.id}`}
+                    getRowLabel={(row) => `Status transition #${row.id}`}
                     viewContent={(row) => (
                         <GrievanceStatusHistoryViewContent history={row} />
                     )}

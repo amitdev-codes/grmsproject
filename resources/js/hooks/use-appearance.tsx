@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 export type ResolvedAppearance = 'light' | 'dark';
 export type Appearance = ResolvedAppearance | 'system';
-export type ColorTheme = 'default' | 'roads';
+export type ColorTheme = 'default' | 'roads' | 'lesotho-2';
 
 export type UseAppearanceReturn = {
     readonly appearance: Appearance;
@@ -63,8 +63,8 @@ const applyColorTheme = (theme: ColorTheme): void => {
         return;
     }
 
-    if (theme === 'roads') {
-        document.documentElement.setAttribute('data-theme', 'roads');
+    if (theme !== 'default') {
+        document.documentElement.setAttribute('data-theme', theme);
     } else {
         document.documentElement.removeAttribute('data-theme');
     }

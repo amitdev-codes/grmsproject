@@ -83,6 +83,7 @@ return
     'new_resource' => 'New :resource',
     'list_resource' => 'List :resource',
     'clear_filters' => 'Clear filters',
+    'filters' => 'Filters',
     'no_results_found' => 'No results found.',
 
     // Dashboard
@@ -144,4 +145,8 @@ return
     'evidence_attachments' => 'Evidence Attachments',
     'images_video_audio_or_pdf' => 'Images, video, audio or PDF — up to 5 files, 20MB each.',
     'update_case' => 'Update case :ref.',
+
+    'grievances_management' => 'Grievance Management',
+    'grievances_setup' => 'Grievances Setup',
+    'contact_messages' => 'Contact Messages',
 ];

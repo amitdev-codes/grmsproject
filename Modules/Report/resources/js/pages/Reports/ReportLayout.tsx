@@ -19,15 +19,7 @@ export function ReportLayout({
                 { label: title },
             ]}
         >
-            <div className="space-y-5">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        {title}
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {description}
-                    </p>
-                </div>
+            <div className="space-y-3">
                 {children}
             </div>
         </IndexLayout>

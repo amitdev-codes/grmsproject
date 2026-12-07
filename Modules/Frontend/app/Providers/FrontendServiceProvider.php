@@ -2,8 +2,10 @@
 
 namespace Modules\Frontend\Providers;
 
-use Nwidart\Modules\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Modules\Frontend\Services\DuplicateJudge;
+use Modules\Frontend\Services\GeminiDuplicateJudge;
+use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class FrontendServiceProvider extends ModuleServiceProvider
 {
@@ -34,10 +36,17 @@ class FrontendServiceProvider extends ModuleServiceProvider
         RouteServiceProvider::class,
     ];
 
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->bind(DuplicateJudge::class, GeminiDuplicateJudge::class);
+    }
+
     /**
      * Define module schedules.
-     * 
-     * @param $schedule
+     *
+     * @param  $schedule
      */
     // protected function configureSchedules(Schedule $schedule): void
     // {

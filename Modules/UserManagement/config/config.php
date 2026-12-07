@@ -65,9 +65,45 @@ return [
             'status' => true,
         ],
         [
-            'name' => 'Contractor CLO',
+            'name' => 'Community Liaison Officer',
             'name_st' => 'Ofisiri ea Likamano le Sechaba',
             'code' => 'CONTRACTOR_CLO',
+            'status' => true,
+        ],
+        [
+            'name' => 'RD Consultant',
+            'name_st' => 'Moeletsi oa RD',
+            'code' => 'RD_CONSULTANT',
+            'status' => true,
+        ],
+        [
+            'name' => 'Communication Officer',
+            'name_st' => 'Ofisiri ea Lipuisano',
+            'code' => 'COMMUNICATION_OFFICER',
+            'status' => true,
+        ],
+        [
+            'name' => 'Regional Manager',
+            'name_st' => 'Mookameli oa Lebatooa',
+            'code' => 'REGIONAL_MANAGER',
+            'status' => true,
+        ],
+        [
+            'name' => 'Project Supervisor',
+            'name_st' => 'Mookameli oa Morero',
+            'code' => 'PROJECT_SUPERVISOR',
+            'status' => true,
+        ],
+        [
+            'name' => 'Grievance Manager',
+            'name_st' => 'Mookameli oa Litletlebo',
+            'code' => 'GRIEVANCE_MANAGER',
+            'status' => true,
+        ],
+        [
+            'name' => 'Environmental Control Officer',
+            'name_st' => 'Ofisiri ea Taolo ea Tikoloho',
+            'code' => 'ENVIRONMENTAL_CONTROL_OFFICER',
             'status' => true,
         ],
         [
@@ -145,23 +181,25 @@ return [
     'permissions' => [
         // Grievance Core
         'grievances' => [
-            'view', 'view_own', 'view_sensitive',
+            'view', 'view_own', 'view_sensitive', 'view_region',
             'create', 'edit', 'delete', 'export',
             'allocate', 'assign', 'resolve', 'close', 'escalate',
         ],
 
         // Grievance Related (sub-resources)
-        'grievance_categories' => ['view', 'create', 'edit', 'delete', 'export'],
-        'grievance_channels' => ['view', 'create', 'edit', 'delete', 'export'],
-        'grievance_escalations' => ['view', 'create', 'edit', 'delete', 'export'],
-        'grievance_workflow_steps' => ['view', 'create', 'edit', 'delete'],
-        'grievance_messages' => ['view', 'create', 'edit', 'delete', 'export'],
-        'grievance_status_histories' => ['view', 'export'],
-        'grievance_sla_policies' => ['view', 'create', 'edit', 'delete', 'export'],
-        'grievance_escalation_rules' => ['view', 'create', 'edit', 'delete', 'export'],
+        'grievance_categories' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'grievance_channels' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'grievance_escalations' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'grievance_workflow_steps' => ['view', 'create', 'edit', 'delete', 'export'],
+        'grievance_messages' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'grievance_status_histories' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'grievance_sla_policies' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'grievance_escalation_rules' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'grievance_delay_notices' => ['manage'],
+        'investigation_reports' => ['view', 'create', 'edit', 'delete', 'export'],
 
         // Resolutions
-        'resolutions' => ['view', 'create', 'edit', 'delete', 'export'],
+        'resolutions' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
         'resolution_sign_offs' => ['view', 'create', 'edit', 'delete', 'export'],
         'resolution_approval_actions' => ['view', 'create', 'edit', 'delete', 'export'],
 
@@ -172,22 +210,27 @@ return [
         'reference_sequences' => ['view'],
 
         // Master Data
-        'districts' => ['view', 'create', 'edit', 'delete', 'export'],
-        'divisions' => ['view', 'create', 'edit', 'delete', 'export'],
-        'sections' => ['view', 'create', 'edit', 'delete', 'export'],
-        'project_types' => ['view', 'create', 'edit', 'delete', 'export'],
-        'projects' => ['view', 'create', 'edit', 'delete', 'export'],
-        'service_providers' => ['view', 'create', 'edit', 'delete', 'export'],
+        'districts' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'divisions' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'sections' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'project_types' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'projects' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'service_providers' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
 
         // User Management
-        'roles' => ['view', 'create', 'edit', 'delete'],
-        'users' => ['view', 'create', 'edit', 'delete', 'export'],
-        'permissions' => ['view'],
+        'roles' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'users' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'permissions' => ['view', 'create', 'edit', 'delete', 'export', 'import'],
+        'offices' => ['view', 'create', 'edit', 'delete', 'export'],
 
         // Frontend/Setting
         'faqs' => ['view', 'create', 'edit', 'delete'],
-        'contacts' => ['view', 'edit', 'delete', 'export'],
+        'contacts' => ['view', 'create', 'edit', 'delete', 'export'],
         'application_settings' => ['view', 'edit'],
+        'email_settings' => ['view', 'create', 'edit', 'delete'],
+        'sms_settings' => ['view', 'create', 'edit', 'delete'],
+        'translations' => ['view', 'create', 'edit', 'delete', 'import', 'export'],
+        'grievance_intake_security_settings' => ['view', 'edit'],
 
         // Reports & Logs
         'reports' => ['view', 'export'],
@@ -195,6 +238,7 @@ return [
         'audit_logs' => ['view', 'export'],
         'logs' => ['view'],
         'page_view_counters' => ['view'],
+        'system_maintenance' => ['view', 'run'],
 
         // Notifications
         'notifications' => ['view', 'create', 'edit', 'delete', 'export'],
@@ -206,13 +250,18 @@ return [
         'IT Admin' => [
             'users.*', 'roles.*', 'permissions.*',
             'districts.*', 'divisions.*', 'sections.*',
-            'project_types.*', 'projects.*', 'service_providers.*',
+            'project_types.*', 'projects.*', 'service_providers.*', 'offices.*',
             'application_settings.*',
-            'grievances.view',
+            'email_settings.*', 'sms_settings.*', 'translations.*',
+            'grievance_intake_security_settings.*',
+            'grievances.view', 'grievances.view_region',
             'grievances.edit',
             'grievance_categories.*', 'grievance_channels.*',
             'grievance_sla_policies.*', 'grievance_escalation_rules.*',
             'grievance_workflow_steps.*',
+            'grievance_delay_notices.manage',
+            'manageAuditLog',
+            'investigation_reports.*',
             'notifications.*',
         ],
 
@@ -221,12 +270,12 @@ return [
         'Director' => [
             'grievances.view', 'grievances.view_sensitive', 'grievances.allocate', 'grievances.resolve', 'grievances.close', 'grievances.escalate', 'grievances.export',
             'grievance_categories.view', 'grievance_channels.view',
-            'grievance_escalations.view', 'grievance_messages.view',
+            'grievance_escalations.view', 'grievance_messages.view', 'grievance_status_histories.view',
             'reports.*', 'audit_logs.*',
         ],
 
         'Division Director' => [
-            'grievances.view', 'grievances.allocate', 'grievances.export',
+            'grievances.view', 'grievances.view_region', 'grievances.allocate', 'grievances.export',
             'grievance_categories.view', 'grievance_channels.view',
             'grievance_messages.view', 'grievance_status_histories.view',
             'grievance_sla_policies.view',
@@ -235,7 +284,7 @@ return [
         ],
 
         'Section Manager' => [
-            'grievances.view', 'grievances.assign', 'grievances.resolve', 'grievances.close', 'grievances.escalate',
+            'grievances.view', 'grievances.view_region', 'grievances.assign', 'grievances.resolve', 'grievances.close', 'grievances.escalate',
             'grievance_categories.view', 'grievance_channels.view',
             'grievance_messages.view', 'grievance_status_histories.view',
             'grievance_escalations.view',
@@ -244,7 +293,8 @@ return [
         ],
 
         'Helpdesk Officer' => [
-            'grievances.view', 'grievances.create', 'grievances.delete', 'grievances.resolve',
+            'grievances.view', 'grievances.view_region', 'grievances.create', 'grievances.delete', 'grievances.resolve',
+            'grievance_delay_notices.manage',
             'grievance_categories.view', 'grievance_channels.view',
             'grievance_messages.create', 'grievance_messages.view',
             'districts.view', 'divisions.view', 'sections.view',
@@ -260,52 +310,85 @@ return [
         ],
 
         'RD Officer' => [
-            'grievances.view', 'grievances.create',
+            'grievances.view', 'grievances.view_region', 'grievances.create',
+            'grievance_delay_notices.manage',
             'grievance_categories.view', 'grievance_channels.view',
         ],
 
-        'Contractor CLO' => [
-            'grievances.view', 'grievances.close',
+        'Community Liaison Officer' => [
+            'grievances.view', 'grievances.view_region', 'grievances.close', 'grievances.resolve',
             'grievance_categories.view', 'grievance_channels.view',
+        ],
+
+        'RD Consultant' => [
+            'grievances.view', 'grievances.view_region', 'grievances.close',
+            'grievance_categories.view', 'grievance_channels.view',
+            'projects.view',
+        ],
+
+        'Communication Officer' => [
+            'grievances.view', 'grievances.view_region', 'grievances.create', 'grievances.assign', 'grievance_messages.view', 'grievance_messages.create',
+            'grievance_categories.view', 'grievance_channels.view',
+        ],
+
+        'Regional Manager' => [
+            'grievances.view', 'grievances.view_region', 'grievances.allocate', 'grievances.resolve', 'grievances.close', 'grievances.escalate',
+            'reports.view', 'divisions.view', 'sections.view',
+        ],
+
+        'Project Supervisor' => [
+            'grievances.view', 'grievances.view_region', 'grievances.assign', 'grievances.resolve', 'grievances.close',
+            'projects.view', 'sections.view',
+        ],
+
+        'Grievance Manager' => [
+            'grievances.view', 'grievances.view_region', 'grievances.allocate', 'grievances.assign', 'grievances.resolve', 'grievances.close', 'grievances.escalate', 'grievances.export',
+            'grievance_messages.view', 'grievance_status_histories.view', 'reports.view',
+        ],
+
+        'Environmental Control Officer' => [
+            'grievances.view', 'grievances.view_region', 'grievances.resolve', 'grievance_messages.view',
+            'projects.view', 'investigation_reports.view',
         ],
 
         'GRC Member' => [
-            'grievances.view', 'grievances.view_sensitive', 'grievances.resolve',
+            'grievances.view', 'grievances.view_region', 'grievances.view_sensitive', 'grievances.resolve',
             'grievance_messages.view', 'grievance_status_histories.view',
         ],
 
         'Responsible Manager' => [
-            'grievances.view', 'grievances.allocate', 'grievances.assign',
+            'grievances.view', 'grievances.view_region', 'grievances.allocate', 'grievances.assign',
             'grievances.escalate', 'divisions.view', 'sections.view',
+            'investigation_reports.view',
         ],
 
         'Investigator' => [
-            'grievances.view', 'grievances.resolve', 'grievance_messages.view',
-            'grievance_messages.create', 'resolutions.*',
+            'grievances.view', 'grievances.view_region', 'grievances.resolve', 'grievance_messages.view',
+            'grievance_messages.create', 'resolutions.*', 'investigation_reports.*',
         ],
 
         'Engineer' => [
-            'grievances.view', 'grievances.resolve', 'grievance_messages.view',
+            'grievances.view', 'grievances.view_region', 'grievances.resolve', 'grievance_messages.view',
             'grievance_messages.create', 'projects.view',
         ],
 
         'GRC Chair' => [
-            'grievances.view', 'grievances.view_sensitive', 'grievances.resolve',
-            'reports.view',
+            'grievances.view', 'grievances.view_region', 'grievances.view_sensitive', 'grievances.resolve',
+            'reports.view', 'investigation_reports.view',
         ],
 
         'RD Manager' => [
-            'grievances.view', 'grievances.view_sensitive', 'grievances.resolve',
-            'grievances.close', 'grievances.escalate', 'reports.view',
+            'grievances.view', 'grievances.view_region', 'grievances.view_sensitive', 'grievances.resolve',
+            'grievances.close', 'grievances.escalate', 'reports.view', 'investigation_reports.view',
         ],
 
         'Director General' => [
             'grievances.view', 'grievances.view_sensitive', 'grievances.resolve',
-            'grievances.close', 'grievances.escalate', 'reports.*',
+            'grievances.close', 'grievances.escalate', 'reports.*', 'investigation_reports.view',
         ],
 
         'RD E&S Unit' => [
-            'grievances.view', 'grievances.view_sensitive', 'grievances.escalate',
+            'grievances.view', 'grievances.view_region', 'grievances.view_sensitive', 'grievances.escalate',
             'grievance_escalations.view', 'reports.view',
         ],
 

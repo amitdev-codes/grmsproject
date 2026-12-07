@@ -3,16 +3,20 @@
 namespace Modules\Master\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateProjectRequest extends FormRequest
 {
     public function rules(): array
     {
-        $id = $this->route('project') ?? $this->route('record') ?? $this->route('projects');
+        $project = $this->route('project') ?? $this->route('record') ?? $this->route('projects');
 
         return [
-            'code' => ['required', 'string', 'max:40', 'unique:projects,code,' . $id],
+            'code' => ['required', 'string', 'max:40', Rule::unique('projects', 'code')->ignore($project)],
             'title' => ['required', 'string', 'max:255'],
+            'project_contract_refrence_no' => ['nullable', 'string', 'max:255'],
+            'total_distance_km' => ['nullable', 'numeric', 'min:0'],
+            'project_location' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'project_type_id' => ['nullable', 'integer', 'exists:project_types,id'],
             'district_id' => ['nullable', 'integer', 'exists:districts,id'],

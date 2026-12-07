@@ -10,7 +10,7 @@ class UpdateApplicationSettingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('Super Admin') ?? false;
+        return $this->user()?->can('application_settings.edit') ?? false;
     }
 
     public function rules(): array
@@ -36,7 +36,7 @@ class UpdateApplicationSettingRequest extends FormRequest
             'favicon' => ['nullable', 'image', 'max:512'],
             'primary_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'secondary_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'theme' => ['required', Rule::in(['default', 'roads'])],
+            'theme' => ['required', Rule::in(['default', 'roads', 'lesotho-2'])],
 
             // Location
             'address_line' => ['nullable', 'string', 'max:255'],

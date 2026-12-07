@@ -12,6 +12,7 @@ class UserManagementDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            OfficeSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
             UserSeeder::class

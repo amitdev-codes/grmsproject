@@ -12,7 +12,27 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'first_name' => $this->first_name,
+            'middle_name' => $this->middle_name,
+            'last_name' => $this->last_name,
+            'full_name' => $this->full_name,
             'email' => $this->email,
+            'username' => $this->username,
+            'phone' => $this->phone,
+            'district_id' => $this->district_id,
+            'district' => $this->whenLoaded('district', fn () => $this->district ? [
+                'id' => $this->district->id,
+                'name' => $this->district->name,
+            ] : null),
+            'project_id' => $this->project_id,
+            'project' => $this->whenLoaded(
+                'project',
+                fn () => $this->project ? [
+                    'id' => $this->project->id,
+                    'code' => $this->project->code,
+                    'title' => $this->project->title,
+                ] : null
+            ),
             'email_verified_at' => $this->email_verified_at?->toISOString(),
             'roles' => $this->whenLoaded('roles', fn () => RoleResource::collection($this->roles)->resolve()),
             'role_names' => $this->when(

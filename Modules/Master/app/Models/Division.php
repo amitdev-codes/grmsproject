@@ -23,4 +23,14 @@ class Division extends Model
     {
         return $this->hasMany(Section::class);
     }
+
+    public function districts(): HasMany
+    {
+        return $this->hasMany(District::class);
+    }
+
+    public function grievances(): HasMany
+    {
+        return $this->hasMany(\Modules\Grievance\Models\Grievance::class, 'division_id');
+    }
 }

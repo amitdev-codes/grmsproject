@@ -18,9 +18,10 @@ class GrievanceAssigned extends Notification
     {
         return [
             'title' => 'Investigation assigned',
-            'message' => "Grievance {$this->grievance->reference_no} has been assigned to you for investigation.",
+            'message' => "Grievance {$this->grievance->display_number} has been assigned to you for investigation.",
             'grievance_id' => $this->grievance->id,
             'reference_no' => $this->grievance->reference_no,
+            'tracking_no' => $this->grievance->tracking_no,
             'status' => $this->grievance->status,
             'reason' => $this->grievance->statusHistories()->latest()->value('reason'),
             'action_url' => route('grievances.edit', $this->grievance),

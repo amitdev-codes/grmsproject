@@ -10,6 +10,7 @@ class GrievanceWorkflowDocument extends Model
 {
     protected $fillable = [
         'grievance_workflow_action_id',
+        'document_type',
         'uploaded_by',
         'disk',
         'path',

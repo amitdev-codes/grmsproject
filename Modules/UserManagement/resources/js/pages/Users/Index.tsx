@@ -15,6 +15,8 @@ interface UsersIndexProps {
     meta: PaginationMeta;
     /** All Spatie role names that exist in the DB — used to build the role filter dropdown */
     roles: string[];
+    offices: { id: number; name: string }[];
+    districts: { id: number; name: string }[];
 }
 
 const routes: DataTableRoutes = {
@@ -28,7 +30,13 @@ const routes: DataTableRoutes = {
     // routes.view intentionally omitted — "View" opens a modal instead (see viewContent below)
 };
 
-export default function UsersIndex({ data, meta, roles }: UsersIndexProps) {
+export default function UsersIndex({
+    data,
+    meta,
+    roles,
+    offices,
+    districts,
+}: UsersIndexProps) {
     const filterFields: DataTableFilterField[] = [
         { id: 'email', title: 'Email', type: 'text' },
         {
@@ -39,6 +47,22 @@ export default function UsersIndex({ data, meta, roles }: UsersIndexProps) {
             options: roles.map((role) => ({
                 label: role.charAt(0).toUpperCase() + role.slice(1),
                 value: role,
+            })),
+        },
+        {
+            id: 'district_id',
+            title: 'District',
+            options: districts.map((district) => ({
+                label: district.name,
+                value: String(district.id),
+            })),
+        },
+        {
+            id: 'office_id',
+            title: 'Office',
+            options: offices.map((office) => ({
+                label: office.name,
+                value: String(office.id),
             })),
         },
         {
@@ -65,7 +89,7 @@ export default function UsersIndex({ data, meta, roles }: UsersIndexProps) {
                     routes={routes}
                     filterFields={filterFields}
                     title="Users"
-                    searchPlaceholder="Search by username or email…"
+                    searchPlaceholder="Search by name, username or email…"
                     resourceLabel="New User"
                     defaultSort="created_at"
                     defaultOrder="desc"

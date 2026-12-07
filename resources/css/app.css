@@ -8,6 +8,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    /* Tailwind defaults cover sm:640, md:768, lg:1024, xl:1280, and 2xl:1536.
+       Add a 1920px tier for wide desktop and 2K/4K screens. */
+    --breakpoint-3xl: 120rem;
+
     --font-sans:
         'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
@@ -56,6 +60,9 @@
 /* ─── TYPE SCALE ───────────────────────────────────────────────────────────── */
 :root {
     --user-font-scale: 1;
+    --layout-inline-space: 1rem;
+    --layout-block-space: 1rem;
+    --layout-content-max: 100%;
     --fs-card-title:        0.9375rem;
     --fs-card-description:  0.75rem;
     --fs-card-body:         0.8125rem;
@@ -72,6 +79,66 @@
     --fs-hint:              0.75rem;
     --fs-badge:             0.6875rem;
     --fs-input:             0.8125rem;
+}
+
+/* Responsive page rhythm shared by app pages. Tailwind's default mobile
+   styles cover 320–639px; each larger range receives a roomier gutter. */
+@media (max-width: 374px) {
+    :root {
+        --layout-inline-space: 0.75rem;
+        --layout-block-space: 0.75rem;
+    }
+}
+
+@media (min-width: 375px) and (max-width: 639px) {
+    :root {
+        --layout-inline-space: 1rem;
+        --layout-block-space: 1rem;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+    :root {
+        --layout-inline-space: 1.25rem;
+        --layout-block-space: 1.25rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    :root {
+        --layout-inline-space: 1.5rem;
+        --layout-block-space: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+    :root {
+        --layout-inline-space: 1.75rem;
+        --layout-block-space: 1.5rem;
+    }
+}
+
+@media (min-width: 1280px) and (max-width: 1535px) {
+    :root {
+        --layout-inline-space: 2rem;
+        --layout-block-space: 1.75rem;
+    }
+}
+
+@media (min-width: 1536px) and (max-width: 1919px) {
+    :root {
+        --layout-inline-space: 2.5rem;
+        --layout-block-space: 2rem;
+        --layout-content-max: 112rem;
+    }
+}
+
+@media (min-width: 1920px) {
+    :root {
+        --layout-inline-space: clamp(3rem, 3vw, 5rem);
+        --layout-block-space: 2.5rem;
+        --layout-content-max: 120rem;
+    }
 }
 
 /* ─── LIGHT MODE — Roads Directorate corporate palette ──────────────────────────
@@ -98,7 +165,7 @@
     --muted-foreground:       #597289; /* WCAG AA 4.5:1 against --muted */
 
     --accent:                 #E1F3E8; /* Lesotho flag green tint */
-    --accent-dark: #007A3D;
+    --accent-dark:            #007A3D;
     --accent-foreground:      #075C30;
 
     --destructive:            #C6432E;
@@ -163,7 +230,7 @@
 
     --accent:                 #153C65;
     --accent-foreground:      #9FE0B7;
-    --accent-dark: #43B66D;
+    --accent-dark:            #43B66D;
 
     --destructive:            #D9573F;
     --destructive-foreground: #ECEAE0;
@@ -725,6 +792,45 @@ html[data-bandwidth='low'] .grms-road-line {
     height: calc(100svh - 4rem);
 }
 
+@media (max-width: 767px) {
+    .app-sidebar-below-header[data-slot="sidebar"][data-mobile="true"],
+    .app-sidebar-below-header [data-slot="sidebar"][data-mobile="true"] {
+        top: 6rem;
+        bottom: auto;
+        height: calc(100svh - 6rem);
+    }
+}
+
+/* Shared application content frame. The capped width keeps pages readable on
+   2K/4K displays while the viewport gutters expand at each layout tier. */
+.app-page-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--layout-content-max);
+    min-width: 0;
+    margin-inline: auto;
+    padding: var(--layout-block-space) var(--layout-inline-space);
+}
+
+#main-content,
+.app-page-container > * {
+    min-width: 0;
+}
+
+@media (max-width: 639px) {
+    .accessibility-controls {
+        right: 0.75rem;
+        bottom: 0.75rem;
+    }
+}
+
+@media (max-width: 374px) {
+    .accessibility-controls {
+        right: 0.5rem;
+        bottom: 0.5rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         scroll-behavior: auto !important;
@@ -934,13 +1040,34 @@ html[data-bandwidth='low'] .grms-road-line {
 
 /* ─── App top bar — blue gradient for icon visibility ────────────────────────── */
 .app-top-bar {
-    background: linear-gradient(90deg, rgba(0, 43, 112, 0.92) 0%, rgba(20, 33, 61, 0.92) 50%, rgba(100, 149, 237, 0.92) 100%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    /* background: linear-gradient(90deg, #D9F0F7 0%, #A9D7E4 40%, #547987 72%, #162732 100%); */
+        background: linear-gradient(90deg, #d9def7 0%, #408adf 40%, #335de9 72%, #3f49dd 100%);
+    border-bottom: 1px solid #25A9E0;
 }
 
 .dark .app-top-bar {
-    background: linear-gradient(90deg, rgba(6, 26, 58, 0.95) 0%, rgba(18, 53, 95, 0.95) 50%, rgba(130, 162, 240, 0.95) 100%);
+    background: linear-gradient(90deg, #162732 0%, #233D48 55%, #3F626F 100%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html:not(.dark) .app-top-bar .rd-brand-logo {
+    filter: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+html.dark .app-top-bar .rd-brand-logo {
+    filter: grayscale(1) brightness(0) invert(1);
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.app-top-bar .app-brand-lockup {
+    color: #162732;
+}
+
+.dark .app-top-bar .app-brand-lockup {
+    color: #FFFFFF;
 }
 
 /* Ensure icons in the top bar are visible against the gradient */
@@ -960,6 +1087,16 @@ html[data-bandwidth='low'] .grms-road-line {
     background: linear-gradient(90deg, rgba(18, 12, 8, 0.95) 0%, rgba(36, 27, 20, 0.95) 50%, rgba(224, 136, 80, 0.95) 100%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
+
+[data-theme="lesotho-2"] .app-top-bar {
+    background: linear-gradient(90deg, #D9F0F7 0%, #A9D7E4 40%, #547987 72%, #162732 100%);
+    border-bottom-color: #25A9E0;
+}
+
+[data-theme="lesotho-2"].dark .app-top-bar {
+    background: linear-gradient(90deg, #162732 0%, #233D48 55%, #3F626F 100%);
+    border-bottom-color: rgba(120, 208, 242, 0.5);
+}
 /* Pointer cursor on interactive controls. Intentionally NOT in a @layer, so it
    beats shadcn's `cursor-default` utility on menu/command items. */
 button:not(:disabled),
@@ -971,4 +1108,76 @@ button:not(:disabled),
 [role='combobox']:not(:disabled),
 [role='tab']:not([aria-disabled='true']) {
     cursor: pointer;
+}
+
+/* Soft patterned surfaces for the grievance workflow review tabs. The dot
+   texture stays faint behind content and the card tokens preserve contrast. */
+.grievance-review-surface-blue,
+.grievance-review-surface-green,
+.grievance-review-surface-violet,
+.grievance-review-surface-amber,
+.grievance-review-surface-cyan {
+    background-color: var(--card);
+    background-size: 18px 18px, 100% 100%;
+}
+
+.grievance-review-surface-blue {
+    background-image:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, #2563eb 8%, transparent) 1px, transparent 1.2px),
+        linear-gradient(135deg, color-mix(in srgb, #2563eb 5%, var(--card)), var(--card) 72%);
+}
+
+.grievance-review-surface-green {
+    background-image:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, #16a34a 8%, transparent) 1px, transparent 1.2px),
+        linear-gradient(135deg, color-mix(in srgb, #16a34a 5%, var(--card)), var(--card) 72%);
+}
+
+.grievance-review-surface-violet {
+    background-image:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, #7c3aed 8%, transparent) 1px, transparent 1.2px),
+        linear-gradient(135deg, color-mix(in srgb, #7c3aed 5%, var(--card)), var(--card) 72%);
+}
+
+.grievance-review-surface-amber {
+    background-image:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, #d97706 8%, transparent) 1px, transparent 1.2px),
+        linear-gradient(135deg, color-mix(in srgb, #d97706 5%, var(--card)), var(--card) 72%);
+}
+
+.grievance-review-surface-cyan {
+    background-image:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, #0891b2 8%, transparent) 1px, transparent 1.2px),
+        linear-gradient(135deg, color-mix(in srgb, #0891b2 5%, var(--card)), var(--card) 72%);
+}
+
+.grievance-workflow-tabs {
+    background-color: color-mix(in srgb, var(--muted) 48%, var(--card));
+    background-image: linear-gradient(
+        110deg,
+        color-mix(in srgb, var(--primary) 6%, transparent),
+        transparent 42%,
+        color-mix(in srgb, var(--accent) 8%, transparent)
+    );
+}
+
+.grievance-workflow-tabs [role='tab'][data-state='active'] {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.grievance-workflow-tabs [role='tab'][data-state='active'] svg {
+    color: var(--primary);
+}
+
+html.high-contrast :is(
+    .grievance-review-surface-blue,
+    .grievance-review-surface-green,
+    .grievance-review-surface-violet,
+    .grievance-review-surface-amber,
+    .grievance-review-surface-cyan
+) {
+    background-color: var(--card);
+    background-image: none;
 }

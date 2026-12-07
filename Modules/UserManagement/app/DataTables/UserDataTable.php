@@ -5,24 +5,28 @@ namespace Modules\UserManagement\DataTables;
 use App\DataTables\BaseDataTable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+
 class UserDataTable extends BaseDataTable
 {
     protected string $model = User::class;
 
-    protected array $searchableColumns = [ 'name', 'username', 'email', 'phone'];
+    protected array $searchableColumns = ['first_name', 'middle_name', 'last_name', 'username', 'email'];
 
-    protected array $filterableColumns = ['status', 'email', 'role'];
+    protected array $filterableColumns = ['status', 'email', 'role', 'district_id', 'office_id'];
 
     protected array $textFilterColumns = ['email'];
 
-    protected array $sortableColumns = ['id', 'name', 'username', 'email', 'phone', 'status', 'created_at'];
+    protected array $sortableColumns = ['id', 'first_name', 'last_name', 'username', 'email', 'status', 'created_at'];
 
     protected array $exportColumns = [
-        'name' => 'Name',
+        'full_name' => 'Full Name',
         'username' => 'Username',
         'email' => 'Email',
-        'phone' => 'Phone',
         'role_names' => 'Role',
+        'district.name' => 'District',
+        'office.name' => 'Office',
+        'project.title' => 'Project',
         'status' => 'Status',
         'created_at' => 'Created At',
     ];
@@ -31,7 +35,20 @@ class UserDataTable extends BaseDataTable
 
     protected string $defaultSortDirection = 'desc';
 
-    protected array $with = ['roles', 'media', 'district', 'division', 'section'];
+    protected array $with = ['roles', 'media', 'district', 'division', 'section', 'project', 'office'];
+
+    protected function applySort(Builder $query, Request $request): void
+    {
+        if ($request->string('sort')->toString() === 'full_name') {
+            $direction = strtolower($request->string('direction', 'asc')->toString());
+            $direction = in_array($direction, ['asc', 'desc'], true) ? $direction : 'asc';
+            $query->orderBy('first_name', $direction)->orderBy('middle_name', $direction)->orderBy('last_name', $direction);
+
+            return;
+        }
+
+        parent::applySort($query, $request);
+    }
 
     /** "role" and "status" aren't plain whereIn-able columns, so handle them explicitly. */
     protected function applyFilter(Builder $query, string $column, mixed $value): void
@@ -53,4 +70,3 @@ class UserDataTable extends BaseDataTable
         parent::applyFilter($query, $column, $value);
     }
 }
-

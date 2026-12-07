@@ -242,12 +242,12 @@ export default function VoiceGrievancePage({
             <NavBar />
             <main id="main-content" tabIndex={-1}>
                 <section className="mx-auto max-w-3xl px-6 py-12 md:py-16">
-                    <Button asChild variant="ghost" className="mb-6">
-                        <Link href={HOME_URL}>
-                            <ArrowLeft className="mr-2 h-4 w-4" />
-                            {t.voicePage.backHome}
-                        </Link>
-                    </Button>
+                    {/*<Button asChild variant="ghost" className="mb-6">*/}
+                    {/*    <Link href={HOME_URL}>*/}
+                    {/*        <ArrowLeft className="mr-2 h-4 w-4" />*/}
+                    {/*        {t.voicePage.backHome}*/}
+                    {/*    </Link>*/}
+                    {/*</Button>*/}
 
                     {received ? (
                         <div

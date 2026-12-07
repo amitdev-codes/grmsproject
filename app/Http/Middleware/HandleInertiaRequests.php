@@ -61,9 +61,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => $locale,
             'locales' => config('locales.supported'),
             'translations' => $this->loadTranslations($locale),
-            'dynamicTranslations' => $user
-                ? app(ApplicationTranslationService::class)->all()
-                : [],
+            'dynamicTranslations' => $this->dynamicTranslations($user),
             'name' => config('app.name'),
             'app_author' => config('app.author', 'Roads Directorate · Government of Lesotho'),
             'applicationSettings' => $this->applicationSettings(),
@@ -112,6 +110,22 @@ class HandleInertiaRequests extends Middleware
         return app(ApplicationSettingService::class)->publicData();
     }
 
+    /** @return array<string, array{en: string, st: string}> */
+    protected function dynamicTranslations(?User $user): array
+    {
+        $translations = app(ApplicationTranslationService::class)->all();
+
+        if ($user) {
+            return $translations;
+        }
+
+        return array_filter(
+            $translations,
+            static fn (string $key): bool => str_starts_with($key, 'public_site.'),
+            ARRAY_FILTER_USE_KEY,
+        );
+    }
+
     /**
      * Return the queue the signed-in user can act on next.
      *
@@ -120,7 +134,7 @@ class HandleInertiaRequests extends Middleware
     protected function pendingGrievances(?User $user): array
     {
         if (! $user) {
-            return ['count' => 0, 'href' => '/grievances?pending=1', 'label' => 'Pending Grievances', 'visible' => false];
+            return ['count' => 0, 'href' => '/grievances?pending=1', 'label' => 'Incoming grievances', 'visible' => false];
         }
 
         $queue = app(PendingGrievanceQueueService::class);
@@ -129,7 +143,7 @@ class HandleInertiaRequests extends Middleware
         return [
             'count' => $query->count(),
             'href' => '/grievances?pending=1',
-            'label' => 'Pending Grievances',
+            'label' => 'Incoming grievances',
             'visible' => $queue->visibleFor($user),
         ];
     }

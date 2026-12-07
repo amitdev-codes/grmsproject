@@ -6,6 +6,7 @@ use Modules\Frontend\Http\Controllers\PublicAnalyticsController;
 
 Route::prefix('v1')->group(function () {
     Route::get('analytics/summary', [PublicAnalyticsController::class, 'summary'])
+        ->middleware('throttle:60,1')
         ->name('analytics.summary');
 });
 

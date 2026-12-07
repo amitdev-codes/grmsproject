@@ -10,7 +10,7 @@ class UpdateGrievanceIntakeSecuritySettingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('Super Admin') ?? false;
+        return $this->user()?->can('grievance_intake_security_settings.edit') ?? false;
     }
 
     protected function prepareForValidation(): void

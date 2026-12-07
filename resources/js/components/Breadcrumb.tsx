@@ -24,13 +24,13 @@ interface BreadcrumbProps {
 export default function Breadcrumb({ items = [], className }: BreadcrumbProps) {
     const { t, tLabel } = useTranslation();
     const all: BreadcrumbItem[] = [
-        { label: t('menu.home'), href: '/admin/dashboard', icon: Home },
+        { label: t('menu.home'), href: '/dashboard', icon: Home },
         ...items,
     ];
 
     return (
         <div className={cn(className)}>
-            <div className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 shadow-sm">
+            <div className="flex flex-col items-start gap-1 rounded-lg border border-border bg-card px-3 py-2 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                 {/* ─── LEFT: Back Button ─── */}
                 <button
                     type="button"
@@ -46,8 +46,8 @@ export default function Breadcrumb({ items = [], className }: BreadcrumbProps) {
                 </button>
 
                 {/* ─── RIGHT: Breadcrumb Trail ─── */}
-                <nav aria-label="Breadcrumb">
-                    <ol className="flex flex-wrap items-center gap-1 text-xs">
+                <nav className="w-full sm:w-auto" aria-label="Breadcrumb">
+                    <ol className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1 text-xs">
                         {all.map((item, idx) => {
                             const isLast = idx === all.length - 1;
                             const Icon = item.icon;
@@ -55,7 +55,7 @@ export default function Breadcrumb({ items = [], className }: BreadcrumbProps) {
                             return (
                                 <li
                                     key={idx}
-                                    className="flex items-center gap-1"
+                                    className="flex min-w-0 items-center gap-1"
                                 >
                                     {idx > 0 && (
                                         <ChevronRight className="h-3 w-3 text-muted-foreground/40" />
@@ -73,7 +73,9 @@ export default function Breadcrumb({ items = [], className }: BreadcrumbProps) {
                                             {Icon && (
                                                 <Icon className="h-3 w-3" />
                                             )}
-                                            {tLabel(item.label)}
+                                            <span className="min-w-0 break-words">
+                                                {tLabel(item.label)}
+                                            </span>
                                         </span>
                                     ) : (
                                         <button
@@ -90,7 +92,9 @@ export default function Breadcrumb({ items = [], className }: BreadcrumbProps) {
                                             {Icon && (
                                                 <Icon className="h-3 w-3" />
                                             )}
-                                            {tLabel(item.label)}
+                                            <span className="min-w-0 break-words">
+                                                {tLabel(item.label)}
+                                            </span>
                                         </button>
                                     )}
                                 </li>

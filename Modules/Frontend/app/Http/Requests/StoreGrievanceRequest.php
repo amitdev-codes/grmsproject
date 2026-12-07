@@ -23,18 +23,18 @@ class StoreGrievanceRequest extends FormRequest
             'district_id' => ['nullable', 'integer', 'exists:districts,id'],
             'division_id' => ['nullable', 'integer', 'exists:divisions,id'],
 
-            'description' => ['required', 'string', 'min:20', 'max:5000'],
-            'location_description' => ['nullable', 'string', 'max:255'],
+            'description' => ['required', 'string', 'min:20', 'max:500'],
+            'location_description' => ['nullable', 'string', 'max:50'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
 
             'metadata' => ['nullable', 'array'],
-            'metadata.*' => ['nullable', 'string', 'max:255'],
+            'metadata.*' => ['nullable', 'string', 'max:50'],
 
             'is_anonymous' => ['required', 'boolean'],
-            'contact_name' => ['nullable', 'required_if:is_anonymous,0', 'string', 'max:255'],
-            'contact_phone' => ['nullable', 'string', 'max:30'],
-            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_name' => ['nullable', 'required_if:is_anonymous,0', 'string', 'max:50'],
+            'contact_phone' => ['nullable', 'string', 'max:50'],
+            'contact_email' => ['nullable', 'email', 'max:50'],
 
             'submitted_via' => ['nullable', Rule::in(['web', 'officer_assisted', 'sms', 'whatsapp', 'ussd'])],
 

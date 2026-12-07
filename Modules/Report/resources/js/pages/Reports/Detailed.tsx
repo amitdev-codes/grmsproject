@@ -57,88 +57,81 @@ export default function Detailed({
         >
             <ReportFilters options={options} filters={filters} />
             <section className="overflow-hidden rounded-lg border bg-card">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-                    <h2 className="font-semibold">Finalized grievances</h2>
-                    <span className="text-sm text-muted-foreground">
-                        {grievances.total.toLocaleString()} records
-                    </span>
-                </div>
-                <div className="overflow-x-auto">
-                    <table className="w-full min-w-[900px] text-left text-sm">
-                        <thead className="bg-muted/60 text-muted-foreground">
-                            <tr>
-                                {[
-                                    'Reference',
-                                    'Category type',
-                                    'Division',
-                                    'Status',
-                                    'Date lodged',
-                                    'Finalized / approved',
-                                    'Approved by',
-                                ].map((column) => (
-                                    <th
-                                        key={column}
-                                        scope="col"
-                                        className="px-4 py-3 font-medium"
-                                    >
-                                        {column}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                            {grievances.data.length ? (
-                                grievances.data.map((grievance) => (
-                                    <tr
-                                        key={grievance.id}
-                                        className="hover:bg-muted/30"
-                                    >
-                                        <td className="px-4 py-3 font-mono text-xs font-medium">
-                                            {grievance.reference_no}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {grievance.category ?? '—'}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {grievance.division ?? '—'}
-                                        </td>
-                                        <td className="px-4 py-3 capitalize">
-                                            {grievance.status.replaceAll(
-                                                '_',
-                                                ' ',
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {formatDate(grievance.created_at)}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {formatDate(
-                                                grievance.approved_at ??
-                                                    grievance.closed_at,
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {grievance.approver ?? '—'}
+                <div className="dt-table-wrapper rounded-none border-0">
+                    <div className="dt-table-scroll max-h-none overflow-x-auto">
+                        <table className="w-full min-w-[900px] text-left text-sm">
+                            <thead className="dt-thead">
+                                <tr className="dt-thead-row">
+                                    {[
+                                        'Reference',
+                                        'Category type',
+                                        'Division',
+                                        'Status',
+                                        'Date lodged',
+                                        'Finalized / approved',
+                                        'Approved by',
+                                    ].map((column) => (
+                                        <th
+                                            key={column}
+                                            scope="col"
+                                            className="dt-th h-9 px-4 py-2 text-left text-[11px] font-semibold tracking-wide uppercase"
+                                        >
+                                            {column}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {grievances.data.length ? (
+                                    grievances.data.map((grievance) => (
+                                        <tr
+                                            key={grievance.id}
+                                            className="dt-row"
+                                        >
+                                            <td className="dt-td px-4 py-2.5 font-mono text-xs font-medium">
+                                                {grievance.reference_no}
+                                            </td>
+                                            <td className="dt-td px-4 py-2.5">
+                                                {grievance.category ?? '—'}
+                                            </td>
+                                            <td className="dt-td px-4 py-2.5">
+                                                {grievance.division ?? '—'}
+                                            </td>
+                                            <td className="dt-td px-4 py-2.5 capitalize">
+                                                {grievance.status.replaceAll('_', ' ')}
+                                            </td>
+                                            <td className="dt-td px-4 py-2.5">
+                                                {formatDate(grievance.created_at)}
+                                            </td>
+                                            <td className="dt-td px-4 py-2.5">
+                                                {formatDate(
+                                                    grievance.approved_at ??
+                                                        grievance.closed_at,
+                                                )}
+                                            </td>
+                                            <td className="dt-td px-4 py-2.5">
+                                                {grievance.approver ?? '—'}
+                                            </td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td
+                                            colSpan={7}
+                                            className="px-4 py-12 text-center text-sm text-muted-foreground"
+                                        >
+                                            No finalized grievances found.
                                         </td>
                                     </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td
-                                        colSpan={7}
-                                        className="px-4 py-12 text-center text-muted-foreground"
-                                    >
-                                        No finalized grievances found.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 {grievances.last_page > 1 && (
                     <nav
                         aria-label="Detailed report pages"
-                        className="flex flex-wrap items-center justify-center gap-1 border-t p-3"
+                        className="flex flex-wrap items-center justify-center gap-1 border-t bg-muted/10 p-3"
                     >
                         {grievances.links.map((link, index) => (
                             <Link
@@ -146,10 +139,10 @@ export default function Detailed({
                                 href={link.url ?? '#'}
                                 preserveScroll
                                 aria-disabled={!link.url}
-                                className={`rounded-md border px-3 py-1.5 text-sm ${
+                                className={`inline-flex min-w-8 items-center justify-center rounded-md border px-3 py-1.5 text-sm transition-colors ${
                                     link.active
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'hover:bg-muted'
+                                        ? 'border-primary bg-primary font-medium text-primary-foreground'
+                                        : 'bg-background text-foreground hover:bg-muted'
                                 } ${link.url ? '' : 'pointer-events-none opacity-50'}`}
                             >
                                 {link.label

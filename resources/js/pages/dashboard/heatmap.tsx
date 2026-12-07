@@ -13,14 +13,10 @@ interface HeatmapCell {
     count: number;
 }
 
-function intensityColor(value: number, max: number): string {
-    if (value === 0 || max === 0) return 'bg-muted/30';
-    const ratio = value / max;
-    if (ratio > 0.75) return 'bg-primary/80 text-primary-foreground';
-    if (ratio > 0.5) return 'bg-primary/55 text-primary-foreground';
-    if (ratio > 0.25) return 'bg-primary/30';
-    return 'bg-primary/15';
-}
+const DISTRICT_COLORS = [
+    '#2563eb', '#16a34a', '#dc2626', '#d97706', '#7c3aed',
+    '#0891b2', '#db2777', '#65a30d', '#ea580c', '#4f46e5',
+];
 
 export function Heatmap({ data }: { data: HeatmapCell[] }) {
     const { t } = useTranslation();
@@ -40,31 +36,38 @@ export function Heatmap({ data }: { data: HeatmapCell[] }) {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
+                <div className="w-full overflow-x-auto">
+                    <table className="w-full min-w-max border-separate border-spacing-0 text-xs">
                         <thead>
                             <tr>
-                                <th className="text-left p-2 font-medium">District / Category</th>
+                                <th className="sticky left-0 border border-border/60 bg-card p-2 text-left font-medium">District / Category</th>
                                 {categories.map((c) => (
-                                    <th key={c} className="p-2 font-medium">
+                                    <th key={c} className="max-w-40 whitespace-normal border border-border/60 bg-muted/20 p-2 font-medium">
                                         {c}
                                     </th>
                                 ))}
                             </tr>
                         </thead>
                         <tbody>
-                            {districts.map((district) => (
+                            {districts.map((district, districtIndex) => (
                                 <tr key={district}>
-                                    <td className="p-2 font-medium">{district}</td>
+                                    <td className="sticky left-0 border border-border/60 bg-card p-2 font-medium">{district}</td>
                                     {categories.map((category) => {
                                         const value = getCell(district, category);
                                         return (
-                                            <td key={category} className="p-1">
+                                            <td key={category} className="border border-border/60 p-1">
                                                 <div
-                                                    className={`flex h-8 items-center justify-center rounded ${intensityColor(
-                                                        value,
-                                                        max,
-                                                    )}`}
+                                                    className="flex h-8 items-center justify-center rounded font-medium"
+                                                    style={{
+                                                        backgroundColor:
+                                                            value === 0
+                                                                ? 'hsl(var(--muted) / 0.3)'
+                                                                : `${DISTRICT_COLORS[districtIndex % DISTRICT_COLORS.length]}${Math.round(30 + (value / max) * 170).toString(16).padStart(2, '0')}`,
+                                                        color:
+                                                            value > max * 0.58
+                                                                ? '#fff'
+                                                                : 'hsl(var(--foreground))',
+                                                    }}
                                                 >
                                                     {value || ''}
                                                 </div>
