@@ -595,6 +595,7 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                                 table.getRowModel().rows.map((row) => (
                                     <TableRow
                                         key={row.id}
+                                        className="dt-row"
                                         data-state={
                                             row.getIsSelected() && 'selected'
                                         }
@@ -753,7 +754,7 @@ export function DataTable<TData extends { id: number | string }, TValue>({
                     open={!!viewRow}
                     onOpenChange={(open) => !open && setViewRow(null)}
                 >
-                    <DialogContent className="sm:max-w-lg">
+                    <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
                         {viewRow &&
                             viewContent(viewRow, () => setViewRow(null))}
                     </DialogContent>

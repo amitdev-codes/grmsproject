@@ -77,8 +77,8 @@
 .dt-thead > .dt-thead-row {
     background: linear-gradient(
         105deg,
-        color-mix(in srgb, var(--primary) 64%, #102a43),
-        color-mix(in srgb, var(--primary) 70%, #102a43)
+        color-mix(in srgb, var(--primary) 82%, #001f5c),
+        color-mix(in srgb, var(--primary) 68%, #102a43)
     );
 }
 
@@ -93,64 +93,85 @@
     background: var(--card);
 }
 
-/* In light appearance, make the dynamic column header read as a branded
-   table band. The selected palette supplies both primary and readable text. */
+/* Light mode: clean professional blue header. */
 html:not(.dark):not(.high-contrast) .dt-thead-row,
 html:not(.dark):not(.high-contrast) .dt-thead-row:hover {
-    color: var(--primary-foreground);
+    color: #ffffff;
     background: linear-gradient(
-        105deg,
-        color-mix(in srgb, var(--primary) 64%, #102a43),
-        color-mix(in srgb, var(--primary) 70%, #102a43)
+        100deg,
+        #002b70 0%,
+        #003da5 45%,
+        #1a5fc4 100%
     );
+    box-shadow: inset 0 -2px 0 0 #002b70;
 }
 
 html:not(.dark):not(.high-contrast) .dt-thead-row > .dt-th {
-    color: var(--primary-foreground);
-    border-color: color-mix(in srgb, var(--primary-foreground) 22%, transparent);
+    color: #ffffff;
+    border-color: color-mix(in srgb, #ffffff 28%, transparent);
 }
 
 html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort {
-    color: var(--primary-foreground);
+    color: #ffffff;
 }
 
 html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort:hover,
 html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort[data-state='open'] {
-    color: var(--primary-foreground);
-    background: color-mix(in srgb, var(--primary-foreground) 14%, transparent);
+    color: #ffffff;
+    background: color-mix(in srgb, #ffffff 16%, transparent);
 }
 
 html:not(.dark):not(.high-contrast) .dt-thead-row .dt-th-sort svg {
-    opacity: 0.82;
+    opacity: 0.9;
 }
 
 html:not(.dark):not(.high-contrast) .dt-thead-row [data-slot='checkbox'] {
-    border-color: color-mix(in srgb, var(--primary-foreground) 78%, transparent);
-    background: color-mix(in srgb, var(--primary-foreground) 10%, transparent);
+    border-color: color-mix(in srgb, #ffffff 82%, transparent);
+    background: color-mix(in srgb, #ffffff 12%, transparent);
 }
 
 html:not(.dark):not(.high-contrast)
     .dt-thead-row [data-slot='checkbox'][data-state='checked'] {
-    border-color: var(--primary-foreground);
-    background: var(--primary-foreground);
-    color: color-mix(in srgb, var(--primary) 68%, #102a43);
+    border-color: #ffffff;
+    background: #ffffff;
+    color: #003da5;
+}
+
+/* Light mode filter row: soft blue tint to separate from header and body. */
+html:not(.dark):not(.high-contrast) .dt-thead > .dt-filter-row,
+html:not(.dark):not(.high-contrast) .dt-thead > .dt-filter-row:hover {
+    background: #eef4fb;
+}
+
+html:not(.dark):not(.high-contrast) .dt-thead > .dt-filter-row > .dt-filter-cell {
+    background: #eef4fb;
+    border-bottom: 1px solid #c9d8ea;
 }
 
 .dark .dt-thead-row,
-.dark .dt-thead-row > .dt-th,
+.dark .dt-thead-row:hover {
+    color: #e5e7eb;
+    background: linear-gradient(180deg, #2a3342 0%, #1f2937 100%);
+    box-shadow: inset 0 -1px 0 0 #3b4657;
+}
+
+.dark .dt-thead-row > .dt-th {
+    color: #e5e7eb;
+    border-color: #3b4657;
+}
+
 .dark .dt-thead-row .dt-th-sort {
-    color: #fff;
-    font-weight: 700;
+    color: #e5e7eb;
 }
 
 .dark .dt-thead-row .dt-th-sort:hover,
 .dark .dt-thead-row .dt-th-sort[data-state='open'] {
-    color: #fff;
-    background: color-mix(in srgb, #fff 14%, transparent);
+    color: #ffffff;
+    background: color-mix(in srgb, #ffffff 10%, transparent);
 }
 
 .dark .dt-thead-row .dt-th-sort svg {
-    opacity: 1;
+    opacity: 0.85;
 }
 
 html.high-contrast .dt-thead-row,
@@ -242,6 +263,28 @@ html.high-contrast .dt-thead-row > .dt-th {
 
 .dt-row[data-state='selected']:hover {
     background: color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+/* Light mode body: clean zebra + Lesotho-blue hover/selection. */
+html:not(.dark):not(.high-contrast) .dt-row:nth-child(even) {
+    background: #f7fafd;
+}
+
+html:not(.dark):not(.high-contrast) .dt-row:hover {
+    background: #eaf2fb;
+}
+
+html:not(.dark):not(.high-contrast) .dt-row[data-state='selected'] {
+    background: #e3edf9;
+    box-shadow: inset 3px 0 0 #003da5;
+}
+
+html:not(.dark):not(.high-contrast) .dt-row[data-state='selected']:hover {
+    background: #d8e8f8;
+}
+
+html:not(.dark):not(.high-contrast) .dt-td {
+    color: #102a43;
 }
 
 /* ─── Empty state ─────────────────────────────────────────────────────── */

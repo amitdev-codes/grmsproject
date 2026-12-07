@@ -368,6 +368,8 @@ export interface Translations {
         eyebrow: string;
         title: string;
         sub: string;
+        website:string;
+        sending:string;
         addressTitle: string;
         addressLines: string[];
         phoneLabel: string;
@@ -1435,6 +1437,7 @@ export const translations: Record<Lang, Translations> = {
             title: 'Ikopanye le Roads Directorate',
             sub: 'Re fihlele ka tletlebo, ka Morero oa LITTL, kapa ka potso e akaretsang.',
             addressTitle: 'Ofisi ea rona',
+            website: 'website',
             addressLines: [
                 'Roads Directorate',
                 'Ministry of Public Works and Transport',
@@ -1717,6 +1720,7 @@ function applyDatabaseTranslations(
         }
 
         const value = values[lang];
+
         if (!value?.trim()) {
             return;
         }

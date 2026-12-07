@@ -117,9 +117,12 @@ export default function GrievanceIndex({
         roles.some((role) => ['Admin', 'IT Admin', 'Super Admin'].includes(role));
     const tableRoutes: DataTableRoutes = {
         ...routes,
-        view: isAdminReadOnly || listType === 'resolved' ? routes.view : undefined,
+        view:
+            isAdminReadOnly || listType === 'resolved' || listType === 'forwarded'
+                ? routes.view
+                : undefined,
         edit:
-            isAdminReadOnly || listType === 'resolved'
+            isAdminReadOnly || listType === 'resolved' || listType === 'forwarded'
                 ? undefined
                 : routes.edit,
         create:
@@ -275,7 +278,7 @@ export default function GrievanceIndex({
                     defaultOrder="desc"
                     getRowLabel={(row) => row.reference_no ?? row.tracking_no}
                     viewContent={
-                        listType === 'resolved'
+                        listType === 'resolved' || listType === 'forwarded'
                             ? undefined
                             : (row) => (
                                   <GrievanceViewContent

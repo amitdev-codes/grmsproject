@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     MetaErrorState,
     MetaLoadingState,
@@ -13,6 +13,7 @@ import {
     useGrievanceMeta,
 } from '@modules/Frontend/context/grievance-meta';
 import { useGrievanceText } from '@modules/Frontend/hooks/use-grievance-text';
+import { useTabQueryParam } from '@modules/Frontend/hooks/use-tab-query-param';
 import { PageShell, NavBar, Footer, useI18n } from './site-shared';
 
 type Tab = 'file' | 'track';
@@ -21,25 +22,9 @@ function GrievanceHubContent({ initialTab = 'file' }: { initialTab?: Tab }) {
     const { loading, error } = useGrievanceMeta();
     const { t } = useI18n();
     const gp = useGrievanceText();
-    const [tab, setTab] = useState<Tab>(initialTab);
+    const [tab, setTab] = useTabQueryParam<Tab>(initialTab, 'file');
     const [prefillRef, setPrefillRef] = useState<string | null>(null);
     const [prefillContact, setPrefillContact] = useState('');
-
-    useEffect(() => {
-        const url = new URL(window.location.href);
-
-        if (tab === 'file') {
-            url.searchParams.delete('tab');
-        } else {
-            url.searchParams.set('tab', tab);
-        }
-
-        window.history.replaceState(
-            window.history.state,
-            '',
-            `${url.pathname}${url.search}${url.hash}`,
-        );
-    }, [tab]);
 
     return (
         <section className="relative">
