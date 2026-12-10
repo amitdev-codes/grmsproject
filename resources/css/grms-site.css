@@ -103,6 +103,14 @@
 /* ─── Shared, theme-independent rules ────────────────────────────────────── */
 .grms-root .font-display { font-family: 'Source Serif 4', serif; }
 .grms-root .font-mono { font-family: 'IBM Plex Mono', monospace; }
+.grms-root ::selection {
+    color: var(--text-on-inverse);
+    background: var(--accent);
+}
+.grms-root :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 72%, transparent);
+    outline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: reduce) {
     .grms-road-line { animation: none !important; }
@@ -224,14 +232,19 @@
 
 .grms-footer {
     position: relative;
-    color: #eaf2ff;
+    color: var(--text-on-inverse);
     background:
         radial-gradient(
             900px 320px at 100% 0%,
-            rgba(120, 170, 255, 0.22),
+            color-mix(in srgb, var(--accent) 32%, transparent),
             transparent 60%
         ),
-        linear-gradient(135deg, #0a1f3c 0%, #103a72 55%, #0a1f3c 100%);
+        linear-gradient(
+            135deg,
+            var(--bg-inverse) 0%,
+            color-mix(in srgb, var(--bg-inverse) 76%, var(--accent)) 55%,
+            var(--bg-inverse) 100%
+        );
     border-top: 1px solid var(--border);
 }
 .grms-footer-logo-halo {
@@ -261,9 +274,9 @@
 
 .grms-footer-min {
     position: relative;
-    color: rgba(233, 241, 252, 0.62);
-    background: linear-gradient(90deg, #05080f 0%, #0b1220 100%);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-on-inverse-secondary);
+    background: color-mix(in srgb, var(--bg-inverse) 88%, #000);
+    border-top: 1px solid color-mix(in srgb, var(--text-on-inverse) 12%, transparent);
 }
 
 .grms-chart-card {
@@ -279,6 +292,10 @@
 .grms-chart-card:hover {
     box-shadow: 0 16px 36px -24px
         color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.grms-chart-viewport {
+    width: 100%;
+    height: 17.5rem;
 }
 
 .grms-how {
@@ -331,6 +348,142 @@
         #000 70%,
         transparent
     );
+}
+
+@media (min-width: 1920px) {
+    .grms-root .max-w-7xl { max-width: min(90vw, 116rem); }
+    .grms-root .max-w-6xl { max-width: min(88vw, 108rem); }
+    .grms-root .max-w-5xl { max-width: min(76vw, 88rem); }
+    .grms-root .max-w-3xl { max-width: min(72vw, 76rem); }
+    .grms-root .max-w-lg { max-width: min(62vw, 58rem); }
+    .grms-root input,
+    .grms-root textarea {
+        padding: 14px 16px;
+        font-size: 1rem;
+    }
+
+    .grms-root {
+        --text-xs: 0.875rem;
+        --text-xs--line-height: 1.35rem;
+        --text-sm: 1rem;
+        --text-sm--line-height: 1.5rem;
+        --text-base: 1.125rem;
+        --text-base--line-height: 1.75rem;
+        --text-lg: 1.25rem;
+        --text-lg--line-height: 1.8rem;
+        --text-xl: 1.5rem;
+        --text-xl--line-height: 2rem;
+        --text-2xl: 1.875rem;
+        --text-2xl--line-height: 2.25rem;
+        --text-3xl: 2.25rem;
+        --text-3xl--line-height: 2.6rem;
+        --text-4xl: 2.75rem;
+        --text-4xl--line-height: 1.1;
+        --text-5xl: 3.5rem;
+        --text-5xl--line-height: 1.05;
+        --text-6xl: 4.25rem;
+        --text-6xl--line-height: 1.05;
+    }
+    .grms-root [class*='text-[9px]'],
+    .grms-root [class*='text-[10px]'],
+    .grms-root [class*='text-[11px]'] {
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+    }
+    .grms-root [class*='text-xs'] {
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
+    }
+    .grms-root [class*='text-sm'] {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+    }
+    .grms-root [class*='text-base'] {
+        font-size: var(--text-base);
+        line-height: var(--text-base--line-height);
+    }
+    .grms-root [class*='text-lg'] {
+        font-size: var(--text-lg);
+        line-height: var(--text-lg--line-height);
+    }
+    .grms-root [class*='text-xl'] {
+        font-size: var(--text-xl);
+        line-height: var(--text-xl--line-height);
+    }
+    .grms-root [class*='text-2xl'] {
+        font-size: var(--text-2xl);
+        line-height: var(--text-2xl--line-height);
+    }
+    .grms-root [class*='text-3xl'] {
+        font-size: var(--text-3xl);
+        line-height: var(--text-3xl--line-height);
+    }
+    .grms-root [class*='text-4xl'] {
+        font-size: var(--text-4xl);
+        line-height: var(--text-4xl--line-height);
+    }
+    .grms-root [class*='text-5xl'] {
+        font-size: var(--text-5xl);
+        line-height: var(--text-5xl--line-height);
+    }
+    .grms-root [class*='text-6xl'] {
+        font-size: var(--text-6xl);
+        line-height: var(--text-6xl--line-height);
+    }
+
+    .grms-root .grms-chart-card { padding: 2rem; }
+    .grms-root .grms-chart-viewport { height: 22.5rem; }
+    .grms-root .grms-chart-viewport--adaptive { min-height: 22.5rem; }
+    .grms-root .grms-chart-card .recharts-text,
+    .grms-root .grms-chart-card .recharts-legend-wrapper,
+    .grms-root .grms-chart-card .recharts-default-tooltip {
+        font-size: 0.9375rem !important;
+    }
+
+    .grms-footer-logo-halo { height: 5.5rem; width: 5.5rem; }
+    .grms-footer-logo { height: 4.75rem; width: 4.75rem; }
+}
+
+@media (min-width: 2560px) {
+    .grms-root .max-w-7xl { max-width: min(84vw, 124rem); }
+    .grms-root .max-w-6xl { max-width: min(82vw, 116rem); }
+    .grms-root .max-w-5xl { max-width: min(72vw, 88rem); }
+    .grms-root input,
+    .grms-root textarea {
+        padding: 16px 18px;
+        font-size: 1.0625rem;
+    }
+
+    .grms-root {
+        --text-xs: 0.9375rem;
+        --text-xs--line-height: 1.45rem;
+        --text-sm: 1.0625rem;
+        --text-sm--line-height: 1.6rem;
+        --text-base: 1.1875rem;
+        --text-base--line-height: 1.8rem;
+        --text-lg: 1.375rem;
+        --text-lg--line-height: 1.95rem;
+        --text-xl: 1.625rem;
+        --text-xl--line-height: 2.1rem;
+        --text-2xl: 2.125rem;
+        --text-2xl--line-height: 2.5rem;
+        --text-3xl: 2.625rem;
+        --text-3xl--line-height: 2.9rem;
+        --text-4xl: 3.125rem;
+        --text-4xl--line-height: 1.1;
+        --text-5xl: 3.875rem;
+        --text-5xl--line-height: 1.05;
+        --text-6xl: 4.75rem;
+        --text-6xl--line-height: 1.05;
+    }
+
+    .grms-root .grms-chart-viewport { height: 26rem; }
+    .grms-root .grms-chart-viewport--adaptive { min-height: 26rem; }
+    .grms-root .grms-chart-card .recharts-text,
+    .grms-root .grms-chart-card .recharts-legend-wrapper,
+    .grms-root .grms-chart-card .recharts-default-tooltip {
+        font-size: 1rem !important;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,7 +28,7 @@ function GrievanceHubContent({ initialTab = 'file' }: { initialTab?: Tab }) {
 
     return (
         <section className="relative">
-            <div className="grms-soft mx-auto max-w-5xl px-4 py-10">
+            <div className="grms-soft mx-auto max-w-5xl px-4 py-10 3xl:px-8 3xl:py-16">
                 <SectionHeader
                     eyebrow={gp.eyebrow}
                     title={gp.title}
@@ -50,7 +50,7 @@ function GrievanceHubContent({ initialTab = 'file' }: { initialTab?: Tab }) {
                         className="w-full"
                     >
                         <TabsList
-                            className="mx-auto mb-5 grid max-w-xs grid-cols-2"
+                            className="mx-auto mb-5 grid max-w-xs grid-cols-2 3xl:mb-8 3xl:max-w-md"
                             style={{ background: 'var(--bg-raised)' }}
                         >
                             <TabsTrigger value="file" className="text-sm">
@@ -82,10 +82,10 @@ function GrievanceHubContent({ initialTab = 'file' }: { initialTab?: Tab }) {
                 )}
 
                 <div
-                    className="mt-10 flex items-center justify-center gap-2 text-xs"
+                    className="mt-10 flex items-center justify-center gap-2 text-xs 3xl:mt-14 3xl:gap-3"
                     style={{ color: 'var(--text-secondary)' }}
                 >
-                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <ShieldCheck className="h-3.5 w-3.5 3xl:h-5 3xl:w-5" />
                     {t.track.privacy}
                 </div>
             </div>

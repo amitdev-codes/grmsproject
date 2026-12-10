@@ -16,10 +16,14 @@ export function canProceed(
 ): boolean {
     switch (step) {
         case 1:
-            return Boolean(f.district_id && f.category_id);
+            return (
+                Boolean(f.category_id) &&
+                Boolean(f.incident_date) &&
+                f.description.trim().length >= MIN_DESCRIPTION_LENGTH
+            );
 
         case 2:
-            return f.description.trim().length >= MIN_DESCRIPTION_LENGTH;
+            return Boolean(f.district_id);
 
         case 3:
             return (
@@ -28,7 +32,8 @@ export function canProceed(
                     filled(f.informal_resolution_details)) &&
                 f.is_previously_lodged !== null &&
                 (!f.is_previously_lodged ||
-                    filled(f.previous_grievance_details)) &&
+                    (filled(f.previous_grievance_details) &&
+                        filled(f.source_grievance_reference))) &&
                 f.lodged_with_other_agency !== null &&
                 (!f.lodged_with_other_agency || filled(f.other_agency_name))
             );
@@ -39,20 +44,16 @@ export function canProceed(
         case 5:
             return (
                 f.is_anonymous ||
-                (filled(f.complainant_title) &&
-                    filled(f.complainant_first_name) &&
-                    filled(f.complainant_address) &&
-                    (filled(f.contact_phone) ||
-                        filled(f.complainant_mobile_phone) ||
-                        filled(f.contact_email)) &&
+                (filled(f.complainant_mobile_phone) &&
+                    validLesothoPhone(f.complainant_mobile_phone) &&
+                    filled(f.contact_email) &&
+                    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.contact_email.trim()) &&
+                    filled(f.preferred_contact_method) &&
                     (!filled(f.contact_phone) ||
                         validLesothoPhone(f.contact_phone)) &&
-                    (!filled(f.complainant_mobile_phone) ||
-                        validLesothoPhone(f.complainant_mobile_phone)) &&
-                    (!filled(f.contact_email) ||
-                        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-                            f.contact_email.trim(),
-                        )))
+                    filled(f.complainant_title) &&
+                    filled(f.complainant_first_name) &&
+                    filled(f.complainant_address))
             );
 
         default:

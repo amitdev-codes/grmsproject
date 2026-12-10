@@ -34,7 +34,7 @@ export function RegionCharts({
                 data={regionBarData}
                 fileName="report-by-region"
             >
-                <div style={{ width: '100%', height: 280 }}>
+                <div className="grms-chart-viewport">
                     <ResponsiveContainer>
                         <PieChart>
                             <Pie
@@ -62,7 +62,7 @@ export function RegionCharts({
                 data={regionBarData}
                 fileName="report-by-region-status"
             >
-                <div style={{ width: '100%', height: 280 }}>
+                <div className="grms-chart-viewport">
                     <ResponsiveContainer>
                         <BarChart data={regionBarData} barGap={4}>
                             <XAxis

@@ -170,6 +170,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::prefix('grievances')->group(function () {
     Route::get('/captcha', [PublicGrievanceController::class, 'captcha']);
     Route::get('/district-from-location', DistrictFromCoordinatesController::class)->middleware('throttle:10,1');
+    Route::post('/classify-category', [PublicGrievanceController::class, 'classifyCategory'])->middleware('throttle:10,1');
     Route::post('/check-similar', [SimilarGrievanceController::class, 'check'])->middleware(ProtectPublicGrievanceLodging::class);
     Route::post('/add', [PublicGrievanceController::class, 'store'])->middleware(ProtectPublicGrievanceLodging::class);
     Route::get('/track', [PublicGrievanceController::class, 'track'])

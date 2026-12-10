@@ -44,17 +44,6 @@ class HandleInertiaRequests extends Middleware
     {
         $locale = App::getLocale();
         $user = $request->user();
-        $notificationItems = collect();
-
-        if ($user) {
-            $notificationItems = $user->unreadNotifications()->latest()->limit(10)->get();
-
-            if ($notificationItems->count() < 10) {
-                $notificationItems = $notificationItems->concat(
-                    $user->readNotifications()->latest()->limit(10 - $notificationItems->count())->get(),
-                );
-            }
-        }
 
         return [
             ...parent::share($request),
@@ -81,18 +70,7 @@ class HandleInertiaRequests extends Middleware
                     ]
                     : null,
             ],
-            'notifications' => [
-                'count' => $user ? $user->unreadNotifications()->count() : 0,
-                'latest' => $notificationItems->map(fn ($notification) => [
-                    'id' => $notification->id,
-                    'title' => $notification->data['title'] ?? 'Notification',
-                    'message' => $notification->data['message'] ?? '',
-                    'action_url' => $notification->data['action_url'] ?? null,
-                    'open_url' => route('notification.open', $notification->id),
-                    'read_at' => $notification->read_at?->toIso8601String(),
-                    'created_at' => $notification->created_at?->diffForHumans(),
-                ])->values()->all(),
-            ],
+            'notifications' => fn (): array => $this->notificationData($user),
             'pendingGrievances' => $this->pendingGrievances($user),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
@@ -102,6 +80,37 @@ class HandleInertiaRequests extends Middleware
                 'ai_summary' => fn () => $request->session()->get('ai_summary'),
                 'ai_error' => fn () => $request->session()->get('ai_error'),
             ],
+        ];
+    }
+
+    /**
+     * @return array{count: int, latest: list<array{id: string, title: string, message: string, action_url: string|null, open_url: string, read_at: string|null, created_at: string|null}>}
+     */
+    protected function notificationData(?User $user): array
+    {
+        if (! $user) {
+            return ['count' => 0, 'latest' => []];
+        }
+
+        $notificationItems = $user->unreadNotifications()->latest()->limit(10)->get();
+
+        if ($notificationItems->count() < 10) {
+            $notificationItems = $notificationItems->concat(
+                $user->readNotifications()->latest()->limit(10 - $notificationItems->count())->get(),
+            );
+        }
+
+        return [
+            'count' => $user->unreadNotifications()->count(),
+            'latest' => $notificationItems->map(fn ($notification) => [
+                'id' => $notification->id,
+                'title' => $notification->data['title'] ?? 'Notification',
+                'message' => $notification->data['message'] ?? '',
+                'action_url' => $notification->data['action_url'] ?? null,
+                'open_url' => route('notification.open', $notification->id),
+                'read_at' => $notification->read_at?->toIso8601String(),
+                'created_at' => $notification->created_at?->diffForHumans(),
+            ])->values()->all(),
         ];
     }
 

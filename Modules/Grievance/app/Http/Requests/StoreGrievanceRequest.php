@@ -21,7 +21,7 @@ class StoreGrievanceRequest extends FormRequest
             'is_anonymous' => ['boolean'],
             'complainant_acknowledged' => ['required', 'accepted'],
             'complainant_signature_name' => ['nullable', 'string', 'max:50'],
-            'complainant_signature_date' => ['required', 'date'],
+            'complainant_signature_date' => ['nullable', 'date'],
             'complainant_name' => ['nullable', 'string', 'max:50'],
             'complainant_title' => ['nullable', 'string', 'max:50'],
             'complainant_first_name' => ['nullable', 'string', 'max:50'],

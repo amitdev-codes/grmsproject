@@ -64,16 +64,16 @@ export function buildSubmitFormData(
     );
 
     if (!fields.is_anonymous) {
+        append('contact_name', getContactName(fields));
+        append('complainant_mobile_phone', fields.complainant_mobile_phone);
+        append('preferred_contact_method', fields.preferred_contact_method);
+        append('contact_phone', fields.contact_phone);
+        append('contact_email', fields.contact_email);
         append('complainant_title', fields.complainant_title);
         append('complainant_first_name', fields.complainant_first_name);
         append('complainant_surname', fields.complainant_surname);
         append('complainant_address', fields.complainant_address);
         append('complainant_postcode', fields.complainant_postcode);
-        append('complainant_mobile_phone', fields.complainant_mobile_phone);
-        append('preferred_contact_method', fields.preferred_contact_method);
-        append('contact_name', getContactName(fields));
-        append('contact_phone', fields.contact_phone);
-        append('contact_email', fields.contact_email);
     }
 
     form.append('submitted_via', 'web');

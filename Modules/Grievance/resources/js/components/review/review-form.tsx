@@ -214,12 +214,14 @@ function Meta({
     children,
     className,
     valueClassName,
+    title,
 }: {
     icon?: ReactNode;
     label: string;
     children: ReactNode;
     className?: string;
     valueClassName?: string;
+    title?: string;
 }) {
     return (
         <div
@@ -231,6 +233,7 @@ function Meta({
             {icon}
             <span className="font-semibold text-foreground/80">{label}:</span>
             <span
+                title={title}
                 className={cn(
                     'min-w-0 font-normal text-foreground',
                     valueClassName ?? 'truncate',
@@ -256,6 +259,9 @@ function ReviewHeader() {
     const priority = (grievance.priority || 'normal').toString();
     const mainRef = grievance.reference_no ?? grievance.tracking_no;
     const showTracking = !!grievance.reference_no && !!grievance.tracking_no;
+    const categoryCharacters = Array.from(grievance.category?.name_en ?? '');
+    const categoryName = categoryCharacters.join('');
+    const categoryNeedsTooltip = categoryCharacters.length > 25;
 
     return (
         <Card className="w-full overflow-hidden border-border/80 py-0 shadow-sm">
@@ -286,15 +292,24 @@ function ReviewHeader() {
                         </div>
                     )}
 
-                    {grievance.category?.name_en && (
+                    {categoryName && (
                         <Meta
                             icon={
                                 <Tag className="size-3 text-muted-foreground" />
                             }
                             label={t('Category')}
                             className="max-w-56"
+                            title={
+                                categoryNeedsTooltip
+                                    ? categoryName
+                                    : undefined
+                            }
                         >
-                            {grievance.category.name_en}
+                            {categoryNeedsTooltip
+                                ? `${categoryCharacters
+                                      .slice(0, 25)
+                                      .join('')}…`
+                                : categoryName}
                         </Meta>
                     )}
                 </div>

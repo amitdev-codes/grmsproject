@@ -13,9 +13,9 @@ import { ConfirmationCard } from './confirmation-card';
 import { SimilarGrievanceDialog } from './similar-grievance-dialog';
 import { StepIndicator } from './step-indicator';
 import { AttachmentsStep } from './steps/attachments-step';
-import { CategoryStep } from './steps/category-step';
 import { ContactStep } from './steps/contact-step';
 import { DetailsStep } from './steps/details-step';
+import { LocationStep } from './steps/location-step';
 import { PriorActionsStep } from './steps/prior-actions-step';
 import { ReviewStep } from './steps/review-step';
 
@@ -86,14 +86,14 @@ export function FileGrievanceWizard({
                 background: 'var(--bg-raised)',
             }}
         >
-            <CardContent className="p-4 md:p-6">
+            <CardContent className="p-4 md:p-6 3xl:p-10">
                 <StepIndicator step={step} />
 
                 {step === 1 && (
-                    <CategoryStep {...stepProps} setFields={setFields} />
+                    <DetailsStep {...stepProps} setMetadata={setMetadata} />
                 )}
                 {step === 2 && (
-                    <DetailsStep {...stepProps} setMetadata={setMetadata} />
+                    <LocationStep {...stepProps} setFields={setFields} />
                 )}
                 {step === 3 && <PriorActionsStep {...stepProps} />}
                 {step === 4 && (

@@ -5,6 +5,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { useGrievanceText } from '@modules/Frontend/hooks/use-grievance-text';
 import type { StepProps } from '@modules/Frontend/types/grievance-form';
+import { RequiredMark } from './required-mark';
 
 function YesNoQuestion({
     question,
@@ -24,7 +25,10 @@ function YesNoQuestion({
             className="space-y-3 rounded-md border p-4"
             style={{ borderColor: 'var(--border)' }}
         >
-            <Label className="block text-sm font-semibold">{question}</Label>
+            <Label className="block text-sm font-semibold">
+                {question}
+                <RequiredMark />
+            </Label>
             <RadioGroup
                 value={value === null ? '' : value ? 'yes' : 'no'}
                 onValueChange={(v) => onChange(v === 'yes')}
@@ -60,6 +64,7 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                         className="mb-2 block text-sm"
                     >
                         {gp.informalResolutionDetails}
+                        <RequiredMark />
                     </Label>
                     <Textarea
                         id="informalResolutionDetails"
@@ -74,7 +79,9 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                         className="min-h-20"
                         maxLength={500}
                     />
-                    <p className="mt-1 text-xs text-muted-foreground">Maximum 500 characters.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        Maximum 500 characters.
+                    </p>
                 </div>
             </YesNoQuestion>
 
@@ -97,6 +104,7 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                             className="mb-2 block text-sm"
                         >
                             {gp.previousGrievanceDetails}
+                            <RequiredMark />
                         </Label>
                         <Textarea
                             id="previousGrievanceDetails"
@@ -111,20 +119,32 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                             className="min-h-20"
                             maxLength={500}
                         />
-                        <p className="mt-1 text-xs text-muted-foreground">Maximum 500 characters.</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            Maximum 500 characters.
+                        </p>
                     </div>
-                    <Input
-                        value={form.source_grievance_reference}
-                        onChange={(e) =>
-                            setField(
-                                'source_grievance_reference',
-                                e.target.value,
-                            )
-                        }
-                        placeholder={gp.earlierReferencePlaceholder}
-                        maxLength={50}
-                    />
-                    <p className="mt-1 text-xs text-muted-foreground">Maximum 50 characters.</p>
+                    <div>
+                        <Label
+                            htmlFor="sourceGrievanceReference"
+                            className="mb-2 block text-sm"
+                        >
+                            {gp.grievanceReference}
+                            <RequiredMark />
+                        </Label>
+                        <Input
+                            id="sourceGrievanceReference"
+                            value={form.source_grievance_reference}
+                            onChange={(e) =>
+                                setField(
+                                    'source_grievance_reference',
+                                    e.target.value,
+                                )
+                            }
+                            placeholder={gp.earlierReferencePlaceholder}
+                            maxLength={20}
+                            required
+                        />
+                    </div>
                 </div>
             </YesNoQuestion>
 
@@ -145,6 +165,7 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                         className="mb-2 block text-sm"
                     >
                         {gp.otherAgencyDetails}
+                        <RequiredMark />
                     </Label>
                     <Input
                         id="otherAgencyName"
@@ -155,9 +176,36 @@ export function PriorActionsStep({ form, setField }: StepProps) {
                         placeholder={gp.otherAgencyPlaceholder}
                         maxLength={50}
                     />
-                    <p className="mt-1 text-xs text-muted-foreground">Maximum 50 characters.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        Maximum 50 characters.
+                    </p>
                 </div>
             </YesNoQuestion>
+
+            <div>
+                <Label
+                    htmlFor="requestedResolution"
+                    className="mb-2 block text-sm font-semibold"
+                >
+                    {gp.requestedResolution}
+                </Label>
+                <Textarea
+                    id="requestedResolution"
+                    value={form.requested_resolution}
+                    onChange={(e) =>
+                        setField(
+                            'requested_resolution',
+                            e.target.value.slice(0, 500),
+                        )
+                    }
+                    placeholder={gp.requestedResolutionPlaceholder}
+                    className="min-h-20"
+                    maxLength={500}
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                    Maximum 500 characters.
+                </p>
+            </div>
         </div>
     );
 }

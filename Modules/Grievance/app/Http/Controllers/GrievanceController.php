@@ -365,6 +365,18 @@ class GrievanceController extends Controller
                 ->with('error', 'Grievance workflow database migrations are pending. Run php artisan migrate before opening this grievance.');
         }
 
+        $notificationIds = $request->user()->unreadNotifications()
+            ->get(['id', 'data'])
+            ->filter(fn ($notification): bool => (string) ($notification->data['grievance_id'] ?? '')
+                === (string) $grievance->getKey())
+            ->modelKeys();
+
+        if ($notificationIds !== []) {
+            $request->user()->notifications()
+                ->whereKey($notificationIds)
+                ->update(['read_at' => now(), 'updated_at' => now()]);
+        }
+
         $grievance->load([
             'category',
             'channel',

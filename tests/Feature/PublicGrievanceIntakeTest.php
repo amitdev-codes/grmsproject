@@ -44,6 +44,86 @@ it('requires district and named complainant details when lodging publicly', func
         ]);
 });
 
+it('requires incident date contact details and descriptions for yes prior-action answers', function () {
+    $categoryId = DB::table('grievance_categories')->insertGetId([
+        'ulid' => (string) Str::ulid(),
+        'code' => 'PUBLIC-REQUIRED-TEST',
+        'name_en' => 'Road damage',
+        'name_st' => 'Tsela e senyehileng',
+        'slug' => 'road-damage-public-required-test',
+        'is_active' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $districtId = DB::table('districts')->insertGetId([
+        'ulid' => (string) Str::ulid(),
+        'code' => 'PUBLIC-REQUIRED-TEST',
+        'name' => 'Maseru',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->postJson('/grievances/add', [
+        'category_id' => $categoryId,
+        'district_id' => $districtId,
+        'is_anonymous' => false,
+        'description' => 'A road near the village has been damaged for months.',
+        'is_previously_lodged' => true,
+        'informal_resolution_attempted' => true,
+        'lodged_with_other_agency' => true,
+        'complainant_acknowledged' => true,
+        'complainant_signature_date' => now()->toDateString(),
+        'complainant_title' => 'Ms',
+        'complainant_first_name' => 'Test',
+        'complainant_address' => 'Maseru',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'incident_date',
+            'informal_resolution_details',
+            'previous_grievance_details',
+            'source_grievance_reference',
+            'other_agency_name',
+            'complainant_mobile_phone',
+            'contact_email',
+            'preferred_contact_method',
+        ]);
+});
+
+it('does not require contact details for an anonymous grievance', function () {
+    $categoryId = DB::table('grievance_categories')->insertGetId([
+        'ulid' => (string) Str::ulid(),
+        'code' => 'ANON-CONTACT-TEST',
+        'name_en' => 'Road damage',
+        'name_st' => 'Tsela e senyehileng',
+        'slug' => 'road-damage-anon-contact-test',
+        'is_active' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $districtId = DB::table('districts')->insertGetId([
+        'ulid' => (string) Str::ulid(),
+        'code' => 'ANON-CONTACT-TEST',
+        'name' => 'Maseru',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->postJson('/grievances/add', [
+        'category_id' => $categoryId,
+        'district_id' => $districtId,
+        'is_anonymous' => true,
+        'description' => 'A road near the village has been damaged for months.',
+        'incident_date' => now()->toDateString(),
+        'is_previously_lodged' => false,
+        'informal_resolution_attempted' => false,
+        'lodged_with_other_agency' => false,
+        'complainant_acknowledged' => true,
+        'complainant_signature_date' => now()->toDateString(),
+    ])->assertJsonMissingPath('errors.complainant_mobile_phone')
+        ->assertJsonMissingPath('errors.contact_email')
+        ->assertJsonMissingPath('errors.preferred_contact_method');
+});
+
 it('requires a district for public grievance submissions', function () {
     $categoryId = DB::table('grievance_categories')->insertGetId([
         'ulid' => (string) Str::ulid(),

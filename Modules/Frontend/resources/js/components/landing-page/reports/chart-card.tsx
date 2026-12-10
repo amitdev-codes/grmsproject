@@ -33,17 +33,17 @@ export function ChartCard({
 
     return (
         <div
-            className="grms-chart-card rounded-md border p-5"
+            className="grms-chart-card rounded-xl border p-5"
             style={{
                 borderColor: 'var(--border)',
                 background: 'var(--bg-page)',
             }}
         >
             <div
-                className="mb-4 flex items-center justify-between gap-3 border-b pb-3"
+                className="mb-4 flex items-center justify-between gap-3 border-b pb-3 3xl:mb-6 3xl:pb-5"
                 style={{ borderColor: 'var(--border)' }}
             >
-                <h3 className="text-sm font-semibold">{title}</h3>
+                <h3 className="text-sm font-semibold 3xl:text-base">{title}</h3>
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         className="flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"

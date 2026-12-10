@@ -177,9 +177,14 @@ it('shows unread notifications before newer read notifications in the bell menu'
     $request->setUserResolver(fn () => $user);
     $notifications = app(HandleInertiaRequests::class)->share($request)['notifications'];
 
-    expect($notifications['count'])->toBe(1)
-        ->and($notifications['latest'][0]['id'])->toBe($unreadAssignment->id)
-        ->and(collect($notifications['latest'])->pluck('title'))->not->toContain('Another users notification');
+    expect($notifications()['count'])->toBe(1)
+        ->and($notifications()['latest'][0]['id'])->toBe($unreadAssignment->id)
+        ->and(collect($notifications()['latest'])->pluck('title'))->not->toContain('Another users notification');
+
+    $unreadAssignment->markAsRead();
+
+    expect($notifications()['count'])->toBe(0)
+        ->and(collect($notifications()['latest'])->firstWhere('id', $unreadAssignment->id)['read_at'])->not->toBeNull();
 });
 
 it('counts the directors pending final-approval cases in the pending menu badge', function () {

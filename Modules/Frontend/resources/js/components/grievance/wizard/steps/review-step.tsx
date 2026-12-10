@@ -148,7 +148,6 @@ export function ReviewStep({
             <div className="grid gap-3 md:grid-cols-2">
                 <SummarySection icon={MapPinned} title="Incident location">
                     <dl className="space-y-1 text-sm">
-                        <Row label={gp.category}>{category?.name}</Row>
                         <Row label={gp.district}>{district?.name}</Row>
                         {regionName && (
                             <Row label={gp.region}>{regionName}</Row>
@@ -204,18 +203,12 @@ export function ReviewStep({
                                             `, ${form.complainant_postcode}`}
                                     </Block>
                                 )}
-                                {(form.contact_phone ||
-                                    form.complainant_mobile_phone ||
-                                    form.contact_email ||
-                                    form.preferred_contact_method) && (
-                                    <Block label={gp.contactDetails}>
-                                        {form.contact_phone ||
-                                            form.complainant_mobile_phone}
-                                        {form.contact_email &&
-                                            ` · ${form.contact_email}`}
-                                        {methodKey && ` · ${gp[methodKey]}`}
-                                    </Block>
-                                )}
+                                <Block label={gp.contactDetails}>
+                                    {form.complainant_mobile_phone}
+                                    {form.contact_email &&
+                                        ` · ${form.contact_email}`}
+                                    {methodKey && ` · ${gp[methodKey]}`}
+                                </Block>
                             </>
                         )}
                     </dl>
@@ -234,6 +227,7 @@ export function ReviewStep({
                                 </span>
                             </Block>
                         </div>
+                        <Row label={gp.category}>{category?.name}</Row>
                         {form.incident_date && (
                             <Row label={gp.whenHappened}>
                                 {form.incident_date}
@@ -243,13 +237,6 @@ export function ReviewStep({
                             <Block label={gp.whoInvolved}>
                                 {form.people_involved}
                             </Block>
-                        )}
-                        {form.requested_resolution && (
-                            <div className="md:col-span-2">
-                                <Block label={gp.requestedResolution}>
-                                    {form.requested_resolution}
-                                </Block>
-                            </div>
                         )}
                     </dl>
                 </SummarySection>
@@ -283,6 +270,11 @@ export function ReviewStep({
                         {form.other_agency_name && (
                             <Block label={gp.otherAgencyDetails}>
                                 {form.other_agency_name}
+                            </Block>
+                        )}
+                        {form.requested_resolution && (
+                            <Block label={gp.requestedResolution}>
+                                {form.requested_resolution}
                             </Block>
                         )}
                     </dl>

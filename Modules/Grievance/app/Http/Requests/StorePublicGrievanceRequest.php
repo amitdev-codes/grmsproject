@@ -19,7 +19,13 @@ class StorePublicGrievanceRequest extends FormRequest
             'district_id' => ['required', 'exists:districts,id'],
             'division_id' => ['nullable', 'exists:divisions,id'],
             'project_id' => ['nullable', 'exists:projects,id'],
-            'source_grievance_reference' => ['nullable', 'string', 'max:20', 'exists:grievances,reference_no'],
+            'source_grievance_reference' => [
+                'nullable',
+                'string',
+                'max:20',
+                'exists:grievances,reference_no',
+                'required_if:is_previously_lodged,1',
+            ],
             'is_previously_lodged' => ['required', 'boolean'],
             'is_previously_finalized' => ['sometimes', 'boolean'],
             'informal_resolution_attempted' => ['required', 'boolean'],
@@ -44,7 +50,7 @@ class StorePublicGrievanceRequest extends FormRequest
             ],
             'description' => ['required', 'string', 'min:20', 'max:500'],
             'location_description' => ['nullable', 'string', 'max:50'],
-            'incident_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'incident_date' => ['required', 'date', 'before_or_equal:today'],
             'people_involved' => ['nullable', 'string', 'max:500'],
             'requested_resolution' => ['nullable', 'string', 'max:500'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
@@ -59,14 +65,14 @@ class StorePublicGrievanceRequest extends FormRequest
             'complainant_signature_date' => ['required', 'date'],
             'contact_name' => ['nullable', 'string', 'max:50'],
             'contact_phone' => ['exclude_if:is_anonymous,1', 'nullable', 'string', 'regex:/^\+266 [0-9]{8}$/'],
-            'contact_email' => ['nullable', 'email', 'max:50'],
+            'contact_email' => ['exclude_if:is_anonymous,1', 'required', 'email', 'max:50'],
             'complainant_title' => ['nullable', 'string', 'in:Mr,Mrs,Ms,Miss,Other', 'max:30'],
             'complainant_first_name' => ['nullable', 'string', 'max:50'],
             'complainant_surname' => ['nullable', 'string', 'max:50'],
             'complainant_address' => ['nullable', 'string', 'max:50'],
             'complainant_postcode' => ['nullable', 'string', 'max:50'],
-            'complainant_mobile_phone' => ['exclude_if:is_anonymous,1', 'nullable', 'string', 'regex:/^\+266 [0-9]{8}$/'],
-            'preferred_contact_method' => ['nullable', 'in:mobile,phone,letter,email'],
+            'complainant_mobile_phone' => ['exclude_if:is_anonymous,1', 'required', 'string', 'regex:/^\+266 [0-9]{8}$/'],
+            'preferred_contact_method' => ['exclude_if:is_anonymous,1', 'required', 'in:mobile,phone,letter,email'],
             'metadata' => ['nullable', 'array'],
             'metadata.*' => ['nullable', 'string', 'max:50'],
             'attachments' => ['nullable', 'array', 'max:5'],
@@ -90,13 +96,6 @@ class StorePublicGrievanceRequest extends FormRequest
                         $v->errors()->add($field, $message);
                     }
                 }
-            }
-
-            if (! $this->boolean('is_anonymous')
-                && ! $this->filled('contact_phone')
-                && ! $this->filled('complainant_mobile_phone')
-                && ! $this->filled('contact_email')) {
-                $v->errors()->add('contact_phone', 'Provide a phone number, mobile number or email so an officer can reach you.');
             }
         });
     }

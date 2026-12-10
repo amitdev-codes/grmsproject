@@ -36,7 +36,7 @@ export function TrackGrievancePanel({
     return (
         <div className="space-y-6">
             <Card className="border" style={cardStyle}>
-                <CardContent className="p-6">
+                <CardContent className="p-6 3xl:p-10">
                     <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                         <div>
                             <Label className="mb-2 block text-sm font-semibold">
@@ -58,9 +58,9 @@ export function TrackGrievancePanel({
                             }}
                         >
                             {loading ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <Loader2 className="h-4 w-4 animate-spin 3xl:h-5 3xl:w-5" />
                             ) : (
-                                <Search className="h-4 w-4" />
+                                <Search className="h-4 w-4 3xl:h-5 3xl:w-5" />
                             )}
                             <span className="ml-1.5">{t.track.searchButton}</span>
                         </Button>
@@ -108,7 +108,7 @@ export function TrackGrievancePanel({
                                 background: 'var(--bg-page)',
                             }}
                         >
-                            <CardContent className="p-6">
+                            <CardContent className="p-6 3xl:p-10">
                                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                                     <div>
                                         <p
@@ -169,7 +169,7 @@ export function TrackGrievancePanel({
                         </Card>
 
                         <Card className="border" style={cardStyle}>
-                            <CardContent className="space-y-6 p-6">
+                            <CardContent className="space-y-6 p-6 3xl:space-y-8 3xl:p-10">
                                 <div>
                                     <h3 className="mb-4 text-sm font-semibold">
                                         {t.track.timeline}

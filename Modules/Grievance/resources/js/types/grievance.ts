@@ -193,7 +193,6 @@ export interface RegisterFormValues {
     complainant_mobile_phone: string;
     complainant_acknowledged: '1' | '0';
     complainant_signature_name: string;
-    complainant_signature_date: string;
     preferred_contact_method: string;
     informal_resolution_attempted: string;
     informal_resolution_details: string;

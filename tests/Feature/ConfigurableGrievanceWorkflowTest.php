@@ -294,7 +294,6 @@ it('registers anonymous Appendix 3 intake from a Communication Officer without c
             'description' => 'The complainant requested that their identity remain confidential.',
             'is_anonymous' => '1',
             'complainant_acknowledged' => '1',
-            'complainant_signature_date' => now()->toDateString(),
             'incident_date' => now()->subDay()->toDateString(),
         ])
         ->assertRedirect()
@@ -306,6 +305,7 @@ it('registers anonymous Appendix 3 intake from a Communication Officer without c
 
     expect($grievance->is_anonymous)->toBeTrue()
         ->and($grievance->complainant_acknowledged)->toBeTrue()
+        ->and($grievance->complainant_signature_date)->toBeNull()
         ->and($grievance->complainant_name)->toBeNull()
         ->and($grievance->complainant_phone)->toBeNull()
         ->and($grievance->complainant_email)->toBeNull();
@@ -1343,6 +1343,21 @@ it('offers unassigned helpdesk officers for a section and accepts the section ma
         'section_id' => $sectionId,
         'registered_by' => $manager->id,
     ]);
+    $grievanceNotification = $manager->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'grievance.workflow_action_required',
+        'data' => ['grievance_id' => $grievance->id],
+    ]);
+    $unrelatedNotification = $manager->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'grievance.workflow_action_required',
+        'data' => ['grievance_id' => $grievance->id + 1],
+    ]);
+    $otherUserNotification = $unassignedOfficer->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'grievance.workflow_action_required',
+        'data' => ['grievance_id' => $grievance->id],
+    ]);
 
     $this->actingAs($manager)
         ->get(route('grievances.edit', $grievance))
@@ -1351,6 +1366,9 @@ it('offers unassigned helpdesk officers for a section and accepts the section ma
             ->where('officers.0.id', $unassignedOfficer->id)
             ->where('officers.0.name', $unassignedOfficer->name)
             ->missing('officers.1'));
+    expect($grievanceNotification->fresh()->read_at)->not->toBeNull()
+        ->and($unrelatedNotification->fresh()->read_at)->toBeNull()
+        ->and($otherUserNotification->fresh()->read_at)->toBeNull();
 
     $this->actingAs($manager)
         ->post(route('grievances.workflow-action', $grievance), [

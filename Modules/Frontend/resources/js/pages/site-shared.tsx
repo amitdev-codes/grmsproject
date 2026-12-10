@@ -505,6 +505,12 @@ export interface Translations {
         gisPicker: string;
         earlierGrievance: string;
         earlierReferencePlaceholder: string;
+        grievanceReference: string;
+        manualCategoryHelp: string;
+        selectedCategory: string;
+        aiCategoryLoading: string;
+        aiCategorySuggested: string;
+        aiCategoryFailed: string;
         personalDetails: string;
         contactDetails: string;
         titleLabel: string;
@@ -977,8 +983,8 @@ export const translations: Record<Lang, Translations> = {
             title: 'File a grievance',
             sub: 'If possible, try to resolve your concern informally first. If it remains unresolved, submit it here through the helpdesk.',
             steps: [
-                'Category & place',
-                'Details',
+                'Category & details',
+                'Location',
                 'Prior actions',
                 'Attachments',
                 'Contact',
@@ -1059,11 +1065,20 @@ export const translations: Record<Lang, Translations> = {
                 'Have you lodged a grievance about this issue before?',
             previousGrievanceDetails: 'If yes, when?',
             previousDetailsPlaceholder:
-                'When was it lodged? Include a reference number if known.',
+                'When was it lodged, and what happened?',
+            grievanceReference: 'Previous grievance reference number',
             otherAgencyQuestion:
                 'Have you lodged your grievance with any other agency?',
             otherAgencyDetails: 'If yes, to whom?',
             otherAgencyPlaceholder: 'Name of the other agency',
+            manualCategoryHelp:
+                'AI will suggest a category from your description. You can change it here.',
+            selectedCategory: 'Selected category:',
+            aiCategoryLoading: 'AI is suggesting a category...',
+            aiCategorySuggested:
+                'AI suggested this category. You can change it manually.',
+            aiCategoryFailed:
+                'AI could not suggest a category. Please choose one manually.',
             yes: 'Yes',
             no: 'No',
             whenHappened: 'When it happened',
@@ -1091,7 +1106,7 @@ export const translations: Record<Lang, Translations> = {
             noFollowUp:
                 'No follow-up messages, but your reference number still lets you check status.',
             contactInfoHelp:
-                'Provide a phone number, mobile number or email so an officer can reach you.',
+                'Provide your mobile number, email address, and preferred contact method so an officer can reach you.',
             keepReference:
                 "Keep this reference number safe. You'll need it to check the status of your case.",
             targetResponseBy: 'Target response by {date}.',
@@ -1539,8 +1554,8 @@ export const translations: Record<Lang, Translations> = {
             title: 'Ngola tletlebo',
             sub: 'Haeba ho khoneha, leka ho rarolla taba ka mokhoa o sa reroang pele. Haeba e sa rarolloe, e romele mona ka helpdesk.',
             steps: [
-                'Sehlopha le sebaka',
-                'Lintlha',
+                'Sehlopha le lintlha',
+                'Sebaka',
                 'Mehato e fetileng',
                 'Lifaele',
                 'Puisano',
@@ -1620,10 +1635,19 @@ export const translations: Record<Lang, Translations> = {
                 'Na u kile ua kenya tletlebo ka taba ee pele?',
             previousGrievanceDetails: 'Haeba ho joalo, neng?',
             previousDetailsPlaceholder:
-                'E kentsoe neng? Kenya nomoro ea tšupiso haeba e tsejoa.',
+                'E kentsoe neng, hona ho etsahetse eng?',
+            grievanceReference: 'Nomoro ea tšupiso ea tletlebo ea pele',
             otherAgencyQuestion: 'Na u kentse tletlebo ena setsing se seng?',
             otherAgencyDetails: 'Haeba ho joalo, ke setsi sefe?',
             otherAgencyPlaceholder: 'Lebitso la setsi se seng',
+            manualCategoryHelp:
+                'AI e tla fana ka tlhahiso ea sehlopha ho latela tlhaloso ea hau. U ka e fetola mona.',
+            selectedCategory: 'Sehlopha se khethiloeng:',
+            aiCategoryLoading: 'AI e fana ka tlhahiso ea sehlopha...',
+            aiCategorySuggested:
+                'AI e khothalelitse sehlopha sena. U ka se fetola.',
+            aiCategoryFailed:
+                'AI ha ea khona ho fana ka tlhahiso. Ka kopo khetha sehlopha.',
             yes: 'Ee',
             no: 'Che',
             whenHappened: 'Nako eo e etsahetseng ka eona',
@@ -1652,7 +1676,7 @@ export const translations: Record<Lang, Translations> = {
             noFollowUp:
                 'Ha ho melaetsa ea ho latela, empa nomoro ea hau ea tšupiso e ntse e u lumella ho sheba boemo.',
             contactInfoHelp:
-                'Fana ka nomoro ea mohala, selefouno kapa imeile e le hore ofisiri e ka u fihla.',
+                'Fana ka nomoro ea selefouno, imeile le mokhoa oo u o ratang oa puisano e le hore ofisiri e ka u fihla.',
             keepReference:
                 'Boloka nomoro ena ea tšupiso ka bolokolohi. U tla e hloka ho sheba boemo ba nyeoe ea hau.',
             targetResponseBy: 'Karabo e lebisitsoeng ka {date}.',
@@ -2018,21 +2042,26 @@ export function LanguageToggle() {
         <div
             role="group"
             aria-label="Language"
-            className="flex h-8 shrink-0 items-center rounded-full border p-0.5 sm:h-9"
+            className="flex h-8 shrink-0 items-center rounded-full border p-0.5 sm:h-9 3xl:h-11 3xl:p-1"
             style={{ borderColor: 'var(--border)' }}
         >
             <button
                 type="button"
-                aria-label="English"
+                aria-label={t.voicePage.languageEnglish}
                 aria-pressed={lang === 'en'}
                 onClick={() => lang !== 'en' && toggle()}
-                className="flex h-full items-center gap-1 rounded-full px-1.5 text-[11px] font-semibold transition-colors sm:px-2"
+                className="flex h-full items-center gap-1 rounded-full px-1.5 text-[11px] font-semibold transition-colors sm:px-2 3xl:px-3 3xl:text-sm"
                 style={{
                     background: lang === 'en' ? 'var(--accent)' : 'transparent',
                     color: lang === 'en' ? '#fff' : 'var(--text-secondary)',
                 }}
             >
-                <span aria-hidden="true" className="text-sm leading-none">🇬🇧</span>
+                <img
+                    src="/images/flags/en.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-3.5 w-5 rounded-[2px] object-cover 3xl:h-4 3xl:w-6"
+                />
                 <span className="hidden sm:inline">EN</span>
             </button>
             <span aria-hidden="true" className="hidden text-xs text-muted-foreground sm:inline">
@@ -2043,14 +2072,19 @@ export function LanguageToggle() {
                 aria-label={t.voicePage.languageSesotho}
                 aria-pressed={lang === 'st'}
                 onClick={() => lang !== 'st' && toggle()}
-                className="flex h-full items-center gap-1 rounded-full px-1.5 text-[11px] font-semibold transition-colors sm:px-2"
+                className="flex h-full items-center gap-1 rounded-full px-1.5 text-[11px] font-semibold transition-colors sm:px-2 3xl:px-3 3xl:text-sm"
                 style={{
                     background: lang === 'st' ? 'var(--accent)' : 'transparent',
                     color: lang === 'st' ? '#fff' : 'var(--text-secondary)',
                 }}
             >
-                <span aria-hidden="true" className="text-sm leading-none">🇱🇸</span>
-                <span className="hidden sm:inline">LS</span>
+                <img
+                    src="/images/flags/st.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-3.5 w-5 rounded-[2px] object-cover 3xl:h-4 3xl:w-6"
+                />
+                <span className="hidden sm:inline">ST</span>
             </button>
         </div>
     );
@@ -2062,7 +2096,7 @@ function ThemeToggle() {
     return (
         <button
             onClick={toggle}
-            className="flex h-8 w-8 items-center justify-center rounded-full border"
+            className="flex h-8 w-8 items-center justify-center rounded-full border 3xl:h-11 3xl:w-11"
             style={{
                 borderColor: 'var(--border)',
                 color: 'var(--text-secondary)',
@@ -2070,9 +2104,9 @@ function ThemeToggle() {
             aria-label="Toggle dark mode"
         >
             {theme === 'light' ? (
-                <Moon className="h-4 w-4" />
+                <Moon className="h-4 w-4 3xl:h-5 3xl:w-5" />
             ) : (
-                <Sun className="h-4 w-4" />
+                <Sun className="h-4 w-4 3xl:h-5 3xl:w-5" />
             )}
         </button>
     );
@@ -2150,8 +2184,8 @@ export function NavBar() {
                 borderColor: 'var(--border)',
             }}
         >
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-                <div className="flex min-w-0 items-center gap-2">
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 3xl:gap-6 3xl:px-8 3xl:py-5">
+                <div className="flex min-w-0 items-center gap-2 3xl:gap-4">
                     <Sheet>
                         <SheetTrigger asChild>
                             <Button
@@ -2243,13 +2277,13 @@ export function NavBar() {
                         <img
                             src={settings.logo_url ?? '/images/rd-logo.png'}
                             alt={projectTitle}
-                            className={`rd-brand-logo ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} grms-brand-logo shrink-0 rounded-sm object-contain ${colorTheme === 'lesotho-2' ? '' : 'h-10 w-10 sm:h-16 sm:w-16'}`}
+                            className={`rd-brand-logo ${settings.logo_url ? 'rd-brand-logo--dark-backplate' : 'rd-brand-logo--dark-variant'} grms-brand-logo shrink-0 rounded-sm object-contain ${colorTheme === 'lesotho-2' ? '' : 'h-10 w-10 sm:h-16 sm:w-16 3xl:h-20 3xl:w-20'}`}
                         />
                         <div className="min-w-0 leading-tight">
                             <div className="hidden text-[9px] font-semibold tracking-[0.08em] text-[var(--text-secondary)] uppercase sm:block sm:text-[10px]">
                                 Roads Directorate
                             </div>
-                            <div className="font-display text-[11px] font-semibold tracking-tight sm:text-[15px]">
+                            <div className="font-display text-[11px] font-semibold tracking-tight sm:text-[15px] 3xl:text-xl">
                                 <span className="block truncate whitespace-nowrap">
                                     {projectTitleLines.firstLine}
                                 </span>
@@ -2263,13 +2297,13 @@ export function NavBar() {
                     </Link>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                <div className="flex shrink-0 items-center gap-1 sm:gap-2 3xl:gap-3">
                     <ThemeToggle />
                     <LanguageToggle />
                     <Button
                         asChild
                         variant="ghost"
-                        className="h-8 border px-2 text-xs whitespace-nowrap sm:h-9 sm:px-3 sm:text-sm"
+                        className="h-8 border px-2 text-xs whitespace-nowrap sm:h-9 sm:px-3 sm:text-sm 3xl:h-11 3xl:px-5"
                         style={{
                             borderColor: 'var(--accent)',
                             background: 'var(--accent)',
@@ -2286,7 +2320,7 @@ export function NavBar() {
                 style={{ borderColor: 'var(--border)' }}
                 aria-label="Main navigation"
             >
-                <div className="mx-auto flex max-w-7xl items-center justify-start gap-4 px-4 py-1.5 sm:px-6 md:justify-between">
+                <div className="mx-auto flex max-w-7xl items-center justify-start gap-4 px-4 py-1.5 sm:px-6 md:justify-between 3xl:px-8 3xl:py-2">
                     <div className="flex w-full flex-col gap-1 md:flex-row md:items-center md:justify-between md:gap-6">
                         {[links.slice(0, 3), links.slice(3)].map(
                             (group, index) => (
@@ -2302,7 +2336,7 @@ export function NavBar() {
                                         <Link
                                             key={link.href}
                                             href={link.href}
-                                            className="grms-navlink flex shrink-0 items-center gap-1 border-b-2 py-1 text-[10px] font-medium whitespace-nowrap transition-colors sm:gap-1.5 sm:text-sm"
+                                            className="grms-navlink flex shrink-0 items-center gap-1 border-b-2 py-1 text-[10px] font-medium whitespace-nowrap transition-colors sm:gap-1.5 sm:text-sm 3xl:gap-2.5 3xl:py-2"
                                             data-active={activeHref === link.href}
                                             aria-current={
                                                 activeHref === link.href
@@ -2313,7 +2347,7 @@ export function NavBar() {
                                                 setActiveHref(link.href)
                                             }
                                         >
-                                            <link.Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                                            <link.Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4 3xl:h-5 3xl:w-5" />
                                             {link.label}
                                         </Link>
                                     ))}
@@ -2349,12 +2383,12 @@ export function Footer() {
             : configuredProjectName;
     const projectTitleLines = splitProjectTitle(projectName);
 
-    const headingColor = '#EAF2FF';
-    const textColor = 'rgba(233, 241, 252, 0.85)';
-    const mutedColor = 'rgba(233, 241, 252, 0.62)';
+    const headingColor = 'var(--text-on-inverse)';
+    const textColor = 'color-mix(in srgb, var(--text-on-inverse) 86%, transparent)';
+    const mutedColor = 'var(--text-on-inverse-secondary)';
     const chipStyle: React.CSSProperties = {
-        borderColor: 'rgba(255, 255, 255, 0.16)',
-        background: 'rgba(255, 255, 255, 0.08)',
+        borderColor: 'color-mix(in srgb, var(--text-on-inverse) 18%, transparent)',
+        background: 'color-mix(in srgb, var(--text-on-inverse) 9%, transparent)',
         color: headingColor,
     };
     const addressLines = settings.address_line
@@ -2363,7 +2397,7 @@ export function Footer() {
 
     return (
         <footer className="grms-footer">
-            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-3 3xl:gap-16 3xl:px-8 3xl:py-16">
                 <div>
                     <div className="mb-3 flex items-center gap-2.5">
                         <span className="grms-footer-logo-halo flex h-16 w-16 shrink-0 items-center justify-center rounded-full">
@@ -2407,7 +2441,7 @@ export function Footer() {
                             className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
                             style={chipStyle}
                         >
-                            <MapPin className="h-4 w-4" />
+                            <MapPin className="h-4 w-4 3xl:h-5 3xl:w-5" />
                         </span>
                         <div className="space-y-0.5">
                             {addressLines.map((line) => (
@@ -2426,7 +2460,7 @@ export function Footer() {
                                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
                                 style={chipStyle}
                             >
-                                <Phone className="h-4 w-4" />
+                                <Phone className="h-4 w-4 3xl:h-5 3xl:w-5" />
                             </span>
                             <span className="text-sm" style={{ color: textColor }}>
                                 {settings.phone}
@@ -2444,7 +2478,7 @@ export function Footer() {
                                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
                                 style={chipStyle}
                             >
-                                <MessageCircle className="h-4 w-4" />
+                                <MessageCircle className="h-4 w-4 3xl:h-5 3xl:w-5" />
                             </span>
                             <span className="text-sm" style={{ color: textColor }}>
                                 WhatsApp
@@ -2460,7 +2494,7 @@ export function Footer() {
                                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border"
                                 style={chipStyle}
                             >
-                                <Mail className="h-4 w-4" />
+                                <Mail className="h-4 w-4 3xl:h-5 3xl:w-5" />
                             </span>
                             <span className="text-sm" style={{ color: textColor }}>
                                 {settings.email}
@@ -2493,10 +2527,10 @@ export function Footer() {
                                         rel="noreferrer"
                                         aria-label={platform}
                                         title={platform}
-                                        className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:opacity-75"
+                                        className="flex h-9 w-9 items-center justify-center rounded-full border transition-colors hover:opacity-75 3xl:h-12 3xl:w-12"
                                         style={chipStyle}
                                     >
-                                        <Icon className="h-4 w-4" />
+                                        <Icon className="h-4 w-4 3xl:h-5 3xl:w-5" />
                                     </a>
                                 );
                             })
@@ -2510,7 +2544,7 @@ export function Footer() {
             </div>
 
             <div className="grms-footer-min">
-                <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs">
+                <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs 3xl:gap-6 3xl:px-8 3xl:py-5">
                     <div style={{ color: mutedColor }}>
                         {settings.footer_text ??
                             `© ${new Date().getFullYear()} ${AUTHORITY}`}

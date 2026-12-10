@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Session;
 use Modules\Frontend\Services\SimilarGrievanceFinder;
 use Modules\Grievance\DataTransferObjects\GrievanceIntakeData;
+use Modules\Grievance\Http\Requests\ClassifyPublicGrievanceCategoryRequest;
 use Modules\Grievance\Http\Requests\RateGrievanceRequest;
 use Modules\Grievance\Http\Requests\RecordComplainantSatisfactionRequest;
 use Modules\Grievance\Http\Requests\StoreGrievanceMessageRequest;
@@ -16,6 +17,8 @@ use Modules\Grievance\Http\Requests\TrackGrievanceRequest;
 use Modules\Grievance\Http\Resources\GrievanceTrackingResource;
 use Modules\Grievance\Jobs\SubmitGrievanceJob;
 use Modules\Grievance\Models\Grievance;
+use Modules\Grievance\Services\Ai\AiGrievanceCategoryClassificationService;
+use Modules\Grievance\Services\Ai\AiSummaryException;
 use Modules\Grievance\Services\GrievanceIntakeSecurityService;
 use Modules\Grievance\Services\GrievanceRegistrationService;
 
@@ -42,6 +45,21 @@ class PublicGrievanceController extends Controller
         Session::put('grievance_captcha_answer', (string) ($left + $right));
 
         return response()->json(['question' => "What is {$left} + {$right}?"]);
+    }
+
+    public function classifyCategory(
+        ClassifyPublicGrievanceCategoryRequest $request,
+        AiGrievanceCategoryClassificationService $classifier,
+    ): JsonResponse {
+        try {
+            $categoryId = $classifier->classify($request->validated('description'));
+        } catch (AiSummaryException $exception) {
+            return response()->json([
+                'message' => 'The category could not be suggested. Please select one manually.',
+            ], 503);
+        }
+
+        return response()->json(['category_id' => $categoryId]);
     }
 
     public function store(StorePublicGrievanceRequest $request, SimilarGrievanceFinder $finder): JsonResponse

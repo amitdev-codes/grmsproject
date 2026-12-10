@@ -84,7 +84,6 @@ export default function RegisterForm({
         complainant_mobile_phone: '',
         complainant_acknowledged: '0',
         complainant_signature_name: '',
-        complainant_signature_date: todayIso(),
         preferred_contact_method: '',
         informal_resolution_attempted: '',
         informal_resolution_details: '',
@@ -651,11 +650,6 @@ export default function RegisterForm({
                             'complainant_signature_name',
                             t('Complainant signature / typed name'),
                         )}
-                    {text(
-                        'complainant_signature_date',
-                        t('Acknowledgement date'),
-                        { type: 'date' },
-                    )}
                 </div>
             </Panel>
         </FormLayout>

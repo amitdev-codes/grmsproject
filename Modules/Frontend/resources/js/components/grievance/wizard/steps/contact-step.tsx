@@ -44,7 +44,9 @@ function TextField({
                 onChange={(e) => setField(name, e.target.value as never)}
                 maxLength={50}
             />
-            <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>Maximum 50 characters.</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+                Maximum 50 characters.
+            </p>
         </div>
     );
 }
@@ -67,8 +69,8 @@ export function ContactStep({ form, setField }: StepProps) {
                 </Label>
                 <RadioGroup
                     value={form.is_anonymous ? 'anonymous' : 'contact'}
-                    onValueChange={(v) =>
-                        setField('is_anonymous', v === 'anonymous')
+                    onValueChange={(value) =>
+                        setField('is_anonymous', value === 'anonymous')
                     }
                     className="space-y-2.5"
                 >
@@ -137,8 +139,8 @@ export function ContactStep({ form, setField }: StepProps) {
                             </Label>
                             <Select
                                 value={form.complainant_title}
-                                onValueChange={(v) =>
-                                    setField('complainant_title', v)
+                                onValueChange={(value) =>
+                                    setField('complainant_title', value)
                                 }
                             >
                                 <SelectTrigger
@@ -223,6 +225,7 @@ export function ContactStep({ form, setField }: StepProps) {
                                 }
                                 countryLocked
                                 maxDigits={8}
+                                required
                             />
                             <div>
                                 <Label
@@ -231,33 +234,44 @@ export function ContactStep({ form, setField }: StepProps) {
                                 >
                                     <Mail className="h-3.5 w-3.5" />
                                     {gp.email}
+                                    <RequiredMark />
                                 </Label>
                                 <Input
                                     id="contactEmail"
                                     type="email"
+                                    required
                                     value={form.contact_email}
-                                    onChange={(e) =>
+                                    onChange={(event) =>
                                         setField(
                                             'contact_email',
-                                            e.target.value,
+                                            event.target.value,
                                         )
                                     }
                                     placeholder={gp.emailPlaceholder}
                                     maxLength={50}
                                 />
-                                <p className="mt-1 text-xs" style={subtle}>Maximum 50 characters.</p>
+                                <p className="mt-1 text-xs" style={subtle}>
+                                    Maximum 50 characters.
+                                </p>
                             </div>
                             <div>
                                 <Label className="mb-2 block text-sm">
                                     {gp.preferredContactMethod}
+                                    <RequiredMark />
                                 </Label>
                                 <Select
                                     value={form.preferred_contact_method}
-                                    onValueChange={(v) =>
-                                        setField('preferred_contact_method', v)
+                                    onValueChange={(value) =>
+                                        setField(
+                                            'preferred_contact_method',
+                                            value,
+                                        )
                                     }
                                 >
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger
+                                        className="w-full"
+                                        aria-required="true"
+                                    >
                                         <SelectValue
                                             placeholder={gp.selectContactMethod}
                                         />

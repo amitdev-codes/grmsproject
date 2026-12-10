@@ -3,8 +3,8 @@ export const DEFAULT_GRIEVANCE_TEXT = {
     title: 'File a grievance',
     sub: 'Try to resolve your concern informally first. If it remains unresolved, submit it through the helpdesk.',
     steps: [
-        'Category',
-        'Details',
+        'Category & details',
+        'Location',
         'Prior actions',
         'Attachments',
         'Contact',

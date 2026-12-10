@@ -45,7 +45,7 @@ export function ProjectCharts({
                 data={projectCountByRegionData}
                 fileName="project-by-region"
             >
-                <div style={{ width: '100%', height: 280 }}>
+                <div className="grms-chart-viewport">
                     <ResponsiveContainer>
                         <BarChart data={projectCountChartData}>
                             <XAxis
@@ -84,10 +84,7 @@ export function ProjectCharts({
                 data={overallTotalsData}
                 fileName="project-overall-totals"
             >
-                <div
-                    className="relative"
-                    style={{ width: '100%', height: 280 }}
-                >
+                <div className="grms-chart-viewport relative">
                     <ResponsiveContainer>
                         <PieChart>
                             <Pie

@@ -34,7 +34,7 @@ export function CategoryCharts({
                 data={cumulativeData}
                 fileName="report-by-year"
             >
-                <div style={{ width: '100%', height: 280 }}>
+                <div className="grms-chart-viewport">
                     <ResponsiveContainer>
                         <AreaChart data={cumulativeData}>
                             <defs>
@@ -118,7 +118,7 @@ export function CategoryCharts({
                 fileName="report-by-category"
             >
                 <div
-                    className="min-w-0"
+                    className="grms-chart-viewport grms-chart-viewport--adaptive min-w-0"
                     style={{
                         width: '100%',
                         height: isNarrowChart

@@ -1,15 +1,7 @@
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { AlertTriangle, Loader2, MapPin } from 'lucide-react';
 import { useCallback } from 'react';
 import { DANGER } from '@modules/Frontend/constants/grievance';
@@ -23,14 +15,13 @@ import type {
 import { GisLocationPicker } from '../gis-location-picker';
 import { RequiredMark } from './required-mark';
 
-export function CategoryStep({
+export function LocationStep({
     form,
     setField,
     setFields,
 }: StepProps & { setFields: (patch: Partial<SubmitFields>) => void }) {
     const gp = useGrievanceText();
-    const { categories, districts } = useGrievanceMeta();
-    const category = categories.find((c) => c.id === form.category_id) ?? null;
+    const { districts } = useGrievanceMeta();
     const setCoords = useCallback(
         (latitude: string, longitude: string) =>
             setFields({ latitude, longitude }),
@@ -40,68 +31,6 @@ export function CategoryStep({
 
     return (
         <div className="space-y-6">
-            <div>
-                <Label className="mb-2 block text-sm font-semibold">
-                    {gp.category}
-                    <RequiredMark />
-                </Label>
-                <Select
-                    value={
-                        form.category_id === null
-                            ? ''
-                            : String(form.category_id)
-                    }
-                    onValueChange={(v) =>
-                        setField('category_id', v ? Number(v) : null)
-                    }
-                >
-                    <SelectTrigger className="w-full">
-                        <SelectValue placeholder={gp.selectAbout} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {categories.map((c) => (
-                            <SelectItem key={c.id} value={String(c.id)}>
-                                <div className="flex w-full items-center justify-between gap-2">
-                                    <span>
-                                        {c.name}
-                                        {c.name_st ? ` (${c.name_st})` : ''}
-                                    </span>
-                                    {c.is_sensitive && (
-                                        <Badge
-                                            variant="outline"
-                                            className="ml-2 font-mono text-[10px]"
-                                            style={{
-                                                borderColor: DANGER,
-                                                color: DANGER,
-                                            }}
-                                        >
-                                            {gp.sensitive}
-                                        </Badge>
-                                    )}
-                                </div>
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <p
-                    className="mt-1.5 text-xs"
-                    style={{ color: 'var(--text-secondary)' }}
-                >
-                    {gp.manualCategoryHelp}
-                </p>
-                {category && (
-                    <p
-                        className="mt-1.5 text-xs"
-                        style={{ color: 'var(--text-secondary)' }}
-                    >
-                        {gp.selectedCategory}{' '}
-                        <span className="font-medium">{category.name}</span>
-                        {category.name_st && ` (${category.name_st})`}
-                        {category.is_sensitive && ' — Sensitive case'}
-                    </p>
-                )}
-            </div>
-
             <div
                 className="space-y-4 rounded-md border p-4"
                 style={{ borderColor: 'var(--border)' }}
@@ -113,6 +42,7 @@ export function CategoryStep({
                             style={{ color: 'var(--accent-dark)' }}
                         />
                         {gp.where}
+                        <RequiredMark />
                     </Label>
                     <Button
                         type="button"
@@ -203,6 +133,7 @@ export function CategoryStep({
                             setField('location_description', event.target.value)
                         }
                         placeholder={gp.locationExample}
+                        maxLength={50}
                     />
                 </div>
 

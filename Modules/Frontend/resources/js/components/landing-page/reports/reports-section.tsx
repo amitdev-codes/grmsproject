@@ -29,24 +29,24 @@ export function ReportsSection() {
                 background: 'var(--bg-raised)',
             }}
         >
-            <div className="mx-auto max-w-7xl px-4 py-14">
-                <div className="mb-1 flex items-center justify-center gap-3">
+            <div className="mx-auto max-w-7xl px-4 py-14 3xl:px-8 3xl:py-20">
+                <div className="mb-1 flex items-center justify-center gap-3 3xl:gap-5">
                     <span
-                        className="flex h-10 w-10 items-center justify-center rounded-xl shadow-sm"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl shadow-sm 3xl:h-14 3xl:w-14"
                         style={{
                             background:
                                 'linear-gradient(135deg, var(--accent), var(--accent-dark))',
                             color: '#fff',
                         }}
                     >
-                        <BarChart3 className="h-5 w-5" />
+                        <BarChart3 className="h-5 w-5 3xl:h-7 3xl:w-7" />
                     </span>
-                    <h2 className="font-display text-2xl font-semibold md:text-3xl">
+                    <h2 className="font-display text-2xl font-semibold md:text-3xl 3xl:text-4xl">
                         {t.chart.heading}
                     </h2>
                 </div>
                 <p
-                    className="mb-8 text-center text-sm"
+                    className="mb-8 text-center text-sm 3xl:mb-12"
                     style={{ color: 'var(--text-secondary)' }}
                 >
                     {t.chart.sub}

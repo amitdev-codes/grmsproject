@@ -34,7 +34,7 @@ export function ChannelsCharts({
                 data={monthlyData}
                 fileName="report-by-month"
             >
-                <div style={{ width: '100%', height: 280 }}>
+                <div className="grms-chart-viewport">
                     <ResponsiveContainer>
                         <BarChart data={monthlyData} barGap={6}>
                             <XAxis
@@ -76,7 +76,7 @@ export function ChannelsCharts({
                 data={channelData}
                 fileName="report-by-channel"
             >
-                <div style={{ width: '100%', height: 280 }}>
+                <div className="grms-chart-viewport">
                     <ResponsiveContainer>
                         <BarChart
                             data={channelChartData}

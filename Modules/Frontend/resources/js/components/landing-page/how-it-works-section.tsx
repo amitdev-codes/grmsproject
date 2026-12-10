@@ -9,13 +9,13 @@ export function HowItWorksSection() {
     return (
         <section
             id="how-it-works"
-            className="grms-how grms-bridge-pattern py-12"
+            className="grms-how grms-bridge-pattern py-12 3xl:py-20"
         >
             <div className="relative z-10 mx-auto max-w-7xl px-4">
-                <h2 className="mb-6 text-center font-display text-2xl font-semibold md:text-3xl">
+                <h2 className="mb-6 text-center font-display text-2xl font-semibold md:text-3xl 3xl:mb-10 3xl:text-4xl">
                     {t.how.heading}
                 </h2>
-                <div className="mx-auto mt-8 hidden h-110 w-full max-w-180 md:block">
+                <div className="mx-auto mt-8 hidden h-110 w-full max-w-180 md:block 3xl:mt-12 3xl:h-[34rem] 3xl:max-w-[58rem]">
                     <div className="relative h-full w-full">
                         <svg
                             className="absolute inset-0 h-full w-full"
@@ -33,14 +33,14 @@ export function HowItWorksSection() {
                             />
                         </svg>
                         <div
-                            className="absolute top-1/2 left-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 text-center shadow-sm"
+                            className="absolute top-1/2 left-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 text-center shadow-sm 3xl:h-48 3xl:w-48"
                             style={{
                                 borderColor: 'var(--accent)',
                                 background: 'var(--bg-page)',
                             }}
                         >
                             <Route
-                                className="mb-2 h-6 w-6"
+                                className="mb-2 h-6 w-6 3xl:h-8 3xl:w-8"
                                 style={{ color: 'var(--accent)' }}
                             />
                             <span className="px-3 text-sm font-semibold">
@@ -61,7 +61,7 @@ export function HowItWorksSection() {
                                     transform: `translate(-50%, -50%) rotate(${connector.rotate}deg)`,
                                 }}
                             >
-                                <ChevronRight className="h-3.5 w-3.5" />
+                                <ChevronRight className="h-3.5 w-3.5 3xl:h-5 3xl:w-5" />
                             </span>
                         ))}
                         {t.how.steps.map((step, index) => {
@@ -72,7 +72,7 @@ export function HowItWorksSection() {
                             return (
                                 <article
                                     key={step.title}
-                                    className="absolute z-10 w-47.5 -translate-x-1/2 -translate-y-1/2 rounded-md border p-3 shadow-sm"
+                                    className="absolute z-10 w-47.5 -translate-x-1/2 -translate-y-1/2 rounded-md border p-3 shadow-sm 3xl:w-64 3xl:p-5"
                                     style={{
                                         ...position,
                                         borderColor: 'var(--border)',
@@ -81,13 +81,13 @@ export function HowItWorksSection() {
                                 >
                                     <div className="mb-2 flex items-center gap-2">
                                         <span
-                                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full 3xl:h-11 3xl:w-11"
                                             style={{
                                                 background: 'var(--accent)',
                                                 color: '#fff',
                                             }}
                                         >
-                                            <Icon className="h-4 w-4" />
+                                            <Icon className="h-4 w-4 3xl:h-5 3xl:w-5" />
                                         </span>
                                         <span
                                             className="font-mono text-xs"

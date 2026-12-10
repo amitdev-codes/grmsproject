@@ -71,6 +71,41 @@ it('returns a required active category from AI classification', function () {
         ->toContain('village water supply');
 });
 
+it('provides an AI category suggestion through the public intake API', function () {
+    $categoryId = DB::table('grievance_categories')->insertGetId([
+        'ulid' => (string) Str::ulid(),
+        'code' => 'CLASSIFY-API-TEST',
+        'name_en' => 'Water supply',
+        'name_st' => 'Metsi',
+        'slug' => 'water-supply-classify-api-test',
+        'is_active' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    config([
+        'grievance.ai.enabled' => true,
+        'grievance.ai.provider' => 'openai',
+        'services.openai.key' => 'test-key',
+        'services.openai.model' => 'test-model',
+    ]);
+
+    Http::fake([
+        'https://api.openai.com/v1/chat/completions' => Http::response([
+            'choices' => [[
+                'message' => [
+                    'content' => '{"category_index":0}',
+                ],
+            ]],
+        ]),
+    ]);
+
+    $this->postJson('/grievances/classify-category', [
+        'description' => 'The village water supply has been interrupted.',
+    ])->assertOk()
+        ->assertJson(['category_id' => $categoryId]);
+});
+
 it('rejects AI classification that does not select an available category', function () {
     DB::table('grievance_categories')->insert([
         'ulid' => (string) Str::ulid(),

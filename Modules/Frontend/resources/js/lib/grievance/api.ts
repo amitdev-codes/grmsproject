@@ -74,6 +74,43 @@ export async function fetchCaptchaConfig(): Promise<CaptchaConfig> {
     return (await res.json()) as CaptchaConfig;
 }
 
+export async function suggestGrievanceCategory(
+    description: string,
+    signal?: AbortSignal,
+): Promise<number> {
+    const res = await fetch('/grievances/classify-category', {
+        method: 'POST',
+        headers: {
+            'X-XSRF-TOKEN': getCsrfToken(),
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: JSON.stringify({ description }),
+        signal,
+    });
+
+    if (!res.ok) {
+        throw new Error(
+            errorMessage(
+                await readErrorBody(res),
+                `Category suggestion failed with status ${res.status}.`,
+            ),
+        );
+    }
+
+    const result = (await res.json()) as { category_id?: number };
+
+    if (
+        typeof result.category_id !== 'number' ||
+        !Number.isInteger(result.category_id)
+    ) {
+        throw new Error('The category suggestion response was invalid.');
+    }
+
+    return result.category_id;
+}
+
 // ---------------------------------------------------------------------------
 // Filing
 // ---------------------------------------------------------------------------
