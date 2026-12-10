@@ -88,25 +88,25 @@ export function AppSidebar() {
     const grievanceListItems: NavItem[] = isAdminListUser
         ? [
               {
-                  title: 'Grievance register',
+                  title: 'menu.grievance_register',
                   href: '#',
                   icon: ClipboardList,
                   permission: 'grievances.view',
                   items: [
                       {
-                          title: 'Pending grievances',
+                          title: 'menu.pending_grievances',
                           href: '/grievances?list=pending',
                           icon: ClipboardList,
                           permission: 'grievances.view',
                       },
                       {
-                          title: 'Resolved grievances',
+                          title: 'menu.resolved_grievances',
                           href: '/grievances?list=resolved',
                           icon: CheckCircle2,
                           permission: 'grievances.view',
                       },
                       {
-                          title: 'Voice grievance',
+                          title: 'menu.voice_grievance',
                           href: '/voice-grievances',
                           icon: Mic,
                           permission: 'grievances.view',
@@ -114,7 +114,7 @@ export function AppSidebar() {
                       ...(canManageDelay
                           ? [
                                 {
-                                    title: 'Delay forms (A5)',
+                                    title: 'menu.delay_forms_a5',
                                     href: '/grievances/delay-notices',
                                     icon: FileText,
                                     permission:
@@ -128,7 +128,7 @@ export function AppSidebar() {
         : isDirector
           ? [
                 {
-                    title: 'Grievance Register',
+                    title: 'menu.grievance_register',
                     href: '#',
                     icon: ClipboardList,
                     permission: 'grievances.view',
@@ -136,7 +136,7 @@ export function AppSidebar() {
                         ...(canCreateGrievance
                             ? [
                                   {
-                                      title: 'New grievance',
+                                      title: 'menu.new_grievance',
                                       href: '/grievances/create',
                                       icon: FileText,
                                       permission: 'grievances.create',
@@ -144,13 +144,13 @@ export function AppSidebar() {
                               ]
                             : []),
                         {
-                            title: 'Resolved grievances',
+                            title: 'menu.resolved_grievances',
                             href: '/grievances?list=resolved',
                             icon: CheckCircle2,
                             permission: 'grievances.view',
                         },
                         {
-                            title: 'Voice grievance',
+                            title: 'menu.voice_grievance',
                             href: '/voice-grievances',
                             icon: Mic,
                             permission: 'grievances.view',
@@ -158,7 +158,7 @@ export function AppSidebar() {
                         ...(canManageDelay
                             ? [
                                   {
-                                      title: 'Delay forms (A5)',
+                                      title: 'menu.delay_forms_a5',
                                       href: '/grievances/delay-notices',
                                       icon: FileText,
                                       permission:
@@ -171,7 +171,7 @@ export function AppSidebar() {
             ]
           : [
                 {
-                    title: 'Grievance Register',
+                    title: 'menu.grievance_register',
                     href: '#',
                     icon: ClipboardList,
                     permission: 'grievances.view',
@@ -179,7 +179,7 @@ export function AppSidebar() {
                         ...(canCreateGrievance
                             ? [
                                   {
-                                      title: 'New grievance',
+                                      title: 'menu.new_grievance',
                                       href: '/grievances/create',
                                       icon: FileText,
                                       permission: 'grievances.create',
@@ -187,13 +187,13 @@ export function AppSidebar() {
                               ]
                             : []),
                         {
-                            title: 'Forwarded grievance',
+                            title: 'menu.forwarded_grievance',
                             href: '/grievances?list=forwarded',
                             icon: ArrowUpRight,
                             permission: 'grievances.view',
                         },
                         {
-                            title: 'Voice grievance',
+                            title: 'menu.voice_grievance',
                             href: '/voice-grievances',
                             icon: Mic,
                             permission: 'grievances.view',
@@ -201,7 +201,7 @@ export function AppSidebar() {
                         ...(canManageDelay
                             ? [
                                   {
-                                      title: 'Delay forms (A5)',
+                                      title: 'menu.delay_forms_a5',
                                       href: '/grievances/delay-notices',
                                       icon: FileText,
                                       permission:
@@ -232,8 +232,7 @@ export function AppSidebar() {
             : [];
     const visiblePrimaryNavItems = filterNavItems(
         primaryNavItems.filter(
-            (item) =>
-                item.title !== 'menu.user_management' || isPrivileged,
+            (item) => item.title !== 'menu.user_management' || isPrivileged,
         ),
         permissions,
     );
@@ -308,10 +307,7 @@ export function AppSidebar() {
                     <NavMain items={visibleMasterNavItems} label="Master" />
                 )}
                 {visibleSettingsNavItems.length > 0 && (
-                    <NavMain
-                        items={visibleSettingsNavItems}
-                        label="Settings"
-                    />
+                    <NavMain items={visibleSettingsNavItems} label="Settings" />
                 )}
                 {visibleReportsNavItems.length > 0 && (
                     <NavMain items={visibleReportsNavItems} label="Reports" />

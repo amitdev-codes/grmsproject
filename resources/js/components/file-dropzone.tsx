@@ -1,8 +1,9 @@
 import { UploadCloud, X, FileIcon } from 'lucide-react';
-import { useCallback, useEffect, useMemo} from 'react';
-import { useDropzone  } from 'react-dropzone';
-import type {Accept} from 'react-dropzone';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useDropzone } from 'react-dropzone';
+import type { Accept } from 'react-dropzone';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface PreviewItem {
     file: File;
@@ -59,6 +60,7 @@ export function FileDropzone({
     helperText,
     className,
 }: FileDropzoneProps) {
+    const { t } = useTranslation();
     // const [previews, setPreviews] = useState<PreviewItem[]>([]);
     const previews = useMemo<PreviewItem[]>(
         () =>
@@ -138,10 +140,10 @@ export function FileDropzone({
                 <UploadCloud className="h-8 w-8 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
                     {multiple && remainingSlots <= 0
-                        ? 'Maximum files reached'
+                        ? t('Maximum files reached')
                         : isDragActive
-                          ? 'Drop the file(s) here…'
-                          : 'Drag & drop, or click to select'}
+                          ? t('Drop the file(s) here…')
+                          : t('Drag & drop, or click to select')}
                 </p>
                 {helperText && (
                     <p className="text-xs text-muted-foreground">
@@ -153,7 +155,7 @@ export function FileDropzone({
             {fileRejections.length > 0 && (
                 <p className="text-sm text-destructive">
                     {fileRejections[0].errors[0]?.message ??
-                        'File was rejected.'}
+                        t('File was rejected.')}
                 </p>
             )}
 
@@ -163,17 +165,17 @@ export function FileDropzone({
                         type="button"
                         onClick={() => onRemoveExisting?.()}
                         className="absolute -top-2 -right-2 rounded-full bg-destructive p-1 text-destructive-foreground opacity-0 shadow transition-opacity group-hover:opacity-100"
-                        aria-label="Remove current file"
+                        aria-label={t('Remove current file')}
                     >
                         <X className="h-3 w-3" />
                     </button>
                     <img
                         src={existingPreviewUrl!}
-                        alt="Current file"
+                        alt={t('Current file')}
                         className="h-24 w-24 rounded object-cover"
                     />
                     <span className="text-xs text-muted-foreground">
-                        Current
+                        {t('Current')}
                     </span>
                 </div>
             )}
@@ -196,7 +198,7 @@ export function FileDropzone({
                                 type="button"
                                 onClick={() => onRemoveExistingFile?.(f.id)}
                                 className="absolute -top-2 -right-2 rounded-full bg-destructive p-1 text-destructive-foreground opacity-0 shadow transition-opacity group-hover:opacity-100"
-                                aria-label="Remove file"
+                                aria-label={t('Remove file')}
                             >
                                 <X className="h-3 w-3" />
                             </button>
@@ -234,7 +236,7 @@ export function FileDropzone({
                                 type="button"
                                 onClick={() => removeAt(index)}
                                 className="absolute -top-2 -right-2 rounded-full bg-destructive p-1 text-destructive-foreground opacity-0 shadow transition-opacity group-hover:opacity-100"
-                                aria-label="Remove file"
+                                aria-label={t('Remove file')}
                             >
                                 <X className="h-3 w-3" />
                             </button>

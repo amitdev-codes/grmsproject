@@ -349,7 +349,9 @@ export default function Form({ settings, districts }: Props) {
                         <FileDropzone
                             value={data.logo}
                             onChange={(files) => setData('logo', files)}
-                            existingPreviewUrl={settings.logo_url ?? '/logo.png'}
+                            existingPreviewUrl={
+                                settings.logo_url ?? '/logo.png'
+                            }
                             accept={{
                                 'image/*': ['.png', '.jpg', '.jpeg', '.svg'],
                             }}
@@ -634,7 +636,7 @@ export default function Form({ settings, districts }: Props) {
                         value={data.support_hours}
                         onChange={(v) => setData('support_hours', v)}
                         error={errors.support_hours}
-                        placeholder="Mon–Fri, 8am–4:30pm"
+                        placeholder={t('Mon–Fri, 8am–4:30pm')}
                     />
                     <StatusField
                         id="anonymous_submissions_enabled"

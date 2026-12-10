@@ -1,3 +1,5 @@
+import { useTranslation } from '@/hooks/use-translation';
+
 export interface ReportColumn {
     key: string;
     label: string;
@@ -17,10 +19,14 @@ export function ReportTable({
     rows: ReportRow[];
     emptyMessage?: string;
 }) {
+    const { t } = useTranslation();
+
     return (
         <section className="overflow-hidden rounded-lg border bg-card">
             <div className="border-b bg-muted/20 px-4 py-3">
-                <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+                <h2 className="text-sm font-semibold text-foreground">
+                    {title}
+                </h2>
             </div>
             <div className="dt-table-wrapper rounded-none border-0">
                 <div className="dt-table-scroll max-h-none">
@@ -69,7 +75,7 @@ export function ReportTable({
                                         colSpan={columns.length}
                                         className="px-4 py-10 text-center text-sm text-muted-foreground"
                                     >
-                                        {emptyMessage}
+                                        {t(emptyMessage)}
                                     </td>
                                 </tr>
                             )}

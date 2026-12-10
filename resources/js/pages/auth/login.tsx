@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -11,11 +11,15 @@ import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import { route } from 'ziggy-js';
 
 import {
     LanguageContext,
     translations,
     useI18n,
+    LanguageToggle,
+    getInitialLanguage,
+    persist,
     SYSTEM_FULL_NAME_EN,
     useApplicationSettings,
 } from '@modules/Frontend/pages/site-shared';
@@ -40,6 +44,10 @@ function LoginContent({ status, canResetPassword }: Props) {
             <Head title={t.auth.login.headTitle} />
 
             <div className="relative">
+                <div className="absolute top-0 right-0">
+                    <LanguageToggle />
+                </div>
+
                 <div className="flex flex-col items-center gap-2">
                     <div className="flex flex-col items-center gap-2 text-center">
                         <img
@@ -160,12 +168,24 @@ function LoginContent({ status, canResetPassword }: Props) {
 }
 
 export default function Login(props: Props) {
-    const [lang, setLang] = useState<Lang>('en');
+    const page = usePage();
+    const [lang, setLang] = useState<Lang>(() =>
+        getInitialLanguage(page.props.locale),
+    );
 
     const langValue = {
         lang,
         t: translations[lang],
-        toggle: () => setLang((v) => (v === 'en' ? 'st' : 'en')),
+        toggle: () => {
+            const next: Lang = lang === 'en' ? 'st' : 'en';
+            setLang(next);
+            persist('locale', next);
+            router.get(
+                route('locale.update', { locale: next }),
+                {},
+                { preserveScroll: true, preserveState: true },
+            );
+        },
     };
 
     return (

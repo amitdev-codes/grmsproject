@@ -249,7 +249,19 @@ class GrievanceRepository implements GrievanceRepositoryInterface
 
     protected function findByPublicIdentifier(string $identifier): ?Grievance
     {
-        return Grievance::with(['category', 'channel', 'district', 'division', 'section', 'statusHistories', 'messages', 'resolutions'])
+        return Grievance::with([
+            'category',
+            'channel',
+            'district',
+            'division',
+            'section',
+            'statusHistories',
+            'messages',
+            'resolutions',
+            'workflowActions.fromStep',
+            'workflowActions.toStep',
+            'workflowActions.actor.roles',
+        ])
             ->where(fn ($query) => $query
                 ->whereRaw('UPPER(tracking_no) = ?', [strtoupper(trim($identifier))])
                 ->orWhereRaw('UPPER(reference_no) = ?', [strtoupper(trim($identifier))]))

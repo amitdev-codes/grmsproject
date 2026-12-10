@@ -213,7 +213,7 @@ const getInitialTheme = (): Theme => {
     return prefersDarkOS() ? 'dark' : 'light'; // 'system' or unset
 };
 
-const persist = (name: string, value: string): void => {
+export const persist = (name: string, value: string): void => {
     if (typeof window === 'undefined') {
         return;
     }
@@ -226,7 +226,7 @@ const persist = (name: string, value: string): void => {
 
 export type Lang = 'en' | 'st';
 
-function getInitialLanguage(fallback: unknown): Lang {
+export function getInitialLanguage(fallback: unknown): Lang {
     if (fallback === 'en' || fallback === 'st') {
         return fallback;
     }
@@ -337,6 +337,8 @@ export interface Translations {
         formalReference: string;
         handledBy: string;
         timeline: string;
+        registered: string;
+        byRole: string;
         filesSubmitted: string;
         messages: string;
         noMessages: string;
@@ -556,6 +558,8 @@ export interface Translations {
         stopRecording: string;
         recordAgain: string;
         chooseAudio: string;
+        selectAudio: string;
+        noAudioSelected: string;
         selectedAudio: string;
         phone: string;
         phoneHelp: string;
@@ -803,6 +807,8 @@ export const translations: Record<Lang, Translations> = {
             formalReference: 'Formal reference:',
             handledBy: 'Handled by',
             timeline: 'Case timeline',
+            registered: 'Registered',
+            byRole: 'By :role',
             filesSubmitted: 'Files submitted',
             messages: 'Messages',
             noMessages: 'No messages yet.',
@@ -1103,6 +1109,8 @@ export const translations: Record<Lang, Translations> = {
             stopRecording: 'Stop recording',
             recordAgain: 'Record again',
             chooseAudio: 'Or choose an audio recording',
+            selectAudio: 'Choose audio file',
+            noAudioSelected: 'No audio recording selected',
             selectedAudio: 'Recording selected',
             phone: 'Phone number (optional)',
             phoneHelp:
@@ -1359,6 +1367,8 @@ export const translations: Record<Lang, Translations> = {
             formalReference: 'Tšupiso ea semmuso:',
             handledBy: 'E sebetsoa ke',
             timeline: 'Tatelano ea nyeoe',
+            registered: 'E ngolisitsoe',
+            byRole: 'Ka karolo ea :role',
             filesSubmitted: 'Lifaele tse rometsoeng',
             messages: 'Melaetsa',
             noMessages: 'Ha ho na melaetsa hajoale.',
@@ -1650,7 +1660,7 @@ export const translations: Record<Lang, Translations> = {
             fileAnother: 'Ngola e ngoe',
         },
         voicePage: {
-            title: 'Kenya tletlebo ka lentsoe',
+            title: 'Ngolisa tletlebo ka lentsoe',
             description:
                 'Rekota tletlebo ea hau ka puo eo u phutholohileng ho e bua. Ofisiri ea helpdesk e tla mamela le ho u thusa ho e ngolisa.',
             instructions:
@@ -1660,6 +1670,8 @@ export const translations: Record<Lang, Translations> = {
             stopRecording: 'Emisa ho rekota',
             recordAgain: 'Rekota hape',
             chooseAudio: 'Kapa khetha rekoto ea molumo',
+            selectAudio: 'Khetha faele ea molumo',
+            noAudioSelected: 'Ha ho rekoto ea molumo e khethiloeng',
             selectedAudio: 'Rekoto e khethiloe',
             phone: 'Nomoro ea mohala (ha e tlamehe)',
             phoneHelp:

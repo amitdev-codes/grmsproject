@@ -42,8 +42,16 @@ class ReportController extends Controller
                 ->groupBy('divisions.id', 'divisions.name');
         } elseif ($groupBy === 'category') {
             $query->join('grievance_categories', 'grievances.grievance_category_id', '=', 'grievance_categories.id')
-                ->select('grievance_categories.name_en as group_name')
-                ->groupBy('grievance_categories.id', 'grievance_categories.name_en');
+                ->selectRaw(
+                    app()->getLocale() === 'st'
+                        ? "COALESCE(NULLIF(grievance_categories.name_st, ''), grievance_categories.name_en) as group_name"
+                        : 'grievance_categories.name_en as group_name',
+                )
+                ->groupBy(
+                    'grievance_categories.id',
+                    'grievance_categories.name_en',
+                    'grievance_categories.name_st',
+                );
         } else {
             $query->selectRaw("{$yearExpression} as group_name")
                 ->groupByRaw($yearExpression);
@@ -127,7 +135,8 @@ class ReportController extends Controller
                 'grievances.status',
                 'grievances.created_at',
                 'grievances.closed_at',
-                'grievance_categories.name_en as category',
+                'grievance_categories.name_en as category_en',
+                'grievance_categories.name_st as category_st',
                 'divisions.name as division',
             ])
             ->selectSub(
@@ -148,6 +157,13 @@ class ReportController extends Controller
             ->withQueryString();
 
         $grievances->getCollection()->transform(function (object $grievance): object {
+            $sesothoCategory = app()->getLocale() === 'st'
+                ? $grievance->category_st
+                : null;
+            $grievance->category = filled($sesothoCategory)
+                ? $sesothoCategory
+                : $grievance->category_en;
+
             $grievance->approver = collect([
                 $grievance->approver_first_name,
                 $grievance->approver_middle_name,
@@ -158,6 +174,8 @@ class ReportController extends Controller
                 $grievance->approver_first_name,
                 $grievance->approver_middle_name,
                 $grievance->approver_last_name,
+                $grievance->category_en,
+                $grievance->category_st,
             );
 
             return $grievance;
@@ -201,13 +219,32 @@ class ReportController extends Controller
             ->when($joinFilters['district_id'], fn ($query, $value) => $query->where('grievances.district_id', $value))
             ->when($joinFilters['division_id'], fn ($query, $value) => $query->where('grievances.division_id', $value))
             ->when($joinFilters['status'], fn ($query, $value) => $query->where('grievances.status', $value))
-            ->select('grievance_categories.id', 'grievance_categories.name_en as category')
+            ->select(
+                'grievance_categories.id',
+                'grievance_categories.name_en as category_en',
+                'grievance_categories.name_st as category_st',
+            )
             ->selectRaw('COUNT(grievances.id) as total')
             ->selectRaw($this->pendingCountExpression('grievances.status', 'grievances.id').' as pending')
             ->selectRaw($this->resolvedCountExpression('grievances.status', 'grievances.id').' as resolved')
-            ->groupBy('grievance_categories.id', 'grievance_categories.name_en')
+            ->groupBy(
+                'grievance_categories.id',
+                'grievance_categories.name_en',
+                'grievance_categories.name_st',
+            )
             ->orderBy('grievance_categories.name_en')
-            ->get();
+            ->get()
+            ->map(function (object $row): object {
+                $sesothoCategory = app()->getLocale() === 'st'
+                    ? $row->category_st
+                    : null;
+                $row->category = filled($sesothoCategory)
+                    ? $sesothoCategory
+                    : $row->category_en;
+                unset($row->category_en, $row->category_st);
+
+                return $row;
+            });
     }
 
     /**
@@ -258,7 +295,10 @@ class ReportController extends Controller
             'options' => [
                 'districts' => DB::table('districts')->whereNull('deleted_at')->orderBy('name')->get(['id', 'name']),
                 'divisions' => DB::table('divisions')->whereNull('deleted_at')->orderBy('name')->get(['id', 'name']),
-                'categories' => DB::table('grievance_categories')->whereNull('deleted_at')->orderBy('name_en')->get(['id', 'name_en as name']),
+                'categories' => DB::table('grievance_categories')
+                    ->whereNull('deleted_at')
+                    ->orderBy('name_en')
+                    ->get(['id', 'name_en', 'name_st']),
                 'statuses' => [
                     ['value' => 'submitted', 'label' => 'Submitted'],
                     ['value' => 'acknowledged', 'label' => 'Acknowledged'],

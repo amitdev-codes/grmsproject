@@ -29,7 +29,7 @@ export function TextField({
     helperText,
     ...inputProps
 }: TextFieldProps) {
-    const effectiveMaxLength = Math.min(maxLength ?? 50, 50);
+    const effectiveMaxLength = Math.min(maxLength ?? 150, 150);
 
     return (
         <FieldWrapper
@@ -37,7 +37,10 @@ export function TextField({
             label={label}
             error={error}
             required={required}
-            helperText={helperText ?? (type === 'date' ? undefined : 'Maximum 50 characters.')}
+            helperText={
+                helperText ??
+                (type === 'date' ? undefined : 'Maximum 150 characters.')
+            }
         >
             {type === 'date' ? (
                 <DatePicker

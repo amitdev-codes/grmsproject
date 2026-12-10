@@ -42,6 +42,8 @@ class ProfileUpdateController extends Controller
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->validated('password'));
+            $user->password_changed_at = now();
+            $user->must_change_password = false;
         }
 
         $user->save();

@@ -3,6 +3,7 @@ import type { ReportFilterOptions, ReportFilterValues } from './ReportFilters';
 import { ReportLayout } from './ReportLayout';
 import { ReportTable } from './ReportTable';
 import type { ReportRow } from './ReportTable';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface SummaryReportProps {
     rows: ReportRow[];
@@ -11,45 +12,45 @@ interface SummaryReportProps {
     options: ReportFilterOptions;
 }
 
-const countColumns = [
-    { key: 'total', label: 'Total lodged', align: 'right' as const },
-    { key: 'pending', label: 'Pending', align: 'right' as const },
-    { key: 'resolved', label: 'Resolved', align: 'right' as const },
-];
-
 export default function Summary({
     rows,
     groupBy,
     filters,
     options,
 }: SummaryReportProps) {
+    const { t } = useTranslation();
     const groupLabels: Record<string, string> = {
-        year: 'Year',
-        month: 'Month',
-        division: 'Division',
-        category: 'Category type',
+        year: t('Year'),
+        month: t('Month'),
+        division: t('Division'),
+        category: t('Category type'),
     };
+    const groupLabel = groupLabels[groupBy] ?? t('Year');
 
     return (
         <ReportLayout
-            title="Summary"
-            description="Filter grievance totals and group them by year, month, division, or category type."
+            title={t('menu.report_summary')}
+            description={t(
+                'Filter grievance totals and group them by year, month, division, or category type.',
+            )}
         >
             <ReportFilters
                 options={options}
                 filters={filters}
                 groupingOptions={[
-                    { value: 'year', label: 'Year' },
-                    { value: 'month', label: 'Month' },
-                    { value: 'division', label: 'Division' },
-                    { value: 'category', label: 'Category type' },
+                    { value: 'year', label: t('Year') },
+                    { value: 'month', label: t('Month') },
+                    { value: 'division', label: t('Division') },
+                    { value: 'category', label: t('Category type') },
                 ]}
             />
             <ReportTable
-                title={`${groupLabels[groupBy] ?? 'Year'} summary`}
+                title={t('Summary by :group', { group: groupLabel })}
                 columns={[
-                    { key: 'group', label: groupLabels[groupBy] ?? 'Year' },
-                    ...countColumns,
+                    { key: 'group', label: groupLabel },
+                    { key: 'total', label: t('Total lodged'), align: 'right' },
+                    { key: 'pending', label: t('Pending'), align: 'right' },
+                    { key: 'resolved', label: t('Resolved'), align: 'right' },
                 ]}
                 rows={rows}
             />

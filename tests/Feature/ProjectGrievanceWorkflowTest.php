@@ -123,6 +123,45 @@ it('routes category one projects through project supervisor, regional manager an
         ->assertRedirect()
         ->assertSessionHasErrors('workflow_data.priority');
 
+    foreach ([
+        'acknowledgement_date',
+        'proposed_timeframe',
+        'proposed_resolution_due_date',
+        'sufficient_information',
+    ] as $requiredAcknowledgementField) {
+        $incompleteHandover = $handoverData;
+        unset($incompleteHandover['workflow_data'][$requiredAcknowledgementField]);
+
+        $this->actingAs($communicationOfficer)
+            ->post(route('grievances.workflow-action', $grievance), $incompleteHandover)
+            ->assertRedirect()
+            ->assertSessionHasErrors("workflow_data.{$requiredAcknowledgementField}");
+    }
+
+    $futureAcknowledgement = $handoverData;
+    $futureAcknowledgement['workflow_data']['acknowledgement_date'] = now()->addDay()->toDateString();
+    $this->actingAs($communicationOfficer)
+        ->post(route('grievances.workflow-action', $grievance), $futureAcknowledgement)
+        ->assertRedirect()
+        ->assertSessionHasErrors('workflow_data.acknowledgement_date');
+
+    $pastDueDate = $handoverData;
+    $pastDueDate['workflow_data']['proposed_resolution_due_date'] = now()->subDay()->toDateString();
+    $this->actingAs($communicationOfficer)
+        ->post(route('grievances.workflow-action', $grievance), $pastDueDate)
+        ->assertRedirect()
+        ->assertSessionHasErrors('workflow_data.proposed_resolution_due_date');
+
+    $insufficientInformation = $handoverData;
+    $insufficientInformation['workflow_data']['sufficient_information'] = '0';
+    $this->actingAs($communicationOfficer)
+        ->post(route('grievances.workflow-action', $grievance), $insufficientInformation)
+        ->assertRedirect()
+        ->assertSessionHasErrors([
+            'workflow_data.additional_information_required',
+            'workflow_data.additional_information_requested_at',
+        ]);
+
     $this->actingAs($communicationOfficer)
         ->post(route('grievances.workflow-action', $grievance), $handoverData)
         ->assertRedirect()
@@ -225,6 +264,16 @@ it('routes category one projects through project supervisor, regional manager an
         'document_indexes' => [],
     ];
 
+    $futureActivity = $activity;
+    $futureActivity['date'] = now()->addDay()->toDateString();
+    $this->actingAs($representative)
+        ->post(route('grievances.workflow-action', $grievance), [
+            'decision' => 'record_finding',
+            'investigation_activities' => [$futureActivity],
+        ])
+        ->assertRedirect()
+        ->assertSessionHasErrors('investigation_activities.0.date');
+
     $this->actingAs($representative)
         ->post(route('grievances.workflow-action', $grievance), [
             'decision' => 'record_finding',
@@ -277,6 +326,47 @@ it('routes category one projects through project supervisor, regional manager an
     expect($grievance->fresh()->status)->toBe('resolved')
         ->and($grievance->fresh()->current_workflow_step_id)->toBeNull()
         ->and($grievance->fresh()->resolutions()->whereNotNull('approved_at')->exists())->toBeTrue();
+
+    $grievance->update(['is_anonymous' => true]);
+    $this->getJson('/api/v1/grievances/track?'.http_build_query([
+        'ref' => $grievance->reference_no,
+    ]))
+        ->assertOk()
+        ->assertJsonStructure([
+            'timeline' => [[
+                'id',
+                'kind',
+                'status',
+                'stage',
+                'actor_role',
+                'changed_at',
+            ]],
+        ])
+        ->assertJsonFragment([
+            'kind' => 'registered',
+            'actor_role' => 'Communication Officer',
+        ])
+        ->assertJsonFragment([
+            'kind' => 'acknowledged',
+            'actor_role' => 'Communication Officer',
+        ])
+        ->assertJsonFragment([
+            'kind' => 'in_progress',
+            'actor_role' => $cloRole->name,
+        ])
+        ->assertJsonFragment([
+            'kind' => 'in_progress',
+            'actor_role' => $supervisor->roles->first()->name,
+        ])
+        ->assertJsonFragment([
+            'kind' => 'in_progress',
+            'actor_role' => $regionalManager->roles->first()->name,
+        ])
+        ->assertJsonFragment([
+            'kind' => 'workflow',
+            'stage' => $steps[5]->name,
+            'actor_role' => 'Grievance Manager',
+        ]);
 
     $resolvedAtLevelTwo->update(['status' => 'resolved']);
     $unrelatedProject = Project::query()->where('id', '!=', $project->id)->firstOrFail();

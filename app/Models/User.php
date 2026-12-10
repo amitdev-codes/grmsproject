@@ -32,6 +32,11 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property bool $must_change_password
+ * @property Carbon|null $password_changed_at
+ * @property int $failed_login_attempts
+ * @property Carbon|null $locked_at
+ * @property string $full_name
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -44,7 +49,16 @@ use Spatie\Permission\Traits\HasRoles;
     'language', 'locale', 'password',
 ])]
 
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden([
+    'password',
+    'two_factor_secret',
+    'two_factor_recovery_codes',
+    'remember_token',
+    'must_change_password',
+    'password_changed_at',
+    'failed_login_attempts',
+    'locked_at',
+])]
 class User extends Authenticatable implements HasMedia
 {
     /** @use HasFactory<UserFactory> */
@@ -64,6 +78,10 @@ class User extends Authenticatable implements HasMedia
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
+            'password_changed_at' => 'datetime',
+            'failed_login_attempts' => 'integer',
+            'locked_at' => 'datetime',
             'status' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
             'mfa_enabled' => 'boolean',
@@ -74,6 +92,13 @@ class User extends Authenticatable implements HasMedia
     }
 
     protected $appends = ['name', 'full_name', 'role_names', 'avatar_url'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user): void {
+            $user->password_changed_at ??= now();
+        });
+    }
 
     public function getNameAttribute(): string
     {

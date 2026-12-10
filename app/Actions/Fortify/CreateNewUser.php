@@ -24,10 +24,17 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
+        $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
         ]);
+
+        $user->forceFill([
+            'must_change_password' => true,
+            'password_changed_at' => now(),
+        ])->save();
+
+        return $user;
     }
 }

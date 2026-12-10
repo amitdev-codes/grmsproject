@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useTranslation } from '@/hooks/use-translation';
 import { ReportFilters } from './ReportFilters';
 import type { ReportFilterOptions, ReportFilterValues } from './ReportFilters';
 import { ReportLayout } from './ReportLayout';
@@ -50,10 +51,14 @@ export default function Detailed({
     filters,
     options,
 }: DetailedReportProps) {
+    const { t } = useTranslation();
+
     return (
         <ReportLayout
-            title="Detailed"
-            description="Grievances that have reached a resolved or closed status, or have an approved resolution."
+            title={t('menu.report_detailed')}
+            description={t(
+                'Grievances that have reached a resolved or closed status, or have an approved resolution.',
+            )}
         >
             <ReportFilters options={options} filters={filters} />
             <section className="overflow-hidden rounded-lg border bg-card">
@@ -63,13 +68,13 @@ export default function Detailed({
                             <thead className="dt-thead">
                                 <tr className="dt-thead-row">
                                     {[
-                                        'Reference',
-                                        'Category type',
-                                        'Division',
-                                        'Status',
-                                        'Date lodged',
-                                        'Finalized / approved',
-                                        'Approved by',
+                                        t('Reference'),
+                                        t('Category type'),
+                                        t('Division'),
+                                        t('Status'),
+                                        t('Date lodged'),
+                                        t('Finalized / approved'),
+                                        t('Approved by'),
                                     ].map((column) => (
                                         <th
                                             key={column}
@@ -98,10 +103,23 @@ export default function Detailed({
                                                 {grievance.division ?? '—'}
                                             </td>
                                             <td className="dt-td px-4 py-2.5 capitalize">
-                                                {grievance.status.replaceAll('_', ' ')}
+                                                {t(
+                                                    `menu.${grievance.status}`,
+                                                ) === `menu.${grievance.status}`
+                                                    ? t(
+                                                          grievance.status.replaceAll(
+                                                              '_',
+                                                              ' ',
+                                                          ),
+                                                      )
+                                                    : t(
+                                                          `menu.${grievance.status}`,
+                                                      )}
                                             </td>
                                             <td className="dt-td px-4 py-2.5">
-                                                {formatDate(grievance.created_at)}
+                                                {formatDate(
+                                                    grievance.created_at,
+                                                )}
                                             </td>
                                             <td className="dt-td px-4 py-2.5">
                                                 {formatDate(
@@ -120,7 +138,9 @@ export default function Detailed({
                                             colSpan={7}
                                             className="px-4 py-12 text-center text-sm text-muted-foreground"
                                         >
-                                            No finalized grievances found.
+                                            {t(
+                                                'No finalized grievances found.',
+                                            )}
                                         </td>
                                     </tr>
                                 )}
@@ -130,7 +150,7 @@ export default function Detailed({
                 </div>
                 {grievances.last_page > 1 && (
                     <nav
-                        aria-label="Detailed report pages"
+                        aria-label={t('Detailed report pages')}
                         className="flex flex-wrap items-center justify-center gap-1 border-t bg-muted/10 p-3"
                     >
                         {grievances.links.map((link, index) => (
@@ -148,7 +168,9 @@ export default function Detailed({
                                 {link.label
                                     .replace(/<[^>]*>/g, '')
                                     .replaceAll('&laquo;', '«')
-                                    .replaceAll('&raquo;', '»')}
+                                    .replaceAll('&raquo;', '»')
+                                    .replace('Previous', t('Previous'))
+                                    .replace('Next', t('Next'))}
                             </Link>
                         ))}
                     </nav>

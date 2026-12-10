@@ -6,23 +6,47 @@ const DEFAULT_CENTER: [number, number] = [-29.61, 28.23];
 
 const MARKER_HTML = `<div style="background-color: #B3261E; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.4); margin-left: -12px; margin-top: -24px;"></div>`;
 
+interface GisLocationPickerTranslations {
+    mapLoadError: string;
+    mapLoading: string;
+    compactLocation: (latitude: string, longitude: string) => string;
+    selectedLocation: (latitude: string, longitude: string) => string;
+    clickToAdjust: string;
+    selectLocation: string;
+    noCoordinates: string;
+}
+
 export function GisLocationPicker({
     latitude,
     longitude,
     onLocationSelect,
     interactive = true,
     compact = false,
+    translations,
 }: {
     latitude: string;
     longitude: string;
     onLocationSelect: (lat: string, lng: string) => void;
     interactive?: boolean;
     compact?: boolean;
+    translations?: GisLocationPickerTranslations;
 }) {
     const { isLoaded, hasError } = useLeaflet();
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<any>(null);
     const markerRef = useRef<any>(null);
+    const labels = translations ?? {
+        mapLoadError:
+            'The map could not be loaded. You can still enter the coordinates manually.',
+        mapLoading: 'Loading Interactive GIS Map...',
+        compactLocation: (lat: string, lng: string) =>
+            `Location: ${lat}, ${lng}`,
+        selectedLocation: (lat: string, lng: string) =>
+            `Selected Location: Lat ${lat}, Lng ${lng}`,
+        clickToAdjust: 'Click map to adjust',
+        selectLocation: 'Click anywhere on map to select location coordinates',
+        noCoordinates: 'No map coordinates provided',
+    };
     // Keep the latest callback without re-running the map effect on every render.
     const onSelectRef = useRef(onLocationSelect);
 
@@ -126,11 +150,11 @@ export function GisLocationPicker({
             {!isLoaded && (
                 <div className="absolute inset-0 flex items-center justify-center bg-background/80 text-xs text-muted-foreground">
                     {hasError ? (
-                        'The map could not be loaded. You can still enter the coordinates manually.'
+                        labels.mapLoadError
                     ) : (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />{' '}
-                            Loading Interactive GIS Map...
+                            {labels.mapLoading}
                         </>
                     )}
                 </div>
@@ -138,11 +162,12 @@ export function GisLocationPicker({
             <div className="border-t border-border bg-background/90 p-2 text-center text-[11px] text-muted-foreground">
                 {latitude && longitude
                     ? compact
-                        ? `Location: ${latitude}, ${longitude}`
-                        : `Selected Location: Lat ${latitude}, Lng ${longitude}${interactive ? ' (Click map to adjust)' : ''}`
+                        ? labels.compactLocation(latitude, longitude)
+                        : labels.selectedLocation(latitude, longitude) +
+                          (interactive ? ` (${labels.clickToAdjust})` : '')
                     : interactive
-                      ? 'Click anywhere on map to select location coordinates'
-                      : 'No map coordinates provided'}
+                      ? labels.selectLocation
+                      : labels.noCoordinates}
             </div>
         </div>
     );

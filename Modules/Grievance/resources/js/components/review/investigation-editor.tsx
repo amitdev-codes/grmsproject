@@ -184,6 +184,7 @@ export function ActivitiesSection() {
                         type="date"
                         label={t('Activity date')}
                         value={activity.date}
+                        max={todayIso()}
                         onChange={(date) => update(index, { date })}
                         error={
                             errors[

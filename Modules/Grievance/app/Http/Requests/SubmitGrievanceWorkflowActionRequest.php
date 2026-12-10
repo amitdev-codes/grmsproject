@@ -143,9 +143,9 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
             'workflow_data.approval_status' => ['nullable', 'boolean'],
             'workflow_data.approval_not_approved_reason' => ['nullable', 'string', 'max:500'],
             'workflow_data.approval_decision' => ['nullable', 'string', 'max:500'],
-            'workflow_data.acknowledgement_date' => ['nullable', 'date'],
+            'workflow_data.acknowledgement_date' => ['nullable', 'date', 'before_or_equal:today'],
             'workflow_data.proposed_timeframe' => ['nullable', Rule::in(['standard', 'complex'])],
-            'workflow_data.proposed_resolution_due_date' => ['nullable', 'date'],
+            'workflow_data.proposed_resolution_due_date' => ['nullable', 'date', 'after_or_equal:today'],
             'workflow_data.sufficient_information' => ['nullable', 'boolean'],
             'workflow_data.additional_information_required' => ['nullable', 'string', 'max:500'],
             'workflow_data.additional_information_requested_at' => ['nullable', 'date'],
@@ -156,7 +156,7 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
             'workflow_data.not_resolved_reason' => ['nullable', 'string', 'max:500'],
             'investigation_activities' => ['nullable', 'array', 'max:100'],
             'investigation_activities.*.description' => ['required', 'string', 'max:500'],
-            'investigation_activities.*.date' => ['required', 'date'],
+            'investigation_activities.*.date' => ['required', 'date', 'before_or_equal:today'],
             'investigation_activities.*.persons_involved' => ['nullable', 'string', 'max:500'],
             'investigation_activities.*.findings' => ['nullable', 'string', 'max:500'],
             'investigation_activities.*.document_indexes' => ['nullable', 'array', 'max:10'],
@@ -285,7 +285,16 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
                 }
             }
 
-            if ($step?->action_type === 'assign_officer' && $step->role_name === 'Communication Officer' && $this->input('decision') === 'approve') {
+            $isInitialAcknowledgement = (
+                $step?->action_type === 'assign_officer'
+                && $step->role_name === 'Communication Officer'
+                && $this->input('decision') === 'approve'
+            ) || (
+                $step?->action_type === 'acknowledge'
+                && $this->input('decision') === 'acknowledge'
+            );
+
+            if ($isInitialAcknowledgement) {
                 foreach ([
                     'workflow_data.acknowledgement_date' => 'Enter the acknowledgement date.',
                     'workflow_data.proposed_timeframe' => 'Select the proposed resolution timeframe.',
@@ -298,9 +307,12 @@ class SubmitGrievanceWorkflowActionRequest extends FormRequest
 
                 }
                 if ($this->input('workflow_data.sufficient_information') === '0'
-                    && (! $this->filled('workflow_data.additional_information_required')
-                        || ! $this->filled('workflow_data.additional_information_requested_at'))) {
-                    $validator->errors()->add('workflow_data.additional_information_required', 'Describe the missing information and when the complainant was notified.');
+                    && ! $this->filled('workflow_data.additional_information_required')) {
+                    $validator->errors()->add('workflow_data.additional_information_required', 'Describe the missing information.');
+                }
+                if ($this->input('workflow_data.sufficient_information') === '0'
+                    && ! $this->filled('workflow_data.additional_information_requested_at')) {
+                    $validator->errors()->add('workflow_data.additional_information_requested_at', 'Enter when the complainant was notified.');
                 }
             }
 

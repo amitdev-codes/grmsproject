@@ -124,6 +124,10 @@ class RoleSeeder extends Seeder
         $permissions[] = 'reports.view';
         $permissions[] = 'reports.export';
         $permissions[] = 'investigation_reports.view';
+        // Notifications are private to each user, so every role needs access
+        // to open and update the read state of its own notifications.
+        $permissions[] = 'notifications.view';
+        $permissions[] = 'notifications.edit';
 
         if ($roleCode === 'IT_ADMIN') {
             $permissions[] = 'contacts.view';

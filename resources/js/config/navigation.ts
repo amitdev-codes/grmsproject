@@ -28,6 +28,7 @@ import {
     ClipboardCheck,
     Server,
     Languages,
+    KeyRound,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
@@ -225,6 +226,11 @@ export const settingsNavItems: NavItem[] = [
                 icon: ShieldCheck,
             },
             {
+                title: 'menu.account_security',
+                href: '/settings/account-security',
+                icon: KeyRound,
+            },
+            {
                 title: 'menu.optimize_app',
                 href: '/settings/optimize',
                 icon: Settings,
@@ -244,11 +250,26 @@ export const reportsNavItems: NavItem[] = [
         href: '#',
         icon: FileText,
         items: [
-            { title: 'Summary', href: '/reports/summary', icon: FileText, permission: 'reports.view' },
-            { title: 'Annex', href: '/reports/annex', icon: FileText, permission: 'reports.view' },
-            { title: 'Detailed', href: '/reports/detailed', icon: FileText, permission: 'reports.view' },
             {
-                title: 'Investigation reports (A6)',
+                title: 'menu.report_summary',
+                href: '/reports/summary',
+                icon: FileText,
+                permission: 'reports.view',
+            },
+            {
+                title: 'menu.report_annex',
+                href: '/reports/annex',
+                icon: FileText,
+                permission: 'reports.view',
+            },
+            {
+                title: 'menu.report_detailed',
+                href: '/reports/detailed',
+                icon: FileText,
+                permission: 'reports.view',
+            },
+            {
+                title: 'menu.investigation_reports',
                 href: '/investigation-reports',
                 icon: FileText,
                 permission: 'investigation_reports.view',

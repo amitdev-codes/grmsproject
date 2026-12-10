@@ -71,12 +71,59 @@ it('seeds shared interface labels without overwriting client translations', func
         'english_text' => 'Export',
         'sesotho_text' => 'Custom client wording',
     ]);
+    ApplicationTranslation::query()->create([
+        'translation_key' => 'menu.delete',
+        'english_text' => 'Delete',
+        'sesotho_text' => null,
+    ]);
 
     app(ApplicationTranslationSeeder::class)->run();
 
     expect(ApplicationTranslation::query()
         ->where('translation_key', 'menu.export')
         ->value('sesotho_text'))->toBe('Custom client wording');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.delete')
+        ->value('sesotho_text'))->toBe('Hlakola');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.email_settings')
+        ->value('sesotho_text'))->toBe('Litlhophiso tsa Imeile');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Lodge a grievance by voice')
+        ->value('sesotho_text'))->toBe('Ngolisa tletlebo ka lentsoe');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.report_annex')
+        ->value('sesotho_text'))->toBe('Sehlomathiso');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.reports')
+        ->value('sesotho_text'))->toBe('Litlaleho');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.report_summary')
+        ->value('sesotho_text'))->toBe('Kakaretso');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.report_detailed')
+        ->value('sesotho_text'))->toBe('Tlaleho e qaqileng');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.investigation_reports')
+        ->value('sesotho_text'))->toBe('Litlaleho tsa lipatlisiso (A6)');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.profile_settings')
+        ->value('sesotho_text'))->toBe('Profaele');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Current password')
+        ->value('sesotho_text'))->toBe('Phasewete ea hona joale');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'New password (optional)')
+        ->value('sesotho_text'))->toBe('Phasewete e ncha (ha e tlamehe)');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Confirm new password')
+        ->value('sesotho_text'))->toBe('Netefatsa phasewete e ncha');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Settings')
+        ->value('sesotho_text'))->toBe('Litlhophiso');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Log out')
+        ->value('sesotho_text'))->toBe('Tsoa');
     expect(ApplicationTranslation::query()
         ->where('translation_key', 'menu.rows_per_page')
         ->value('sesotho_text'))->toBe('Mela ka leqephe');
@@ -86,4 +133,31 @@ it('seeds shared interface labels without overwriting client translations', func
     expect(ApplicationTranslation::query()
         ->where('translation_key', 'menu.permissions')
         ->value('sesotho_text'))->toBe('Litumello');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Grievance status')
+        ->value('sesotho_text'))->toBe('Boemo ba tletlebo');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Password expiry (days)')
+        ->value('sesotho_text'))->toBe('Nako ea ho felloa ke phasewete (matsatsi)');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.recent_grievances')
+        ->value('sesotho_text'))->toBe('Litletlebo tsa morao-rao');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Register Grievance')
+        ->value('sesotho_text'))->toBe('Ngolisa Tletlebo');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'Voice grievance inbox')
+        ->value('sesotho_text'))->toBe('Lenane la litletlebo tsa lentsoe');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'All districts')
+        ->value('sesotho_text'))->toBe('Litereke tsohle');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.report_annex')
+        ->value('sesotho_text'))->toBe('Sehlomathiso');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.new_grievance')
+        ->value('sesotho_text'))->toBe('Tletlebo e Ncha');
+    expect(ApplicationTranslation::query()
+        ->where('translation_key', 'menu.voice_grievance')
+        ->value('sesotho_text'))->toBe('Tletlebo ea Lentsoe');
 });

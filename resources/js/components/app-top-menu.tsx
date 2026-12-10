@@ -6,6 +6,7 @@ import {
     FileText,
     ScrollText,
     Settings,
+    KeyRound,
     ChevronDown,
     ShieldCheck,
     UserCog,
@@ -148,7 +149,7 @@ export function AppTopMenu() {
                           ...(canCreateGrievance
                               ? [
                                     {
-                                        title: 'New grievance',
+                                        title: 'menu.new_grievance',
                                         href: '/grievances/create',
                                         icon: FileText,
                                         permission: 'grievances.create',
@@ -156,25 +157,25 @@ export function AppTopMenu() {
                                 ]
                               : []),
                           {
-                              title: 'Pending grievances',
+                              title: 'menu.pending_grievances',
                               href: '/grievances?list=pending',
                               icon: ClipboardList,
                               permission: 'grievances.view',
                           },
                           {
-                              title: 'Resolved grievances',
+                              title: 'menu.resolved_grievances',
                               href: '/grievances?list=resolved',
                               icon: CheckCircle2,
                               permission: 'grievances.view',
                           },
                           {
-                              title: 'Voice grievance',
+                              title: 'menu.voice_grievance',
                               href: '/voice-grievances',
                               icon: Mic,
                               permission: 'grievances.view',
                           },
                           {
-                              title: 'Delay forms (A5)',
+                              title: 'menu.delay_forms_a5',
                               href: '/grievances/delay-notices',
                               icon: FileText,
                               permission: 'grievance_delay_notices.manage',
@@ -192,7 +193,7 @@ export function AppTopMenu() {
                             ...(canCreateGrievance
                                 ? [
                                       {
-                                          title: 'New grievance',
+                                          title: 'menu.new_grievance',
                                           href: '/grievances/create',
                                           icon: FileText,
                                           permission: 'grievances.create',
@@ -200,19 +201,19 @@ export function AppTopMenu() {
                                   ]
                                 : []),
                             {
-                                title: 'Resolved grievances',
+                                title: 'menu.resolved_grievances',
                                 href: '/grievances?list=resolved',
                                 icon: CheckCircle2,
                                 permission: 'grievances.view',
                             },
                             {
-                                title: 'Voice grievance',
+                                title: 'menu.voice_grievance',
                                 href: '/voice-grievances',
                                 icon: Mic,
                                 permission: 'grievances.view',
                             },
                             {
-                                title: 'Delay forms (A5)',
+                                title: 'menu.delay_forms_a5',
                                 href: '/grievances/delay-notices',
                                 icon: FileText,
                                 permission: 'grievance_delay_notices.manage',
@@ -229,7 +230,7 @@ export function AppTopMenu() {
                             ...(canCreateGrievance
                                 ? [
                                       {
-                                          title: 'New grievance',
+                                          title: 'menu.new_grievance',
                                           href: '/grievances/create',
                                           icon: FileText,
                                           permission: 'grievances.create',
@@ -237,19 +238,19 @@ export function AppTopMenu() {
                                   ]
                                 : []),
                             {
-                                title: 'Forwarded grievance',
+                                title: 'menu.forwarded_grievance',
                                 href: '/grievances?list=forwarded',
                                 icon: ArrowUpRight,
                                 permission: 'grievances.view',
                             },
                             {
-                                title: 'Voice grievance',
+                                title: 'menu.voice_grievance',
                                 href: '/voice-grievances',
                                 icon: Mic,
                                 permission: 'grievances.view',
                             },
                             {
-                                title: 'Delay forms (A5)',
+                                title: 'menu.delay_forms_a5',
                                 href: '/grievances/delay-notices',
                                 icon: FileText,
                                 permission: 'grievance_delay_notices.manage',
@@ -468,6 +469,12 @@ export function AppTopMenu() {
                     title: 'menu.security_settings',
                     href: '/settings/security',
                     icon: ShieldCheck,
+                    visible: isSuperAdmin,
+                },
+                {
+                    title: 'menu.account_security',
+                    href: '/settings/account-security',
+                    icon: KeyRound,
                     visible: isSuperAdmin,
                 },
                 {

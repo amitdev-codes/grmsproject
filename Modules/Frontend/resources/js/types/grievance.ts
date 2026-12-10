@@ -44,6 +44,16 @@ export interface StatusHistoryEntry {
     changed_at: string; // ISO
 }
 
+export interface TrackingTimelineEntry {
+    id: string;
+    kind: 'status' | 'registered' | 'acknowledged' | 'in_progress' | 'workflow';
+    status: GrievanceStatus | null;
+    stage: string;
+    actor_role: string | null;
+    note: string | null;
+    changed_at: string;
+}
+
 export interface GrievanceMessageT {
     id: number;
     sender: 'citizen' | 'officer';
@@ -86,6 +96,7 @@ export interface TrackedGrievance {
     complainant_satisfaction: 'satisfied' | 'not_satisfied' | null;
     complainant_satisfaction_at: string | null;
     history: StatusHistoryEntry[];
+    timeline: TrackingTimelineEntry[];
     messages: GrievanceMessageT[];
     escalation: EscalationT | null;
     resolution: ResolutionT | null;

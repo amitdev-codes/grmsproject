@@ -1,79 +1,65 @@
 import { FileText } from 'lucide-react';
-import React from 'react';
 import { STATUS_VISUALS } from '@modules/Frontend/constants/grievance';
 import { useGrievanceMeta } from '@modules/Frontend/context/grievance-meta';
 import { formatDateTime } from '@modules/Frontend/lib/grievance/format';
 import { useI18n } from '@modules/Frontend/pages/site-shared';
 import type {
     GrievanceStatus,
-    StatusHistoryEntry,
+    TrackingTimelineEntry,
 } from '@modules/Frontend/types/grievance';
 
 export function Timeline({
-    history,
+    timeline,
     currentStatus,
 }: {
-    history: StatusHistoryEntry[];
+    timeline: TrackingTimelineEntry[];
     currentStatus: GrievanceStatus;
 }) {
-    const { statusMeta, statusOrder } = useGrievanceMeta();
+    const { statusMeta } = useGrievanceMeta();
     const { t } = useI18n();
-    const byStatus = new Map(history.map((h) => [h.to_status, h]));
-    const currentIndex = statusOrder.indexOf(currentStatus);
-    const offTrack =
-        currentStatus === 'escalated' ||
-        currentStatus === 'rejected' ||
-        currentStatus === 'reopened';
-    const currentMeta = statusMeta[currentStatus] ?? {
+    const fallbackMeta = statusMeta.submitted ?? {
         ...STATUS_VISUALS.submitted,
-        label: currentStatus.replaceAll('_', ' '),
-        icon: FileText,
     };
+    const currentIndex = timeline.reduce(
+        (last, entry, index) => (entry.status === currentStatus ? index : last),
+        -1,
+    );
 
     return (
         <div className="space-y-0">
-            {statusOrder.map((status, i) => {
-                const entry = byStatus.get(status);
-                const done =
-                    currentIndex >= 0 ? i <= currentIndex : Boolean(entry);
-                const isCurrent = status === currentStatus;
-                const meta = statusMeta[status] ?? {
-                    ...STATUS_VISUALS.submitted,
-                    label: status.replaceAll('_', ' '),
-                    icon: FileText,
-                };
-                const Icon = meta.icon;
-                const isLast = i === statusOrder.length - 1;
+            {timeline.map((entry, index) => {
+                const status = entry.status ?? 'submitted';
+                const meta = statusMeta[status] ?? fallbackMeta;
+                const Icon = meta.icon ?? FileText;
+                const label =
+                    entry.kind === 'registered'
+                        ? t.track.registered
+                        : entry.kind === 'workflow'
+                          ? entry.stage
+                          : meta.label;
+                const isCurrent = index === currentIndex;
+                const isLast = index === timeline.length - 1;
 
                 return (
-                    <div key={status} className="flex gap-3">
+                    <div key={entry.id} className="flex gap-3">
                         <div className="flex flex-col items-center">
                             <div
                                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                                 style={{
-                                    background: done
-                                        ? meta.color
-                                        : 'transparent',
-                                    border: `1.5px solid ${done ? meta.color : 'var(--border)'}`,
+                                    background: meta.color,
+                                    border: `1.5px solid ${meta.color}`,
                                 }}
                             >
                                 <Icon
                                     className="h-3.5 w-3.5"
-                                    style={{
-                                        color: done
-                                            ? '#fff'
-                                            : 'var(--text-secondary)',
-                                    }}
+                                    style={{ color: '#fff' }}
                                 />
                             </div>
                             {!isLast && (
                                 <div
                                     className="w-px flex-1"
                                     style={{
-                                        background:
-                                            i < currentIndex
-                                                ? meta.color
-                                                : 'var(--border)',
+                                        background: meta.color,
                                         minHeight: 28,
                                     }}
                                 />
@@ -82,13 +68,9 @@ export function Timeline({
                         <div className="pb-7">
                             <p
                                 className="text-sm font-semibold"
-                                style={{
-                                    color: done
-                                        ? 'var(--text-primary)'
-                                        : 'var(--text-secondary)',
-                                }}
+                                style={{ color: 'var(--text-primary)' }}
                             >
-                                {meta.label}
+                                {label}
                                 {isCurrent && (
                                     <span
                                         className="ml-2 text-xs font-normal"
@@ -100,15 +82,24 @@ export function Timeline({
                                     </span>
                                 )}
                             </p>
-                            {entry?.changed_at && (
+                            {entry.actor_role && (
                                 <p
                                     className="text-xs"
                                     style={{ color: 'var(--text-secondary)' }}
                                 >
-                                    {formatDateTime(entry.changed_at)}
+                                    {t.track.byRole.replace(
+                                        ':role',
+                                        entry.actor_role,
+                                    )}
                                 </p>
                             )}
-                            {entry?.note && (
+                            <p
+                                className="text-xs"
+                                style={{ color: 'var(--text-secondary)' }}
+                            >
+                                {formatDateTime(entry.changed_at)}
+                            </p>
+                            {entry.note && (
                                 <p
                                     className="mt-1 text-xs leading-relaxed"
                                     style={{ color: 'var(--text-secondary)' }}
@@ -120,34 +111,6 @@ export function Timeline({
                     </div>
                 );
             })}
-
-            {offTrack && (
-                <div className="flex gap-3">
-                    <div
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-                        style={{
-                            background: currentMeta.color,
-                            border: '1.5px solid transparent',
-                        }}
-                    >
-                        {React.createElement(currentMeta.icon, {
-                            className: 'h-3.5 w-3.5',
-                            style: { color: '#fff' },
-                        })}
-                    </div>
-                    <div>
-                        <p className="text-sm font-semibold">
-                            {currentMeta.label}
-                        </p>
-                        <p
-                            className="text-xs"
-                            style={{ color: 'var(--text-secondary)' }}
-                        >
-                            {currentMeta.description}
-                        </p>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

@@ -1,5 +1,7 @@
+import { router } from '@inertiajs/react';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import { route } from 'ziggy-js';
 
 export function LocaleSwitcher() {
     const { locale } = useTranslation();
@@ -9,7 +11,11 @@ export function LocaleSwitcher() {
             return;
         }
 
-        window.location.assign(`/lang/${nextLocale}`);
+        router.get(
+            route('locale.update', { locale: nextLocale }),
+            {},
+            { preserveScroll: true, preserveState: true },
+        );
     };
 
     return (
@@ -30,10 +36,15 @@ export function LocaleSwitcher() {
                         : 'text-white hover:bg-white/15',
                 )}
             >
-                <span aria-hidden="true" className="text-sm leading-none">🇬🇧</span>
+                <span aria-hidden="true" className="text-sm leading-none">
+                    🇬🇧
+                </span>
                 <span className="hidden sm:inline">EN</span>
             </button>
-            <span aria-hidden="true" className="hidden px-1 text-xs text-white/60 sm:inline">
+            <span
+                aria-hidden="true"
+                className="hidden px-1 text-xs text-white/60 sm:inline"
+            >
                 |
             </span>
             <button
@@ -48,7 +59,9 @@ export function LocaleSwitcher() {
                         : 'text-white hover:bg-white/15',
                 )}
             >
-                <span aria-hidden="true" className="text-sm leading-none">🇱🇸</span>
+                <span aria-hidden="true" className="text-sm leading-none">
+                    🇱🇸
+                </span>
                 <span className="hidden sm:inline">LS</span>
             </button>
         </div>

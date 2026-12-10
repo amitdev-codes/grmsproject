@@ -6,6 +6,7 @@ import {
 } from '@/components/form-fields';
 import { FormLayout } from '@/components/form-layout';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useTranslation } from '@/hooks/use-translation';
 import { useForm } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { route } from 'ziggy-js';
@@ -35,6 +36,7 @@ interface FormValues {
 }
 
 export default function GrievanceIntakeSecuritySettings({ settings }: Props) {
+    const { t } = useTranslation();
     const { data, setData, put, processing, errors } = useForm<FormValues>({
         lodging_requests_per_minute: String(
             settings.lodging_requests_per_minute,
@@ -54,20 +56,22 @@ export default function GrievanceIntakeSecuritySettings({ settings }: Props) {
 
     return (
         <FormLayout
-            title="Grievance Intake Security"
-            description="Configure public grievance submission limits, IP controls, duplicate detection, and bot verification."
+            title={t('Grievance Intake Security')}
+            description={t(
+                'Configure public grievance submission limits, IP controls, duplicate detection, and bot verification.',
+            )}
             breadcrumbs={[
-                { label: 'Settings' },
-                { label: 'Security' },
-                { label: 'Grievance Intake' },
+                { label: t('menu.settings') },
+                { label: t('menu.security_settings') },
+                { label: t('Grievance Intake') },
             ]}
             onSubmit={submit}
             processing={processing}
-            submitLabel="Save security settings"
+            submitLabel={t('Save security settings')}
         >
             <NumberField
                 id="lodging_requests_per_minute"
-                label="Submissions per IP per minute"
+                label={t('Submissions per IP per minute')}
                 required
                 min={1}
                 max={1000}
@@ -79,7 +83,7 @@ export default function GrievanceIntakeSecuritySettings({ settings }: Props) {
             />
             <NumberField
                 id="duplicate_window_hours"
-                label="Duplicate detection window (hours)"
+                label={t('Duplicate detection window (hours)')}
                 required
                 min={0}
                 max={8760}
@@ -89,25 +93,25 @@ export default function GrievanceIntakeSecuritySettings({ settings }: Props) {
             />
             <TextareaField
                 id="whitelisted_ip_addresses"
-                label="Whitelisted IP addresses"
+                label={t('Whitelisted IP addresses')}
                 value={data.whitelisted_ip_addresses}
                 onChange={(value) => setData('whitelisted_ip_addresses', value)}
-                placeholder={
-                    'One IP address per line\nWhitelisted addresses bypass the submission rate limit.'
-                }
+                placeholder={`${t('One IP address per line')}\n${t('Whitelisted addresses bypass the submission rate limit.')}`}
                 error={errors.whitelisted_ip_addresses}
             />
             <TextareaField
                 id="blacklisted_ip_addresses"
-                label="Blacklisted IP addresses"
+                label={t('Blacklisted IP addresses')}
                 value={data.blacklisted_ip_addresses}
                 onChange={(value) => setData('blacklisted_ip_addresses', value)}
-                placeholder="One IP address per line. Blocked addresses cannot lodge grievances."
+                placeholder={t(
+                    'One IP address per line. Blocked addresses cannot lodge grievances.',
+                )}
                 error={errors.blacklisted_ip_addresses}
             />
             <Select2Field
                 id="captcha_provider"
-                label="Bot verification provider"
+                label={t('Bot verification provider')}
                 required
                 value={data.captcha_provider}
                 onChange={(value) => {
@@ -118,11 +122,11 @@ export default function GrievanceIntakeSecuritySettings({ settings }: Props) {
                 options={[
                     {
                         value: 'local',
-                        label: 'Built-in math challenge (default)',
+                        label: t('Built-in math challenge (default)'),
                     },
                     {
                         value: 'cloudflare_turnstile',
-                        label: 'Cloudflare Turnstile',
+                        label: t('Cloudflare Turnstile'),
                     },
                 ]}
                 error={errors.captcha_provider}
@@ -131,17 +135,16 @@ export default function GrievanceIntakeSecuritySettings({ settings }: Props) {
                 <>
                     <Alert className="sm:col-span-2">
                         <ShieldCheck className="size-4" />
-                        <AlertTitle>Cloudflare Turnstile</AlertTitle>
+                        <AlertTitle>{t('Cloudflare Turnstile')}</AlertTitle>
                         <AlertDescription>
-                            Create a Turnstile widget in Cloudflare, then enter
-                            its site key and secret key. The built-in challenge
-                            remains active until Cloudflare is selected and
-                            configured.
+                            {t(
+                                'Create a Turnstile widget in Cloudflare, then enter its site key and secret key. The built-in challenge remains active until Cloudflare is selected and configured.',
+                            )}
                         </AlertDescription>
                     </Alert>
                     <TextField
                         id="cloudflare_site_key"
-                        label="Cloudflare site key"
+                        label={t('Cloudflare site key')}
                         required
                         value={data.cloudflare_site_key}
                         onChange={(value) =>
@@ -151,7 +154,7 @@ export default function GrievanceIntakeSecuritySettings({ settings }: Props) {
                     />
                     <TextField
                         id="cloudflare_secret_key"
-                        label="Cloudflare secret key"
+                        label={t('Cloudflare secret key')}
                         type="password"
                         value={data.cloudflare_secret_key}
                         onChange={(value) =>
@@ -159,8 +162,10 @@ export default function GrievanceIntakeSecuritySettings({ settings }: Props) {
                         }
                         placeholder={
                             settings.has_cloudflare_secret_key
-                                ? 'Saved securely; leave blank to keep current key'
-                                : 'Enter the Turnstile secret key'
+                                ? t(
+                                      'Saved securely; leave blank to keep current key',
+                                  )
+                                : t('Enter the Turnstile secret key')
                         }
                         error={errors.cloudflare_secret_key}
                     />

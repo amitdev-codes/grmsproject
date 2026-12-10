@@ -175,7 +175,7 @@ export function TrackGrievancePanel({
                                         {t.track.timeline}
                                     </h3>
                                     <Timeline
-                                        history={grievance.history}
+                                        timeline={grievance.timeline}
                                         currentStatus={grievance.status}
                                     />
                                 </div>

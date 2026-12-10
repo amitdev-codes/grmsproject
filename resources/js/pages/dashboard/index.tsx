@@ -152,14 +152,14 @@ export default function Dashboard() {
                         background="#ede9fe"
                     />
                     <StatCard
-                        title="Complainant accepted"
+                        title={t('Complainant accepted')}
                         value={complainant_acceptance?.accepted ?? 0}
                         icon={CheckCircle2}
                         color="#15803d"
                         background="#dcfce7"
                     />
                     <StatCard
-                        title="Complainant not accepted"
+                        title={t('Complainant not accepted')}
                         value={complainant_acceptance?.not_accepted ?? 0}
                         icon={Clock3}
                         color="#b91c1c"
@@ -254,21 +254,19 @@ export default function Dashboard() {
                                                         ) ||
                                                             'Recent Grievances'}
                                                     </CardTitle>
-                                                    <CardDescription>
-                                                        {t(
-                                                            'menu.five_this_month',
-                                                        ) ||
-                                                            '5 grievances this month.'}
-                                                    </CardDescription>
                                                 </div>
                                                 <ChartDownload
-                                                    title="Grievances by channel"
+                                                    title={t(
+                                                        'Grievances by channel',
+                                                    )}
                                                     data={by_channel ?? []}
                                                     chartId="dashboard-grievances-by-channel"
                                                 />
                                             </header>
                                             <ChartControls
-                                                title="Grievances by channel"
+                                                title={t(
+                                                    'Grievances by channel',
+                                                )}
                                                 data={by_channel ?? []}
                                                 chartId="dashboard-grievances-by-channel"
                                                 showToolbar={false}
@@ -283,48 +281,66 @@ export default function Dashboard() {
                                                 <div>
                                                     <CardTitle className="flex items-center gap-2 text-base">
                                                         <PieChartIcon className="h-4 w-4 text-blue-600" />
-                                                        Grievance status
+                                                        {t('Grievance status')}
                                                     </CardTitle>
-                                                    <CardDescription>
-                                                        Current distribution of
-                                                        all grievances
-                                                    </CardDescription>
                                                 </div>
                                                 <ChartDownload
-                                                    title="Grievance status"
+                                                    title={t(
+                                                        'Grievance status',
+                                                    )}
                                                     data={[
                                                         {
-                                                            name: 'Pending',
+                                                            name:
+                                                                t(
+                                                                    'menu.pending',
+                                                                ) || 'Pending',
                                                             value:
                                                                 summary?.pending ??
                                                                 0,
                                                         },
                                                         {
-                                                            name: 'Resolved',
+                                                            name:
+                                                                t(
+                                                                    'menu.resolved',
+                                                                ) || 'Resolved',
                                                             value:
                                                                 summary?.resolved ??
                                                                 0,
                                                         },
                                                         {
-                                                            name: 'In progress',
+                                                            name:
+                                                                t(
+                                                                    'menu.in_progress',
+                                                                ) ||
+                                                                'In progress',
                                                             value:
                                                                 summary?.in_progress ??
                                                                 0,
                                                         },
                                                         {
-                                                            name: 'Closed',
+                                                            name:
+                                                                t(
+                                                                    'menu.closed',
+                                                                ) || 'Closed',
                                                             value:
                                                                 summary?.closed ??
                                                                 0,
                                                         },
                                                         {
-                                                            name: 'Rejected',
+                                                            name:
+                                                                t(
+                                                                    'menu.rejected',
+                                                                ) || 'Rejected',
                                                             value:
                                                                 summary?.rejected ??
                                                                 0,
                                                         },
                                                         {
-                                                            name: 'Escalated',
+                                                            name:
+                                                                t(
+                                                                    'menu.escalated',
+                                                                ) ||
+                                                                'Escalated',
                                                             value:
                                                                 summary?.escalated ??
                                                                 0,
@@ -334,40 +350,56 @@ export default function Dashboard() {
                                                 />
                                             </header>
                                             <ChartControls
-                                                title="Grievance status"
+                                                title={t('Grievance status')}
                                                 data={[
                                                     {
-                                                        name: 'Pending',
+                                                        name:
+                                                            t('menu.pending') ||
+                                                            'Pending',
                                                         value:
                                                             summary?.pending ??
                                                             0,
                                                     },
                                                     {
-                                                        name: 'Resolved',
+                                                        name:
+                                                            t(
+                                                                'menu.resolved',
+                                                            ) || 'Resolved',
                                                         value:
                                                             summary?.resolved ??
                                                             0,
                                                     },
                                                     {
-                                                        name: 'In progress',
+                                                        name:
+                                                            t(
+                                                                'menu.in_progress',
+                                                            ) || 'In progress',
                                                         value:
                                                             summary?.in_progress ??
                                                             0,
                                                     },
                                                     {
-                                                        name: 'Closed',
+                                                        name:
+                                                            t('menu.closed') ||
+                                                            'Closed',
                                                         value:
                                                             summary?.closed ??
                                                             0,
                                                     },
                                                     {
-                                                        name: 'Rejected',
+                                                        name:
+                                                            t(
+                                                                'menu.rejected',
+                                                            ) || 'Rejected',
                                                         value:
                                                             summary?.rejected ??
                                                             0,
                                                     },
                                                     {
-                                                        name: 'Escalated',
+                                                        name:
+                                                            t(
+                                                                'menu.escalated',
+                                                            ) || 'Escalated',
                                                         value:
                                                             summary?.escalated ??
                                                             0,
@@ -386,31 +418,34 @@ export default function Dashboard() {
                                                 <div>
                                                     <CardTitle className="flex items-center gap-2 text-base">
                                                         <CheckCircle2 className="h-4 w-4 text-green-600" />
-                                                        Action accepted by
-                                                        complainant
+                                                        {t(
+                                                            'Action accepted by complainant',
+                                                        )}
                                                     </CardTitle>
-                                                    <CardDescription>
-                                                        Accepted, not accepted
-                                                        and pending review
-                                                    </CardDescription>
                                                 </div>
                                                 <ChartDownload
-                                                    title="Action accepted by complainant"
+                                                    title={t(
+                                                        'Action accepted by complainant',
+                                                    )}
                                                     data={[
                                                         {
-                                                            name: 'Accepted',
+                                                            name: t('Accepted'),
                                                             value:
                                                                 complainant_acceptance?.accepted ??
                                                                 0,
                                                         },
                                                         {
-                                                            name: 'Not accepted',
+                                                            name: t(
+                                                                'Not accepted',
+                                                            ),
                                                             value:
                                                                 complainant_acceptance?.not_accepted ??
                                                                 0,
                                                         },
                                                         {
-                                                            name: 'Pending review',
+                                                            name: t(
+                                                                'Pending review',
+                                                            ),
                                                             value:
                                                                 complainant_acceptance?.pending_review ??
                                                                 0,
@@ -420,22 +455,26 @@ export default function Dashboard() {
                                                 />
                                             </header>
                                             <ChartControls
-                                                title="Action accepted by complainant"
+                                                title={t(
+                                                    'Action accepted by complainant',
+                                                )}
                                                 data={[
                                                     {
-                                                        name: 'Accepted',
+                                                        name: t('Accepted'),
                                                         value:
                                                             complainant_acceptance?.accepted ??
                                                             0,
                                                     },
                                                     {
-                                                        name: 'Not accepted',
+                                                        name: t('Not accepted'),
                                                         value:
                                                             complainant_acceptance?.not_accepted ??
                                                             0,
                                                     },
                                                     {
-                                                        name: 'Pending review',
+                                                        name: t(
+                                                            'Pending review',
+                                                        ),
                                                         value:
                                                             complainant_acceptance?.pending_review ??
                                                             0,
@@ -493,22 +532,24 @@ export default function Dashboard() {
                                                 <div>
                                                     <CardTitle className="flex items-center gap-2">
                                                         <BarChart3 className="h-4 w-4 text-blue-600" />
-                                                        Projects by Region
+                                                        {t(
+                                                            'Projects by Region',
+                                                        )}
                                                     </CardTitle>
-                                                    <CardDescription>
-                                                        Number of projects per
-                                                        district/region
-                                                    </CardDescription>
                                                 </div>
                                                 <ChartDownload
-                                                    title="Projects by region"
+                                                    title={t(
+                                                        'Projects by Region',
+                                                    )}
                                                     data={projectCountByRegion}
                                                     chartId="dashboard-projects-by-region"
                                                 />
                                             </CardHeader>
                                             <CardContent className="pl-2">
                                                 <ChartControls
-                                                    title="Projects by region"
+                                                    title={t(
+                                                        'Projects by Region',
+                                                    )}
                                                     data={projectCountByRegion}
                                                     chartId="dashboard-projects-by-region"
                                                     showToolbar={false}
@@ -527,22 +568,24 @@ export default function Dashboard() {
                                                 <div>
                                                     <CardTitle className="flex items-center gap-2">
                                                         <PieChartIcon className="h-4 w-4 text-blue-600" />
-                                                        Reports by category
+                                                        {t(
+                                                            'Reports by category',
+                                                        )}
                                                     </CardTitle>
-                                                    <CardDescription>
-                                                        Grievances grouped by
-                                                        category
-                                                    </CardDescription>
                                                 </div>
                                                 <ChartDownload
-                                                    title="Reports by category"
+                                                    title={t(
+                                                        'Reports by category',
+                                                    )}
                                                     data={by_issue_type ?? []}
                                                     chartId="dashboard-reports-by-category"
                                                 />
                                             </CardHeader>
                                             <CardContent className="pl-2">
                                                 <ChartControls
-                                                    title="Reports by category"
+                                                    title={t(
+                                                        'Reports by category',
+                                                    )}
                                                     data={by_issue_type ?? []}
                                                     chartId="dashboard-reports-by-category"
                                                     showToolbar={false}
@@ -557,22 +600,24 @@ export default function Dashboard() {
                                             <CardHeader className="flex flex-row items-start justify-between gap-2">
                                                 <div>
                                                     <CardTitle>
-                                                        Regional — by district
+                                                        {t(
+                                                            'Regional — by district',
+                                                        )}
                                                     </CardTitle>
-                                                    <CardDescription>
-                                                        Grievances across
-                                                        districts and regions
-                                                    </CardDescription>
                                                 </div>
                                                 <ChartDownload
-                                                    title="Regional by district"
+                                                    title={t(
+                                                        'Regional — by district',
+                                                    )}
                                                     data={by_region ?? []}
                                                     chartId="dashboard-regional-by-district"
                                                 />
                                             </CardHeader>
                                             <CardContent className="pl-2">
                                                 <ChartControls
-                                                    title="Regional by district"
+                                                    title={t(
+                                                        'Regional — by district',
+                                                    )}
                                                     data={by_region ?? []}
                                                     chartId="dashboard-regional-by-district"
                                                     showToolbar={false}
@@ -821,52 +866,52 @@ function DivisionDonut({ data }: { data?: DashboardData['by_division'] }) {
     return (
         <div className="h-[clamp(280px,85vw,350px)] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-                <Pie
-                    data={chartData}
-                    dataKey="count"
-                    nameKey="name"
-                    innerRadius={70}
-                    outerRadius={110}
-                    paddingAngle={2}
-                    stroke="#ffffff"
-                    strokeWidth={2}
-                >
-                    {chartData.map((entry, index) => (
-                        <Cell
-                            key={`division-${entry.name}-${index}`}
-                            fill={colors[index % colors.length]}
-                        />
-                    ))}
-                </Pie>
-                <Tooltip
-                    contentStyle={{
-                        backgroundColor: 'var(--popover)',
-                        border: '1px solid var(--border)',
-                        borderRadius: '6px',
-                        color: 'var(--popover-foreground)',
-                        fontWeight: 600,
-                    }}
-                    labelStyle={{
-                        color: 'var(--popover-foreground)',
-                        fontWeight: 700,
-                    }}
-                    itemStyle={{
-                        color: 'var(--popover-foreground)',
-                        fontWeight: 600,
-                    }}
-                />
-                <Legend
-                    verticalAlign="bottom"
-                    height={36}
-                    iconType="circle"
-                    formatter={(value) => (
-                        <span className="text-xs font-semibold text-foreground">
-                            {value}
-                        </span>
-                    )}
-                />
-            </PieChart>
+                <PieChart>
+                    <Pie
+                        data={chartData}
+                        dataKey="count"
+                        nameKey="name"
+                        innerRadius={70}
+                        outerRadius={110}
+                        paddingAngle={2}
+                        stroke="#ffffff"
+                        strokeWidth={2}
+                    >
+                        {chartData.map((entry, index) => (
+                            <Cell
+                                key={`division-${entry.name}-${index}`}
+                                fill={colors[index % colors.length]}
+                            />
+                        ))}
+                    </Pie>
+                    <Tooltip
+                        contentStyle={{
+                            backgroundColor: 'var(--popover)',
+                            border: '1px solid var(--border)',
+                            borderRadius: '6px',
+                            color: 'var(--popover-foreground)',
+                            fontWeight: 600,
+                        }}
+                        labelStyle={{
+                            color: 'var(--popover-foreground)',
+                            fontWeight: 700,
+                        }}
+                        itemStyle={{
+                            color: 'var(--popover-foreground)',
+                            fontWeight: 600,
+                        }}
+                    />
+                    <Legend
+                        verticalAlign="bottom"
+                        height={36}
+                        iconType="circle"
+                        formatter={(value) => (
+                            <span className="text-xs font-semibold text-foreground">
+                                {value}
+                            </span>
+                        )}
+                    />
+                </PieChart>
             </ResponsiveContainer>
         </div>
     );

@@ -187,7 +187,8 @@ html.high-contrast .dt-thead-row > .dt-th {
     color: var(--muted-foreground);
     max-width: 18rem;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
 .dt-actions-col {
@@ -202,11 +203,35 @@ html.high-contrast .dt-thead-row > .dt-th {
     gap: 0.25rem;
     cursor: pointer;
     user-select: none;
+    white-space: normal;
     transition: color 0.12s ease;
+}
+
+.dt-th-sort > span:first-child {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: normal;
 }
 
 .dt-th-sort:hover {
     color: var(--foreground);
+}
+
+/* WSXGA+ desktop widths benefit from readable multi-word headers instead of
+   forcing long labels into narrow columns or breaking words mid-character. */
+@media (min-width: 1600px) and (max-width: 1919px) {
+    .dt-th {
+        max-width: 13rem;
+        padding-inline: 0.875rem;
+    }
+
+    .dt-th-sort {
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        min-height: 1.625rem;
+        justify-content: flex-start;
+    }
 }
 
 /* ─── Body rows ───────────────────────────────────────────────────────── */

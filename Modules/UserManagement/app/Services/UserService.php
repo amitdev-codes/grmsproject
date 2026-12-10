@@ -69,6 +69,10 @@ class UserService
             'project_id' => $data['project_id'] ?? null,
             'password' => bcrypt($data['password']),
         ]);
+        $user->forceFill([
+            'must_change_password' => true,
+            'password_changed_at' => now(),
+        ])->save();
 
         $user->syncRoles([$data['role']]);
 
@@ -98,6 +102,12 @@ class UserService
             'project_id' => $data['project_id'] ?? null,
             ...(! empty($data['password']) ? ['password' => bcrypt($data['password'])] : []),
         ]);
+        if (! empty($data['password'])) {
+            $user->forceFill([
+                'must_change_password' => true,
+                'password_changed_at' => now(),
+            ])->save();
+        }
 
         $user->syncRoles([$data['role']]);
 

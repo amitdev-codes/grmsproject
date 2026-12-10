@@ -7,14 +7,17 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Modules\Setting\Models\AuthenticationSecuritySetting;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -57,9 +60,64 @@ class FortifyServiceProvider extends ServiceProvider
                     ->first();
             }
 
-            return $user && $user->status && Hash::check((string) $request->input('password'), $user->password)
-                ? $user
-                : null;
+            if (! $user) {
+                return null;
+            }
+
+            $settings = AuthenticationSecuritySetting::current();
+            $lockedAccount = false;
+            $authenticatedUser = DB::transaction(function () use (
+                $user,
+                $request,
+                $settings,
+                &$lockedAccount,
+            ): ?User {
+                $user = User::query()
+                    ->whereKey($user->getKey())
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $user || ! $user->status) {
+                    return null;
+                }
+
+                if ($user->locked_at !== null) {
+                    $lockedAccount = true;
+
+                    return null;
+                }
+
+                if ($user->failed_login_attempts >= $settings->failed_login_attempt_limit) {
+                    $user->forceFill(['locked_at' => now()])->save();
+                    $lockedAccount = true;
+
+                    return null;
+                }
+
+                if (! Hash::check((string) $request->input('password'), $user->password)) {
+                    $attempts = $user->failed_login_attempts + 1;
+                    $lockedAccount = $attempts >= $settings->failed_login_attempt_limit;
+
+                    $user->forceFill([
+                        'failed_login_attempts' => $attempts,
+                        'locked_at' => $lockedAccount ? now() : null,
+                    ])->save();
+
+                    return null;
+                }
+
+                $user->forceFill(['failed_login_attempts' => 0])->save();
+
+                return $user;
+            });
+
+            if ($lockedAccount) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => __('Your account is locked. Contact a Super Admin to unlock it.'),
+                ]);
+            }
+
+            return $authenticatedUser;
         });
 
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
@@ -77,7 +135,7 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
-            'email' => $request->email,
+            'email' => $request->input('email'),
             'token' => $request->route('token'),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
@@ -111,7 +169,8 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return Limit::perMinute(AuthenticationSecuritySetting::current()->login_throttle_limit_per_minute)
+                ->by($throttleKey);
         });
 
     }

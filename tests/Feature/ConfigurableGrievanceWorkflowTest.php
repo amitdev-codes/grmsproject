@@ -769,6 +769,16 @@ it('runs a formally submitted case through screening, investigation, approval, c
     $this->actingAs($investigator)->post(route('grievances.workflow-action', $grievance), [
         'decision' => 'acknowledge',
         'reason' => 'Receipt confirmed; investigation started.',
+    ])->assertRedirect()->assertSessionHasErrors([
+        'workflow_data.acknowledgement_date',
+        'workflow_data.proposed_timeframe',
+        'workflow_data.proposed_resolution_due_date',
+        'workflow_data.sufficient_information',
+    ]);
+
+    $this->actingAs($investigator)->post(route('grievances.workflow-action', $grievance), [
+        'decision' => 'acknowledge',
+        'reason' => 'Receipt confirmed; investigation started.',
         'workflow_data' => [
             'acknowledgement_date' => now()->toDateString(),
             'proposed_timeframe' => 'standard',

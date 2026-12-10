@@ -11,6 +11,8 @@ use Modules\Grievance\Models\Grievance;
 use Modules\Grievance\Models\GrievanceCategory;
 use Modules\Setting\Services\ApplicationSettingService;
 use Modules\Setting\Services\ApplicationTranslationService;
+use Modules\UserManagement\Database\Seeders\PermissionSeeder;
+use Modules\UserManagement\Database\Seeders\RoleSeeder;
 use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
@@ -58,6 +60,43 @@ it('does not let a user change another users notification state', function () {
         ->assertNotFound();
 
     expect($notification->fresh()->read_at)->toBeNull();
+});
+
+it('allows seeded operational roles to open and mark their own notifications as read', function () {
+    $this->withoutMiddleware(HandleInertiaRequests::class);
+    $this->seed(PermissionSeeder::class);
+    $this->seed(RoleSeeder::class);
+
+    $role = Role::query()->where('code', 'HELPDESK_OFFICER')->firstOrFail();
+    expect($role->hasPermissionTo('notifications.view'))->toBeTrue()
+        ->and($role->hasPermissionTo('notifications.edit'))->toBeTrue();
+
+    $user = User::factory()->create();
+    $user->assignRole($role);
+    $opened = $user->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'test.notification',
+        'data' => [
+            'title' => 'Open notification',
+            'action_url' => '/grievances',
+        ],
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('notification.open', $opened->id))
+        ->assertRedirect('/grievances');
+    expect($opened->fresh()->read_at)->not->toBeNull()
+        ->and($user->unreadNotifications()->count())->toBe(0);
+
+    $marked = $user->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'test.notification',
+        'data' => ['title' => 'Mark notification read'],
+    ]);
+
+    $this->post(route('notification.read', $marked->id))->assertRedirect();
+    expect($marked->fresh()->read_at)->not->toBeNull()
+        ->and($user->unreadNotifications()->count())->toBe(0);
 });
 
 it('marks an owned notification as read when opening its action and redirects internally', function () {

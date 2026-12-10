@@ -17,6 +17,7 @@ class SettingDatabaseSeeder extends Seeder
             EmailSettingSeeder::class,
             SmsSettingSeeder::class,
             GrievanceIntakeSecuritySettingSeeder::class,
+            AuthenticationSecuritySettingSeeder::class,
             ApplicationTranslationSeeder::class,
         ]);
     }

@@ -1,10 +1,11 @@
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 import { router } from '@inertiajs/react';
 
 export interface ReportFilterOptions {
     districts: { id: number; name: string }[];
     divisions: { id: number; name: string }[];
-    categories: { id: number; name: string }[];
+    categories: { id: number; name_en: string; name_st: string | null }[];
     statuses: { value: string; label: string }[];
 }
 
@@ -25,6 +26,8 @@ export function ReportFilters({
     filters: ReportFilterValues;
     groupingOptions?: { value: string; label: string }[];
 }) {
+    const { t, locale } = useTranslation();
+
     const submit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
@@ -45,13 +48,13 @@ export function ReportFilters({
             className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-2 lg:grid-cols-6"
         >
             <label className="space-y-1 text-sm">
-                <span className="font-medium">District</span>
+                <span className="font-medium">{t('District')}</span>
                 <select
                     name="district_id"
                     defaultValue={filters.district_id}
                     className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
-                    <option value="">All districts</option>
+                    <option value="">{t('All districts')}</option>
                     {options.districts.map((district) => (
                         <option key={district.id} value={district.id}>
                             {district.name}
@@ -60,13 +63,13 @@ export function ReportFilters({
                 </select>
             </label>
             <label className="space-y-1 text-sm">
-                <span className="font-medium">Division</span>
+                <span className="font-medium">{t('Division')}</span>
                 <select
                     name="division_id"
                     defaultValue={filters.division_id}
                     className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
-                    <option value="">All divisions</option>
+                    <option value="">{t('All divisions')}</option>
                     {options.divisions.map((division) => (
                         <option key={division.id} value={division.id}>
                             {division.name}
@@ -75,38 +78,43 @@ export function ReportFilters({
                 </select>
             </label>
             <label className="space-y-1 text-sm">
-                <span className="font-medium">Category type</span>
+                <span className="font-medium">{t('Category type')}</span>
                 <select
                     name="category_id"
                     defaultValue={filters.category_id}
                     className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
-                    <option value="">All categories</option>
+                    <option value="">{t('All categories')}</option>
                     {options.categories.map((category) => (
                         <option key={category.id} value={category.id}>
-                            {category.name}
+                            {locale === 'st'
+                                ? category.name_st || category.name_en
+                                : category.name_en}
                         </option>
                     ))}
                 </select>
             </label>
             <label className="space-y-1 text-sm">
-                <span className="font-medium">Status</span>
+                <span className="font-medium">{t('Status')}</span>
                 <select
                     name="status"
                     defaultValue={filters.status}
                     className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 >
-                    <option value="">All statuses</option>
+                    <option value="">{t('All statuses')}</option>
                     {options.statuses.map((status) => (
                         <option key={status.value} value={status.value}>
-                            {status.label}
+                            {t(`menu.${status.value}`) ===
+                            `menu.${status.value}`
+                                ? t(status.label)
+                                : t(`menu.${status.value}`)}
                         </option>
                     ))}
                 </select>
             </label>
             {groupingOptions && (
                 <label className="space-y-1 text-sm">
-                    <span className="font-medium">Group by</span>
+                    <span className="font-medium">{t('Group by')}</span>
                     <select
                         name="group_by"
                         defaultValue={filters.group_by ?? 'year'}
@@ -121,7 +129,9 @@ export function ReportFilters({
                 </label>
             )}
             <div className="flex items-end gap-2">
-                <Button type="submit" size="sm">Apply filters</Button>
+                <Button type="submit" size="sm">
+                    {t('Apply filters')}
+                </Button>
                 <Button
                     type="button"
                     variant="outline"
@@ -136,7 +146,7 @@ export function ReportFilters({
                         )
                     }
                 >
-                    Clear
+                    {t('Clear')}
                 </Button>
             </div>
         </form>

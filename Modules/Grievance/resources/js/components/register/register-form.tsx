@@ -24,11 +24,6 @@ import type {
 } from '../../types/grievance';
 import { todayIso } from '../../utils/dates';
 
-const TITLE_OPTIONS = ['Mr', 'Mrs', 'Miss', 'Ms', 'Other'].map((title) => ({
-    value: title,
-    label: title,
-}));
-
 type StringField = {
     [K in keyof RegisterFormValues]: RegisterFormValues[K] extends string
         ? K
@@ -54,6 +49,13 @@ export default function RegisterForm({
 }: RegisterFormProps) {
     const { t } = useTranslation();
     const { yesNo } = useGrievanceOptions();
+    const titleOptions = [
+        { value: 'Mr', label: t('Mr') },
+        { value: 'Mrs', label: t('Mrs') },
+        { value: 'Miss', label: t('Miss') },
+        { value: 'Ms', label: t('Ms') },
+        { value: 'Other', label: t('Other') },
+    ];
     const {
         data,
         setData,
@@ -126,6 +128,12 @@ export default function RegisterForm({
         extra: Partial<ComponentProps<typeof TextField>> = {},
     ) => <TextField {...bind(name)} label={label} {...extra} />;
 
+    const textarea = (
+        name: StringField,
+        label: string,
+        extra: Partial<ComponentProps<typeof TextareaField>> = {},
+    ) => <TextareaField {...bind(name)} label={label} rows={3} {...extra} />;
+
     const categoryOptions = categories.map((category) => {
         const label = category.name_st
             ? `${category.name_en} / ${category.name_st}`
@@ -140,7 +148,7 @@ export default function RegisterForm({
     });
     const channelOptions = channels.map((c) => ({
         value: String(c.id),
-        label: c.name,
+        label: t(c.name),
     }));
 
     const handleCategoryChange = (value: string) => {
@@ -169,8 +177,9 @@ export default function RegisterForm({
         });
 
         if (data.complainant_acknowledged !== '1') {
-            clientErrors.complainant_acknowledged =
-                'Confirm the complainant acknowledgement before lodging this grievance.';
+            clientErrors.complainant_acknowledged = t(
+                'Confirm the complainant acknowledgement before lodging this grievance.',
+            );
         }
 
         if (Object.keys(clientErrors).length > 0) {
@@ -406,6 +415,31 @@ export default function RegisterForm({
                                 latitude={data.latitude}
                                 longitude={data.longitude}
                                 onLocationSelect={updateLocation}
+                                translations={{
+                                    mapLoadError: t(
+                                        'The map could not be loaded. You can still enter the coordinates manually.',
+                                    ),
+                                    mapLoading: t(
+                                        'Loading Interactive GIS Map...',
+                                    ),
+                                    compactLocation: (latitude, longitude) =>
+                                        t('Location: :latitude, :longitude', {
+                                            latitude,
+                                            longitude,
+                                        }),
+                                    selectedLocation: (latitude, longitude) =>
+                                        t(
+                                            'Selected Location: Lat :latitude, Lng :longitude',
+                                            { latitude, longitude },
+                                        ),
+                                    clickToAdjust: t('Click map to adjust'),
+                                    selectLocation: t(
+                                        'Click anywhere on map to select location coordinates',
+                                    ),
+                                    noCoordinates: t(
+                                        'No map coordinates provided',
+                                    ),
+                                }}
                             />
                         </div>
                     </div>
@@ -433,7 +467,7 @@ export default function RegisterForm({
                             options={yesNo}
                         />
                         {data.informal_resolution_attempted === '1' &&
-                            text(
+                            textarea(
                                 'informal_resolution_details',
                                 t('Informal resolution attempt details'),
                             )}
@@ -449,10 +483,11 @@ export default function RegisterForm({
                             options={yesNo}
                         />
                         {data.is_previously_lodged === '1' &&
-                            text(
+                            textarea(
                                 'previous_grievance_details',
                                 t('Previous grievance details'),
                             )}
+
                         <SelectField
                             {...bind('lodged_with_other_agency')}
                             label={t(
@@ -463,24 +498,24 @@ export default function RegisterForm({
                         />
                         {data.lodged_with_other_agency === '1' &&
                             text('other_agency_name', t('Other agency name'))}
+
                         {text('people_involved', t('People involved'))}
-                        {text(
+
+                        {textarea(
                             'requested_resolution',
                             t('What outcome or resolution are you seeking?'),
+                            { fullWidth: true },
                         )}
                     </div>
 
-                    <TextareaField
-                        {...bind('description')}
-                        fullWidth={false}
-                        required
-                        rows={5}
-                        label={t('Description')}
-                        placeholder={t('Describe the grievance in detail…')}
-                    />
+                    {textarea('description', t('Description'), {
+                        fullWidth: false,
+                        required: true,
+                        rows: 5,
+                        placeholder: t('Describe the grievance in detail…'),
+                    })}
                 </div>
             </Panel>
-
             <Panel
                 title={t('Evidence Attachments')}
                 className="col-span-full bg-amber-50/40 dark:bg-amber-950/10"
@@ -531,7 +566,7 @@ export default function RegisterForm({
                             {...bind('complainant_title')}
                             label={t('Title')}
                             placeholder={t('Select')}
-                            options={TITLE_OPTIONS}
+                            options={titleOptions}
                             required
                         />
                         {text('complainant_first_name', t('First name'), {

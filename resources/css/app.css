@@ -1171,6 +1171,44 @@ button:not(:disabled),
     color: var(--primary);
 }
 
+html:not(.dark):not(.high-contrast) .grievance-workflow-tabs [role='tab'] {
+    color: #334e68;
+}
+
+html:not(.dark):not(.high-contrast) .grievance-workflow-tabs {
+    background: var(--card);
+    background-image: none;
+}
+
+html:not(.dark):not(.high-contrast) :is(
+    .grievance-review-surface-blue,
+    .grievance-review-surface-green,
+    .grievance-review-surface-violet,
+    .grievance-review-surface-amber,
+    .grievance-review-surface-cyan
+) {
+    background-color: var(--card);
+    background-image: none;
+}
+
+html:not(.dark):not(.high-contrast)
+    .grievance-workflow-tabs [role='tab']:not([data-state='active']):hover {
+    background: #e7f0ff;
+    color: #003da5;
+}
+
+html:not(.dark):not(.high-contrast)
+    .grievance-workflow-tabs [role='tab'][data-state='active'] {
+    background: #003da5;
+    color: #ffffff;
+    box-shadow: 0 2px 6px color-mix(in srgb, #003da5 28%, transparent);
+}
+
+html:not(.dark):not(.high-contrast)
+    .grievance-workflow-tabs [role='tab'][data-state='active'] svg {
+    color: #ffffff;
+}
+
 html.high-contrast :is(
     .grievance-review-surface-blue,
     .grievance-review-surface-green,

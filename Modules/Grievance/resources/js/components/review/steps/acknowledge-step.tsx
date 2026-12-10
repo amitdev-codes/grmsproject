@@ -7,6 +7,7 @@ import {
 } from '@modules/Grievance/components/review/wf-fields';
 import { useWorkflowForm } from '@modules/Grievance/context/workflow-form-context';
 import { useGrievanceOptions } from '@modules/Grievance/hooks/use-grievance-options';
+import { todayIso } from '@modules/Grievance/utils/dates';
 
 export function AcknowledgeStep() {
     const { t } = useTranslation();
@@ -19,10 +20,13 @@ export function AcknowledgeStep() {
                 name="acknowledgement_date"
                 type="date"
                 label={t('Acknowledgement date')}
+                max={todayIso()}
+                required
             />
             <WfSelect
                 name="proposed_timeframe"
                 label={t('Proposed timeframe')}
+                required
                 options={[
                     {
                         value: 'standard',
@@ -38,10 +42,13 @@ export function AcknowledgeStep() {
                 name="proposed_resolution_due_date"
                 type="date"
                 label={t('Proposed due date')}
+                min={todayIso()}
+                required
             />
             <WfSelect
                 name="sufficient_information"
                 label={t('Sufficient information to investigate?')}
+                required
                 options={yesNo}
             />
             {wd.sufficient_information === '0' && (
@@ -49,11 +56,13 @@ export function AcknowledgeStep() {
                     <WfText
                         name="additional_information_required"
                         label={t('Additional information required')}
+                        required
                     />
                     <WfText
                         name="additional_information_requested_at"
                         type="date"
                         label={t('Date complainant notified')}
+                        required
                     />
                 </>
             )}

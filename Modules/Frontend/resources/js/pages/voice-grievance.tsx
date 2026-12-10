@@ -29,6 +29,20 @@ export default function VoiceGrievancePage({
     received = false,
     referenceNo,
 }: VoiceGrievancePageProps) {
+    return (
+        <PageShell>
+            <VoiceGrievanceContent
+                received={received}
+                referenceNo={referenceNo}
+            />
+        </PageShell>
+    );
+}
+
+function VoiceGrievanceContent({
+    received,
+    referenceNo,
+}: VoiceGrievancePageProps) {
     const { t } = useI18n();
     const [recording, setRecording] = useState(false);
     const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -237,7 +251,7 @@ export default function VoiceGrievancePage({
             .padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
 
     return (
-        <PageShell>
+        <>
             <Head title={received ? t.voicePage.receivedTitle : t.voicePage.title} />
             <NavBar />
             <main id="main-content" tabIndex={-1}>
@@ -374,38 +388,46 @@ export default function VoiceGrievancePage({
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label
-                                        htmlFor="audio"
-                                        className="block text-sm font-semibold"
-                                    >
+                                    <p className="block text-sm font-semibold">
                                         {t.voicePage.chooseAudio}
-                                    </label>
-                                    <input
-                                        id="audio"
-                                        type="file"
-                                        accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.webm,.mp4"
-                                        disabled={recording}
-                                        onChange={(event) =>
-                                            selectAudio(
-                                                event.currentTarget.files?.[0],
-                                            )
-                                        }
-                                        className="block min-h-12 w-full rounded-md border bg-background p-2 text-sm"
-                                    />
+                                    </p>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <input
+                                            id="audio"
+                                            type="file"
+                                            accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.webm,.mp4"
+                                            disabled={recording}
+                                            onChange={(event) =>
+                                                selectAudio(
+                                                    event.currentTarget.files?.[0],
+                                                )
+                                            }
+                                            className="peer sr-only"
+                                        />
+                                        <label
+                                            htmlFor="audio"
+                                            className={`inline-flex min-h-11 cursor-pointer items-center rounded-md border px-4 text-sm font-medium transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 ${
+                                                recording
+                                                    ? 'pointer-events-none opacity-50'
+                                                    : 'hover:bg-muted'
+                                            }`}
+                                        >
+                                            {t.voicePage.selectAudio}
+                                        </label>
+                                        <span className="text-sm text-muted-foreground">
+                                            {data.audio
+                                                ? `${t.voicePage.selectedAudio}: ${data.audio.name}`
+                                                : t.voicePage.noAudioSelected}
+                                        </span>
+                                    </div>
                                     {data.audio && (
-                                        <>
-                                            <p className="text-sm text-muted-foreground">
-                                                {t.voicePage.selectedAudio}:{' '}
-                                                {data.audio.name}
-                                            </p>
-                                            <audio
-                                                controls
-                                                preload="metadata"
-                                                src={audioPreviewUrl}
-                                                className="w-full"
-                                                aria-label={t.voicePage.selectedAudio}
-                                            />
-                                        </>
+                                        <audio
+                                            controls
+                                            preload="metadata"
+                                            src={audioPreviewUrl}
+                                            className="w-full"
+                                            aria-label={t.voicePage.selectedAudio}
+                                        />
                                     )}
                                     {errors.audio && (
                                         <p role="alert" className="text-sm text-destructive">
@@ -463,6 +485,6 @@ export default function VoiceGrievancePage({
                 </section>
             </main>
             <Footer />
-        </PageShell>
+        </>
     );
 }

@@ -1,14 +1,33 @@
 <?php
 
+use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
 use Modules\Setting\Http\Controllers\ApplicationSettingController;
 use Modules\Setting\Http\Controllers\ApplicationTranslationController;
+use Modules\Setting\Http\Controllers\AuthenticationSecuritySettingController;
 use Modules\Setting\Http\Controllers\ContactMessageController;
 use Modules\Setting\Http\Controllers\EmailSettingController;
 use Modules\Setting\Http\Controllers\GrievanceIntakeSecuritySettingController;
 use Modules\Setting\Http\Controllers\OptimizeAppController;
 use Modules\Setting\Http\Controllers\ProfileUpdateController;
 use Modules\Setting\Http\Controllers\SmsSettingController;
+
+Route::middleware('auth')->group(function (): void {
+    Route::get('password/change-required', [SecurityController::class, 'requirePasswordChange'])
+        ->name('auth.password.change-required');
+    Route::put('settings/password', [SecurityController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('user-password.update');
+});
+
+Route::middleware(['auth', 'verified', 'role:Super Admin'])
+    ->prefix('settings/account-security')
+    ->name('settings.account-security.')
+    ->group(function (): void {
+        Route::get('/', [AuthenticationSecuritySettingController::class, 'edit'])->name('edit');
+        Route::put('/', [AuthenticationSecuritySettingController::class, 'update'])->name('update');
+        Route::post('/users/{user}/unlock', [AuthenticationSecuritySettingController::class, 'unlock'])->name('unlock');
+    });
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('contact-messages', [ContactMessageController::class, 'index'])

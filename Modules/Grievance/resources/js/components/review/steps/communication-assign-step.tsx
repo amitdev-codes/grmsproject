@@ -3,6 +3,7 @@ import { FormSection } from '@/components/form-fields/form-section';
 import { useTranslation } from '@/hooks/use-translation';
 import { useWorkflowForm } from '../../../context/workflow-form-context';
 import { useGrievanceOptions } from '../../../hooks/use-grievance-options';
+import { todayIso } from '../../../utils/dates';
 import { WfSelect, WfText, WfTextarea, WfRadio } from '../wf-fields';
 import { ProjectAssignmentFields } from './project-assignment-fields';
 import { ArrowRightLeft, MessageSquareText } from 'lucide-react';
@@ -53,21 +54,27 @@ export function CommunicationAssignStep() {
                         name="acknowledgement_date"
                         type="date"
                         label={t('Acknowledgement date')}
+                        max={todayIso()}
+                        required
                     />
                     <WfRadio
                         name="proposed_timeframe"
                         legend={t('Proposed resolution timeframe')}
                         fullWidth={false}
+                        required
                         options={timeframe}
                     />
                     <WfText
                         name="proposed_resolution_due_date"
                         type="date"
                         label={t('Proposed due date')}
+                        min={todayIso()}
+                        required
                     />
                     <WfSelect
                         name="sufficient_information"
                         label={t('Sufficient information provided?')}
+                        required
                         options={yesNo}
                     />
                     {wd.sufficient_information === '0' && (
@@ -75,11 +82,13 @@ export function CommunicationAssignStep() {
                             <WfTextarea
                                 name="additional_information_required"
                                 label={t('Additional information required')}
+                                required
                             />
                             <WfText
                                 name="additional_information_requested_at"
                                 type="date"
                                 label={t('Date complainant notified')}
+                                required
                             />
                         </>
                     )}

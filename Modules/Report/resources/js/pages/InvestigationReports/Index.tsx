@@ -75,7 +75,12 @@ export default function InvestigationReportIndex({
                 accessorKey: 'finding',
                 header: t('Finding'),
                 enableSorting: false,
-                cell: ({ row }) => t(row.original.finding.replaceAll('_', ' ')),
+                cell: ({ row }) =>
+                    t(
+                        row.original.finding
+                            .replaceAll('_', ' ')
+                            .replace(/^./, (letter) => letter.toUpperCase()),
+                    ),
             },
         ],
         [t],
@@ -181,7 +186,13 @@ export default function InvestigationReportIndex({
                             />
                             <ReportDetail
                                 label={t('Overall finding')}
-                                value={t(row.finding.replaceAll('_', ' '))}
+                                value={t(
+                                    row.finding
+                                        .replaceAll('_', ' ')
+                                        .replace(/^./, (letter) =>
+                                            letter.toUpperCase(),
+                                        ),
+                                )}
                             />
                         </div>
 

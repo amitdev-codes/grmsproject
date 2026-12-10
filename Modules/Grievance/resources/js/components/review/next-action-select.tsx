@@ -19,6 +19,9 @@ export function NextActionSelect({
         form,
     } = useWorkflowForm();
 
+    const isGrievanceManagerFinalApproval =
+        actionType === 'final_approval' &&
+        workflowStep?.role_name === 'Grievance Manager';
     const usesProjectHandover =
         isCommunicationOfficerStep || actionType === 'investigation';
 
@@ -39,7 +42,9 @@ export function NextActionSelect({
     const approveLabel = usesProjectHandover
         ? actionType === 'investigation'
             ? investigationOutcome === 'resolved'
-                ? t('Resolved — forward to Grievance Manager for final approval')
+                ? t(
+                      'Resolved — forward to Grievance Manager for final approval',
+                  )
                 : t('Not resolved — assign to next level')
             : t('Not resolved — assign to next level')
         : (defaultLabel ??
@@ -67,7 +72,9 @@ export function NextActionSelect({
                 onChange={(e) => onChange(e.target.value as WorkflowDecision)}
                 className="h-10 w-full rounded-md border bg-background px-3 text-sm"
             >
-                {usesProjectHandover ? (
+                {isGrievanceManagerFinalApproval ? (
+                    <option value="approve">{t('Approve and resolve')}</option>
+                ) : usesProjectHandover ? (
                     <>
                         <option value="approve">{approveLabel}</option>
                         {isCommunicationOfficerStep && (
@@ -85,7 +92,7 @@ export function NextActionSelect({
                 ) : (
                     <option value="approve">{approveLabel}</option>
                 )}
-                {!usesProjectHandover && (
+                {!usesProjectHandover && !isGrievanceManagerFinalApproval && (
                     <>
                         <option value="record_finding">
                             {t('Save dated finding and remain at this level')}

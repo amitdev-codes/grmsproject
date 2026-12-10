@@ -117,7 +117,13 @@ export default function InvestigationReportShow({
                         />
                         <Detail
                             label={t('Overall finding')}
-                            value={t(report.finding.replaceAll('_', ' '))}
+                            value={t(
+                                report.finding
+                                    .replaceAll('_', ' ')
+                                    .replace(/^./, (letter) =>
+                                        letter.toUpperCase(),
+                                    ),
+                            )}
                         />
                     </div>
                     {sections.map(([title, content]) => (
